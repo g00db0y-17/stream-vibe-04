@@ -119,6 +119,7 @@ const Signup = () => {
               maxLength={30}
               className="w-full rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
+          </div>
           <div>
             <label className="mb-1.5 block text-sm font-medium text-foreground">Email</label>
             <input
