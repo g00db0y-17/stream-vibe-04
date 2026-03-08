@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { DollarSign, Send, Ban, CheckCircle, BadgeCheck, XCircle, Search, Banknote } from "lucide-react";
+import { DollarSign, Send, Ban, CheckCircle, BadgeCheck, XCircle, Search, Banknote, Key, Copy, Mail } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -11,7 +11,7 @@ const AdminMonetization = () => {
   const [profiles, setProfiles] = useState<any[]>([]);
   const [payments, setPayments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"channels" | "payments" | "send">("channels");
+  const [activeTab, setActiveTab] = useState<"channels" | "payments" | "send" | "codes">("channels");
   const [search, setSearch] = useState("");
 
   // Send payment form
@@ -134,6 +134,28 @@ const AdminMonetization = () => {
     toast.success(`Payment ${status}`);
   };
 
+  const generateCode = () => {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    let code = "MON-";
+    for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+  };
+
+  const sendCodeToUser = async (userId: string) => {
+    const code = generateCode();
+    const { error } = await supabase.from("monetization").update({
+      monetization_code: code,
+      code_sent_at: new Date().toISOString(),
+      code_verified: false,
+    } as any).eq("user_id", userId);
+    if (!error) {
+      setRecords((prev) => prev.map((r) => r.user_id === userId ? { ...r, monetization_code: code, code_sent_at: new Date().toISOString(), code_verified: false } : r));
+      toast.success(`Code generated: ${code}. এই কোডটি user কে পোস্ট অফিসে পাঠান।`);
+    } else {
+      toast.error("Code generation failed");
+    }
+  };
+
   const filteredRecords = search
     ? records.filter((r) => {
         const p = getProfile(r.user_id);
@@ -149,16 +171,17 @@ const AdminMonetization = () => {
       <p className="mt-1 text-sm text-muted-foreground">Manage monetization, send payments, verified badges</p>
 
       {/* Tabs */}
-      <div className="mt-4 flex gap-4 border-b border-border">
+      <div className="mt-4 flex gap-4 border-b border-border overflow-x-auto">
         {([
           { key: "channels", label: "Channels" },
+          { key: "codes", label: "🔑 Secret Codes" },
           { key: "send", label: "📨 Send Payment" },
           { key: "payments", label: "Payment History" },
         ] as const).map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`pb-3 text-sm font-medium transition-colors ${
+            className={`whitespace-nowrap pb-3 text-sm font-medium transition-colors ${
               activeTab === tab.key ? "border-b-2 border-foreground text-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -323,6 +346,87 @@ const AdminMonetization = () => {
                     >
                       <Send className="h-3.5 w-3.5" /> Send Payment
                     </button>
+
+                    {/* Send Code */}
+                    <button
+                      onClick={() => sendCodeToUser(r.user_id)}
+                      className="flex items-center gap-1 rounded-full bg-yellow-500/20 px-3 py-1.5 text-xs font-medium text-yellow-400 hover:bg-yellow-500/30"
+                    >
+                      <Key className="h-3.5 w-3.5" /> {r.monetization_code ? "Re-generate Code" : "Generate Code"}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Codes Tab */}
+      {activeTab === "codes" && (
+        <div className="mt-6">
+          <div className="rounded-xl border border-border bg-card p-5 mb-4">
+            <div className="flex items-center gap-3 mb-3">
+              <Key className="h-6 w-6 text-yellow-400" />
+              <div>
+                <h2 className="font-heading text-lg font-bold text-foreground">Per-User Secret Codes</h2>
+                <p className="text-sm text-muted-foreground">প্রতিটি user এর জন্য আলাদা কোড জেনারেট করুন এবং পোস্ট অফিসে পাঠান। User সেই কোড দিয়ে monetization activate করবে।</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {records.map((r) => {
+              const profile = getProfile(r.user_id);
+              return (
+                <div key={r.id} className="rounded-xl border border-border bg-card p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                        {(profile?.display_name || "U")[0].toUpperCase()}
+                      </div>
+                      <div>
+                        <p className="font-medium text-foreground">{profile?.display_name || "Unknown"}</p>
+                        <p className="text-xs text-muted-foreground">{r.user_id.slice(0, 16)}...</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {r.code_verified && <span className="rounded-full bg-green-500/20 px-3 py-1 text-xs font-medium text-green-400">✅ Verified</span>}
+                      {r.is_monetized && <span className="rounded-full bg-green-500/20 px-3 py-1 text-xs font-medium text-green-400">Monetized</span>}
+                    </div>
+                  </div>
+
+                  <div className="mt-3 border-t border-border pt-3">
+                    {r.monetization_code ? (
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm text-muted-foreground">Code:</span>
+                          <code className="rounded bg-secondary px-3 py-1 font-mono text-sm font-bold text-foreground">{r.monetization_code}</code>
+                          <button onClick={() => { navigator.clipboard.writeText(r.monetization_code); toast.success("Code copied!"); }}
+                            className="rounded-full bg-secondary p-1.5 text-muted-foreground hover:text-foreground">
+                            <Copy className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Generated: {r.code_sent_at ? new Date(r.code_sent_at).toLocaleString("en-GB") : "N/A"}
+                          {r.code_verified ? " • ✅ User verified this code" : " • ⏳ Waiting for user verification"}
+                        </p>
+                        <div className="flex gap-2">
+                          <button onClick={() => sendCodeToUser(r.user_id)}
+                            className="flex items-center gap-1.5 rounded-full bg-yellow-500/20 px-4 py-1.5 text-xs font-medium text-yellow-400 hover:bg-yellow-500/30">
+                            <Key className="h-3.5 w-3.5" /> Re-generate Code
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm text-muted-foreground">No code generated yet</p>
+                        <button onClick={() => sendCodeToUser(r.user_id)}
+                          className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90">
+                          <Mail className="h-3.5 w-3.5" /> Generate & Send Code
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               );

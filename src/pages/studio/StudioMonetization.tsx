@@ -64,19 +64,24 @@ const StudioMonetization = () => {
       return;
     }
     setSubmitting(true);
-    const { data: settingsData } = await supabase
-      .from("platform_settings").select("value").eq("key", "monetization_secret_code").maybeSingle();
-    if (!settingsData || settingsData.value !== applyForm.secret_code) {
-      toast.error("Invalid secret code! সঠিক কোড দিন।");
+    
+    // Check per-user monetization code
+    const { data: monData } = await supabase
+      .from("monetization").select("*").eq("user_id", user.id).maybeSingle();
+    
+    if (!monData || !monData.monetization_code || (monData as any).monetization_code !== applyForm.secret_code) {
+      toast.error("Invalid secret code! আপনার জন্য পাঠানো সঠিক কোডটি দিন।");
       setSubmitting(false);
       return;
     }
+
     const { error } = await supabase.from("monetization").update({
       is_monetized: true, application_status: "approved", application_date: new Date().toISOString(),
       channel_name: applyForm.channel_name, channel_description: applyForm.channel_description, content_type: applyForm.content_type,
+      code_verified: true,
     } as any).eq("user_id", user.id);
     if (!error) {
-      setMonetization({ ...monetization, is_monetized: true, application_status: "approved" });
+      setMonetization({ ...monetization, is_monetized: true, application_status: "approved", code_verified: true });
       setShowApplyForm(false);
       toast.success("🎉 Monetization activated successfully!");
     }
@@ -165,8 +170,8 @@ const StudioMonetization = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="text-sm font-medium text-foreground">Secret Code *</label>
-                      <p className="text-xs text-muted-foreground">Admin থেকে প্রাপ্ত সিক্রেট কোড দিন</p>
+                      <label className="text-sm font-medium text-foreground">Secret Code * (পোস্ট অফিসে পাঠানো কোড)</label>
+                      <p className="text-xs text-muted-foreground">আপনার জন্য Admin থেকে পোস্ট অফিসে পাঠানো কোডটি এখানে দিন</p>
                       <input type="password" value={applyForm.secret_code} onChange={(e) => setApplyForm({ ...applyForm, secret_code: e.target.value })} placeholder="Enter secret code"
                         className="mt-1 w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
                     </div>
