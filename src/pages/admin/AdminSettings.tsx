@@ -100,6 +100,17 @@ const AdminSettings = () => {
     userInviteSystem: false,
     inviteLinksLimit: "10",
     inviteLinksWithin: "1 Month",
+    // Website Information
+    siteTitle: "StreamVault - The Ultimate Video Sharing Platform",
+    siteName: "StreamVault",
+    siteKeywords: "streamvault,sharevideo,share,upload,videos",
+    siteDescription: "StreamVault is a modern video sharing platform, the best way to share and watch videos!",
+    // Features API Keys & Information
+    googleAnalyticsCode: "",
+    googleVignetteCode: "",
+    extremeIpLookupKey: "",
+    // Point System
+    pointSystem: true,
   });
 
   useEffect(() => {
