@@ -84,9 +84,17 @@ const Upload = () => {
     setUploading(true);
     setProgress(10);
 
-    try {
-      const timestamp = Date.now();
-      const videoPath = `${user.id}/${timestamp}-${videoFile.name}`;
+    // AI Content Moderation
+    if (moderationEnabled) {
+      setProgress(15);
+      const modResult = await moderate(title.trim(), description.trim());
+      setModerationResult(modResult);
+      if (modResult.flagged && modResult.recommendation === "reject") {
+        toast({ title: "Content Flagged", description: `AI detected issues: ${modResult.reasons?.join(", ")}`, variant: "destructive" });
+        setUploading(false);
+        return;
+      }
+    }
 
       setProgress(30);
       const { error: videoError } = await supabase.storage
