@@ -193,6 +193,14 @@ const App = () => (
               <Route path="leaderboard" element={<StudioLeaderboard />} />
               <Route path="fan-inbox" element={<StudioFanInbox />} />
               <Route path="boost" element={<StudioBoostDashboard />} />
+              <Route path="sponsor-marketplace" element={<StudioSponsorMarketplace />} />
+              <Route path="video-editor" element={<StudioVideoEditor />} />
+              <Route path="fan-club" element={<StudioFanClub />} />
+              <Route path="notifications" element={<StudioNotifications />} />
+              <Route path="talent-ranking" element={<StudioTalentRanking />} />
+              <Route path="vr-video" element={<StudioVRVideo />} />
+              <Route path="job-board" element={<StudioJobBoard />} />
+              <Route path="sentiment-ai" element={<StudioSentimentAI />} />
             </Route>
 
             {/* Admin */}
