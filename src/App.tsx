@@ -137,6 +137,12 @@ import StudioJobBoard from "./pages/studio/StudioJobBoard";
 import StudioSentimentAI from "./pages/studio/StudioSentimentAI";
 import AdminEcosystemFeatures from "./pages/admin/AdminEcosystemFeatures";
 import StudioBilling from "./pages/studio/StudioBilling";
+import AdminPlatformManagement from "./pages/admin/AdminPlatformManagement";
+import AdminMobileAPI from "./pages/admin/AdminMobileAPI";
+import AdminCategoryTags from "./pages/admin/AdminCategoryTags";
+import AdminReportModeration from "./pages/admin/AdminReportModeration";
+import AdminHealthDashboard from "./pages/admin/AdminHealthDashboard";
+import AdvancedSearch from "./pages/AdvancedSearch";
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
@@ -165,6 +171,7 @@ const App = () => (
             <Route path="/learning" element={<InteractiveLearning />} />
             <Route path="/collaboration" element={<CollaborationStudio />} />
             <Route path="/membership" element={<FanMembership />} />
+            <Route path="/search" element={<AdvancedSearch />} />
 
             {/* Studio */}
             <Route path="/studio" element={<StudioLayout />}>
@@ -277,6 +284,11 @@ const App = () => (
               <Route path="studio-management" element={<AdminStudioManagement />} />
               <Route path="boost-campaigns" element={<AdminBoostCampaigns />} />
               <Route path="ecosystem-features" element={<AdminEcosystemFeatures />} />
+              <Route path="platform-management" element={<AdminPlatformManagement />} />
+              <Route path="mobile-api" element={<AdminMobileAPI />} />
+              <Route path="category-tags" element={<AdminCategoryTags />} />
+              <Route path="report-moderation" element={<AdminReportModeration />} />
+              <Route path="health-dashboard" element={<AdminHealthDashboard />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

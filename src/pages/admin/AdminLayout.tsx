@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Users, Film, DollarSign, Shield, HeadphonesIcon, Menu, Settings,
   CreditCard, Globe, Video, Clapperboard, FileText, Grid3x3, Star, Palette,
   Wrench, BarChart3, FileStack, Map, Smartphone, Database, ChevronDown, ChevronRight,
-  X, Home, Bell, BadgeCheck, Brain, Zap, ShieldCheck, Music, Rocket, Search, Sparkles
+  X, Home, Bell, BadgeCheck, Brain, Zap, ShieldCheck, Music, Rocket, Search, Sparkles, Monitor
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -139,6 +139,15 @@ const adminLinks: NavItem[] = [
   { icon: Clapperboard, label: "Studio Management", href: "/admin/studio-management" },
   { icon: Rocket, label: "Boost Campaigns", href: "/admin/boost-campaigns" },
   { icon: Zap, label: "Ecosystem Features", href: "/admin/ecosystem-features" },
+  {
+    icon: Monitor, label: "Platform Management", children: [
+      { label: "Management Toggles", href: "/admin/platform-management" },
+      { label: "Mobile App API", href: "/admin/mobile-api" },
+      { label: "Categories & Tags", href: "/admin/category-tags" },
+      { label: "Report & Moderation", href: "/admin/report-moderation" },
+      { label: "Platform Health", href: "/admin/health-dashboard" },
+    ]
+  },
 ];
 
 const AdminLayout = () => {
