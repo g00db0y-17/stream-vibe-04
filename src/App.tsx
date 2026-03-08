@@ -153,7 +153,15 @@ const App = () => (
               <Route path="design/update" element={<AdminDesignUpdate />} />
               <Route path="design/custom" element={<AdminDesignCustom />} />
               <Route path="tools/announcements" element={<AdminAnnouncements />} />
+              <Route path="tools/ban-users" element={<AdminBanUsers />} />
+              <Route path="tools/activities" element={<AdminActivities />} />
               <Route path="tools/notifications" element={<AdminNotifications />} />
+              <Route path="tools/invitation-keys" element={<AdminInvitationKeys />} />
+              <Route path="tools/users-invitation" element={<AdminUsersInvitation />} />
+              <Route path="tools/auto-subscribe" element={<AdminAutoSubscribe />} />
+              <Route path="tools/auto-delete" element={<AdminAutoDelete />} />
+              <Route path="tools/clean-dead" element={<AdminCleanDead />} />
+              <Route path="tools/newsletter" element={<AdminNewsletter />} />
               <Route path="tools/maintenance" element={<AdminMaintenance />} />
               <Route path="reports" element={<AdminReports />} />
               <Route path="pages" element={<AdminPages />} />
