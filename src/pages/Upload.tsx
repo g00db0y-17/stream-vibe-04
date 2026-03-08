@@ -44,6 +44,10 @@ const Upload = () => {
   const [videoDuration, setVideoDuration] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [moderationResult, setModerationResult] = useState<any>(null);
+  const [thumbnailSuggestions, setThumbnailSuggestions] = useState<any[]>([]);
+  const { moderate, enabled: moderationEnabled } = useAIModeration();
+  const { generateSuggestions, generating: thumbGenerating, enabled: thumbEnabled } = useAIThumbnail();
 
   if (!user) {
     navigate("/login");
