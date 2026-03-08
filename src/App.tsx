@@ -116,8 +116,8 @@ const App = () => (
               <Route path="users/activity" element={<AdminUserActivity />} />
               <Route path="users/reports" element={<AdminUserReports />} />
               <Route path="videos" element={<AdminVideos />} />
-              <Route path="videos/reported" element={<AdminReportedVideos />} />
-              <Route path="videos/pending" element={<AdminPendingVideos />} />
+              <Route path="videos/comments" element={<AdminVideoComments />} />
+              <Route path="videos/import" element={<AdminImportVideos />} />
               <Route path="monetization" element={<AdminMonetization />} />
               <Route path="payments/config" element={<AdminPaymentConfig />} />
               <Route path="payments/receipts" element={<AdminBankReceipts />} />
