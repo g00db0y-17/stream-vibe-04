@@ -200,35 +200,56 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
   };
 
   const handleLike = async () => {
+    if (authLoading) return;
     if (!user) { toast.error("Please login first!"); return; }
+    if (isLiking) return;
+
+    setIsLiking(true);
+
+    const prevLiked = liked;
+    const prevCount = likeCount;
 
     if (liked) {
-      // Unlike
       setLiked(false);
-      setLikeCount((prev) => prev - 1);
+      setLikeCount((prev) => Math.max(0, prev - 1));
+
+      const { error } = await supabase
+        .from("video_reactions")
+        .delete()
+        .eq("video_id", short.id)
+        .eq("user_id", user.id)
+        .eq("reaction", "like");
+
+      if (error) {
+        setLiked(prevLiked);
+        setLikeCount(prevCount);
+        toast.error("Unlike failed");
+      }
+    } else {
+      setLiked(true);
+      setLikeCount((prev) => prev + 1);
+
+      // Keep exactly one like row per user per short
       await supabase
         .from("video_reactions")
         .delete()
         .eq("video_id", short.id)
         .eq("user_id", user.id)
         .eq("reaction", "like");
-      // Update shorts table likes count
-      await supabase
-        .from("shorts")
-        .update({ likes: Math.max(0, likeCount - 1) })
-        .eq("id", short.id);
-    } else {
-      // Like
-      setLiked(true);
-      setLikeCount((prev) => prev + 1);
-      await supabase
+
+      const { error } = await supabase
         .from("video_reactions")
         .insert({ video_id: short.id, user_id: user.id, reaction: "like" });
-      await supabase
-        .from("shorts")
-        .update({ likes: likeCount + 1 })
-        .eq("id", short.id);
+
+      if (error) {
+        setLiked(prevLiked);
+        setLikeCount(prevCount);
+        toast.error("Like failed");
+      }
     }
+
+    await loadReactionState();
+    setIsLiking(false);
   };
 
   const handleShare = async () => {
