@@ -57,6 +57,7 @@ type PaymentStep = "select" | "details" | "confirm";
 
 const BoostModal = ({ open, onClose, contentType, contentId, contentTitle }: BoostModalProps) => {
   const { user } = useAuth();
+  const { format: formatCurrency } = useCurrency();
   const [step, setStep] = useState(1);
   const [goal, setGoal] = useState("views");
   const [duration, setDuration] = useState(3);
