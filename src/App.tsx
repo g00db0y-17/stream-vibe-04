@@ -109,8 +109,14 @@ const App = () => (
               <Route path="videos/reported" element={<AdminReportedVideos />} />
               <Route path="videos/pending" element={<AdminPendingVideos />} />
               <Route path="monetization" element={<AdminMonetization />} />
-              <Route path="payments" element={<AdminPayments />} />
+              <Route path="payments/config" element={<AdminPaymentConfig />} />
+              <Route path="payments/receipts" element={<AdminBankReceipts />} />
+              <Route path="payments/requests" element={<AdminPaymentRequests />} />
+              <Route path="payments/currencies" element={<AdminCurrencies />} />
               <Route path="ads" element={<AdminAds />} />
+              <Route path="ads/video" element={<AdminVideoAds />} />
+              <Route path="ads/website" element={<AdminWebsiteAds />} />
+              <Route path="ads/users" element={<AdminUserAds />} />
               <Route path="copyright" element={<AdminCopyright />} />
               <Route path="support" element={<AdminSupport />} />
               <Route path="settings" element={<AdminSettings />} />
