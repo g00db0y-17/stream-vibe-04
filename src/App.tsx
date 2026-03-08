@@ -170,7 +170,17 @@ const App = () => (
               <Route path="settings" element={<StudioSettings />} />
               <Route path="verification" element={<StudioVerification />} />
               <Route path="ideas" element={<StudioIdeas />} />
-            </Route>
+              <Route path="ab-testing" element={<StudioABTesting />} />
+              <Route path="brand-collab" element={<StudioBrandCollab />} />
+              <Route path="copyright-protection" element={<StudioCopyrightProtection />} />
+              <Route path="creator-collab" element={<StudioCreatorCollab />} />
+              <Route path="ai-optimization" element={<StudioAIOptimization />} />
+              <Route path="multi-lang-subs" element={<StudioMultiLangSubs />} />
+              <Route path="chapter-editor" element={<StudioChapterEditor />} />
+              <Route path="auto-shorts" element={<StudioAutoShorts />} />
+              <Route path="live-donations" element={<StudioLiveDonations />} />
+              <Route path="leaderboard" element={<StudioLeaderboard />} />
+              <Route path="fan-inbox" element={<StudioFanInbox />} />
 
             {/* Admin */}
             <Route path="/admin" element={<AdminLayout />}>
