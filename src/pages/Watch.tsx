@@ -223,7 +223,18 @@ const Watch = () => {
   };
 
   const handleCopyrightReport = async () => {
-    if (!user || !reportReason.trim()) return;
+    if (!user || !reportReason.trim() || !id || !videoOwnerId) return;
+    const { error } = await supabase.from("copyright_strikes").insert({
+      video_id: id,
+      reporter_id: user.id,
+      reported_user_id: videoOwnerId,
+      reason: reportReason.trim(),
+      status: "pending",
+    });
+    if (error) {
+      toast.error("রিপোর্ট সাবমিট করতে সমস্যা হয়েছে");
+      return;
+    }
     toast.success("Copyright report submitted! Our team will review it.");
     setShowReport(false);
     setReportReason("");
