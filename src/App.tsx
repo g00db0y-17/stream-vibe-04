@@ -252,6 +252,7 @@ const App = () => (
               <Route path="audio-library" element={<AdminAudioLibrary />} />
               <Route path="nextgen-features" element={<AdminNextGenFeatures />} />
               <Route path="creator-features" element={<AdminCreatorFeatures />} />
+              <Route path="studio-management" element={<AdminStudioManagement />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
