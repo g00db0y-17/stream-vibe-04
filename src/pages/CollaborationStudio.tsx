@@ -28,7 +28,7 @@ const CollaborationStudio = () => {
   const [description, setDescription] = useState("");
   const [memberEmail, setMemberEmail] = useState("");
   const [members, setMembers] = useState<string[]>([]);
-  const [activeTab, setActiveTab] = useState<"projects" | "invitations">("projects");
+  const [activeTab, setActiveTab] = useState<"projects" | "invitations" | "analytics" | "settings">("projects");
 
   // Local storage based for now (no collab table yet)
   useEffect(() => {
@@ -53,6 +53,7 @@ const CollaborationStudio = () => {
   };
 
   const openCreate = () => {
+    if (!user) { toast.error("Please login first!"); return; }
     resetForm();
     setShowCreate(true);
   };
@@ -129,53 +130,48 @@ const CollaborationStudio = () => {
               <p className="text-sm text-muted-foreground">Work together with other creators</p>
             </div>
           </div>
-          {user && (
-            <Button onClick={openCreate} className="gap-2">
-              <Plus className="h-4 w-4" /> New Project
-            </Button>
-          )}
+          <Button onClick={openCreate} className="gap-2">
+            <Plus className="h-4 w-4" /> New Project
+          </Button>
         </div>
 
-        {/* Stats */}
+        {/* Stats - Clickable Cards */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-border bg-card p-4 text-center">
+          <button onClick={() => setActiveTab("projects")} className="rounded-xl border border-border bg-card p-4 text-center hover:bg-secondary/50 transition-colors cursor-pointer">
             <FolderOpen className="mx-auto h-6 w-6 text-primary" />
             <p className="mt-1 text-xl font-bold text-foreground">{projects.length}</p>
-            <p className="text-xs text-muted-foreground">Projects</p>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-4 text-center">
+            <p className="text-xs text-muted-foreground">My Projects</p>
+          </button>
+          <button onClick={() => setActiveTab("invitations")} className="rounded-xl border border-border bg-card p-4 text-center hover:bg-secondary/50 transition-colors cursor-pointer">
             <UserPlus className="mx-auto h-6 w-6 text-violet-500" />
             <p className="mt-1 text-xl font-bold text-foreground">
               {projects.reduce((a, p) => a + p.members.length, 0)}
             </p>
-            <p className="text-xs text-muted-foreground">Collaborators</p>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-4 text-center">
+            <p className="text-xs text-muted-foreground">Invitations</p>
+          </button>
+          <button onClick={() => setActiveTab("analytics")} className="rounded-xl border border-border bg-card p-4 text-center hover:bg-secondary/50 transition-colors cursor-pointer">
             <BarChart3 className="mx-auto h-6 w-6 text-amber-500" />
             <p className="mt-1 text-xl font-bold text-foreground">0</p>
-            <p className="text-xs text-muted-foreground">Shared Videos</p>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-4 text-center">
+            <p className="text-xs text-muted-foreground">Shared Analytics</p>
+          </button>
+          <button onClick={() => setActiveTab("settings")} className="rounded-xl border border-border bg-card p-4 text-center hover:bg-secondary/50 transition-colors cursor-pointer">
             <Settings className="mx-auto h-6 w-6 text-muted-foreground" />
             <p className="mt-1 text-xl font-bold text-foreground">{projects.filter((p) => p.members.length > 0).length}</p>
-            <p className="text-xs text-muted-foreground">Active Collabs</p>
-          </div>
+            <p className="text-xs text-muted-foreground">Settings</p>
+          </button>
         </div>
 
         {/* Tabs */}
-        <div className="mt-6 flex gap-2 border-b border-border">
-          <button
-            onClick={() => setActiveTab("projects")}
-            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === "projects" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-          >
-            My Projects
-          </button>
-          <button
-            onClick={() => setActiveTab("invitations")}
-            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === "invitations" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-          >
-            Invitations
-          </button>
+        <div className="mt-6 flex gap-2 border-b border-border overflow-x-auto">
+          {(["projects", "invitations", "analytics", "settings"] as const).map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === tab ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            >
+              {tab === "projects" ? "My Projects" : tab === "invitations" ? "Invitations" : tab === "analytics" ? "Shared Analytics" : "Settings"}
+            </button>
+          ))}
         </div>
 
         {/* Projects */}
@@ -243,6 +239,22 @@ const CollaborationStudio = () => {
           <div className="mt-6 rounded-xl border border-dashed border-border p-12 text-center">
             <UserPlus className="mx-auto h-12 w-12 text-muted-foreground/30" />
             <p className="mt-3 text-sm text-muted-foreground">No pending invitations</p>
+          </div>
+        )}
+
+        {activeTab === "analytics" && (
+          <div className="mt-6 rounded-xl border border-dashed border-border p-12 text-center">
+            <BarChart3 className="mx-auto h-12 w-12 text-muted-foreground/30" />
+            <h3 className="mt-4 text-lg font-bold text-foreground">Shared Analytics</h3>
+            <p className="mt-2 text-sm text-muted-foreground">Analytics for your collaboration projects will appear here once you have active projects with shared content.</p>
+          </div>
+        )}
+
+        {activeTab === "settings" && (
+          <div className="mt-6 rounded-xl border border-dashed border-border p-12 text-center">
+            <Settings className="mx-auto h-12 w-12 text-muted-foreground/30" />
+            <h3 className="mt-4 text-lg font-bold text-foreground">Collaboration Settings</h3>
+            <p className="mt-2 text-sm text-muted-foreground">Manage your collaboration preferences, notification settings, and default permissions.</p>
           </div>
         )}
 
