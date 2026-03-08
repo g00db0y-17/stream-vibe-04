@@ -208,6 +208,7 @@ const AdminSettings = () => {
     toast.success("Player & Logo overlay settings saved!");
   };
 
+  const InputField = ({ label, value, onChange, type = "text", placeholder = "", description = "" }: any) => (
     <div>
       <label className="text-sm font-medium text-foreground">{label}</label>
       {description && <p className="text-xs text-muted-foreground">{description}</p>}
