@@ -63,7 +63,8 @@ const AdminShortComments = () => <AdminPlaceholder title="Manage Short Comments"
 const AdminShortSettings = () => <AdminPlaceholder title="Shorts Settings" description="Configure max duration, upload limits and shorts feed algorithm" />;
 const AdminArticles = () => <AdminPlaceholder title="Manage Articles" description="View, edit and delete published articles" />;
 const AdminCreateArticle = () => <AdminPlaceholder title="Create New Article" description="Write and publish a new blog article" />;
-const AdminCategories = () => <AdminPlaceholder title="Categories" description="Manage content categories" />;
+const AdminCategories = () => <AdminPlaceholder title="Manage Categories" description="Create and manage content categories" />;
+const AdminSubCategories = () => <AdminPlaceholder title="Manage Sub Categories" description="Create and manage sub categories under parent categories" />;
 const AdminPro = () => <AdminPlaceholder title="Pro Plans" description="Configure premium subscription plans" />;
 const AdminProSubs = () => <AdminPlaceholder title="Pro Subscriptions" description="View active premium subscriptions" />;
 const AdminDesign = () => <AdminPlaceholder title="Themes" description="Choose and customize platform themes" />;
