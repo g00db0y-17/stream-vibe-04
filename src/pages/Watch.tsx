@@ -662,6 +662,7 @@ const Watch = () => {
       </div>
       {id && <AddToPlaylistModal videoId={id} open={showPlaylistModal} onClose={() => setShowPlaylistModal(false)} />}
       {videoOwnerId && <DonateModal creatorId={videoOwnerId} creatorName={video.channel} isOpen={showDonate} onClose={() => setShowDonate(false)} />}
+      {video && id && <BoostModal open={showBoost} onClose={() => setShowBoost(false)} contentType="video" contentId={id} contentTitle={video.title} />}
     </Layout>
   );
 };
