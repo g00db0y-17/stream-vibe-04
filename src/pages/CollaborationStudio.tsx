@@ -28,7 +28,7 @@ const CollaborationStudio = () => {
   const [description, setDescription] = useState("");
   const [memberEmail, setMemberEmail] = useState("");
   const [members, setMembers] = useState<string[]>([]);
-  const [activeTab, setActiveTab] = useState<"projects" | "invitations">("projects");
+  const [activeTab, setActiveTab] = useState<"projects" | "invitations" | "analytics" | "settings">("projects");
 
   // Local storage based for now (no collab table yet)
   useEffect(() => {
