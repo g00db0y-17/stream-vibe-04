@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import Index from "./pages/Index";
 import Watch from "./pages/Watch";
 import Install from "./pages/Install";
@@ -70,7 +71,7 @@ const AdminCategories = () => <AdminPlaceholder title="Manage Categories" descri
 const AdminSubCategories = () => <AdminPlaceholder title="Manage Sub Categories" description="Create and manage sub categories under parent categories" />;
 const AdminPro = () => <AdminPlaceholder title="Pro Plans" description="Configure premium subscription plans" />;
 const AdminProSubs = () => <AdminPlaceholder title="Pro Subscriptions" description="View active premium subscriptions" />;
-const AdminDesign = () => <AdminPlaceholder title="Themes" description="Choose and customize platform themes" />;
+import AdminThemes from "./pages/admin/AdminThemes";
 const AdminDesignUpdate = () => <AdminPlaceholder title="Update Website Design" description="Update colors, fonts, logos and overall website appearance" />;
 const AdminDesignCustom = () => <AdminPlaceholder title="Custom Design" description="Write custom CSS and advanced design customizations" />;
 const AdminAnnouncements = () => <AdminPlaceholder title="Manage Announcements" description="Create and manage platform-wide announcements" />;
@@ -94,6 +95,7 @@ const AdminPlatformConfig = () => <AdminPlaceholder title="Platform Configuratio
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    <ThemeProvider>
     <TooltipProvider>
       <Toaster />
       <Sonner />
@@ -166,7 +168,7 @@ const App = () => (
               <Route path="categories/sub" element={<AdminSubCategories />} />
               <Route path="pro" element={<AdminPro />} />
               <Route path="pro/subscriptions" element={<AdminProSubs />} />
-              <Route path="design/themes" element={<AdminDesign />} />
+              <Route path="design/themes" element={<AdminThemes />} />
               <Route path="design/update" element={<AdminDesignUpdate />} />
               <Route path="design/custom" element={<AdminDesignCustom />} />
               <Route path="tools/announcements" element={<AdminAnnouncements />} />
@@ -193,6 +195,7 @@ const App = () => (
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 
