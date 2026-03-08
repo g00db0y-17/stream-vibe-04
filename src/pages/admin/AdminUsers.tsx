@@ -237,6 +237,7 @@ const AdminUsers = () => {
                 </th>
                 <th className="px-4 py-3">E-mail</th>
                 <th className="px-4 py-3">IP Address</th>
+                <th className="px-4 py-3">Joined</th>
                 <th
                   className="px-4 py-3 cursor-pointer select-none"
                   onClick={() => handleSort("created_at")}
