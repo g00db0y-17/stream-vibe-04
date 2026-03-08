@@ -21,6 +21,7 @@ const StudioMonetization = () => {
   const { user } = useAuth();
   const [monetization, setMonetization] = useState<any>(null);
   const [subscribers, setSubscribers] = useState(0);
+  const [totalViews, setTotalViews] = useState(0);
   const [payments, setPayments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showApplyForm, setShowApplyForm] = useState(false);
