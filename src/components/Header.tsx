@@ -133,11 +133,11 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
-                    className="absolute right-0 top-10 z-50 w-64 rounded-xl border border-border bg-popover p-2 shadow-lg"
+                    className="absolute right-0 top-10 z-50 w-72 max-h-[80vh] overflow-y-auto rounded-xl border border-border bg-popover shadow-lg scrollbar-thin"
                   >
                     {/* User info */}
-                    <div className="flex items-center gap-3 border-b border-border px-3 py-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                    <div className="flex items-center gap-3 border-b border-border px-4 py-3 sticky top-0 bg-popover z-10">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
                         {(user.email || "U")[0].toUpperCase()}
                       </div>
                       <div className="min-w-0">
@@ -148,25 +148,123 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
                       </div>
                     </div>
 
-                    <div className="py-1">
+                    <div className="p-1.5">
+                      {/* Core */}
                       <Link to={`/channel/${user.id}`} onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">
-                        <User className="h-4 w-4" /> Your Channel
+                        <User className="h-4 w-4 text-muted-foreground" /> Your Channel
                       </Link>
                       <Link to="/studio" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">
-                        <LayoutDashboard className="h-4 w-4" /> Studio
+                        <LayoutDashboard className="h-4 w-4 text-muted-foreground" /> Studio
                       </Link>
                       <Link to="/admin" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary">
-                        <Shield className="h-4 w-4" /> Admin Panel
+                        <Shield className="h-4 w-4 text-muted-foreground" /> Admin Panel
                       </Link>
-                    </div>
 
-                    <div className="border-t border-border pt-1">
-                      <button
-                        onClick={() => { handleSignOut(); setMenuOpen(false); }}
-                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary"
-                      >
-                        <LogOut className="h-4 w-4" /> Sign out
-                      </button>
+                      {/* Analytics */}
+                      <div className="mt-1 border-t border-border pt-1">
+                        <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Analytics</p>
+                        <Link to="/studio/analytics" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <BarChart3 className="h-4 w-4 text-muted-foreground" /> Channel Analytics
+                        </Link>
+                        <Link to="/studio/content" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <Eye className="h-4 w-4 text-muted-foreground" /> Video Performance
+                        </Link>
+                        <Link to="/studio/community" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <Users className="h-4 w-4 text-muted-foreground" /> Audience Insights
+                        </Link>
+                      </div>
+
+                      {/* Library */}
+                      <div className="mt-1 border-t border-border pt-1">
+                        <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Library</p>
+                        <Link to="/watch-later" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <Clock className="h-4 w-4 text-muted-foreground" /> Watch Later
+                        </Link>
+                        <Link to="/playlists" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <ListVideo className="h-4 w-4 text-muted-foreground" /> Saved Playlists
+                        </Link>
+                        <Link to="/install" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <HardDrive className="h-4 w-4 text-muted-foreground" /> Downloaded Videos
+                        </Link>
+                      </div>
+
+                      {/* Earnings */}
+                      <div className="mt-1 border-t border-border pt-1">
+                        <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Earnings</p>
+                        <Link to="/studio/monetization" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <DollarSign className="h-4 w-4 text-muted-foreground" /> Earnings Dashboard
+                        </Link>
+                        <Link to="/studio/monetization" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <Settings className="h-4 w-4 text-muted-foreground" /> Monetization Settings
+                        </Link>
+                        <Link to="/studio/monetization" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <CreditCard className="h-4 w-4 text-muted-foreground" /> Withdrawal Requests
+                        </Link>
+                        <Link to="/studio/analytics" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <TrendingUp className="h-4 w-4 text-muted-foreground" /> Revenue Analytics
+                        </Link>
+                      </div>
+
+                      {/* Notifications */}
+                      <div className="mt-1 border-t border-border pt-1">
+                        <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Notifications</p>
+                        <Link to="/studio/community" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <MessageSquare className="h-4 w-4 text-muted-foreground" /> New Comments
+                        </Link>
+                        <Link to="/studio/community" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <Users className="h-4 w-4 text-muted-foreground" /> Followers
+                        </Link>
+                        <Link to="/studio/analytics" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <Heart className="h-4 w-4 text-muted-foreground" /> Video Likes
+                        </Link>
+                        <Link to="/studio/community" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <Radio className="h-4 w-4 text-muted-foreground" /> Live Alerts
+                        </Link>
+                      </div>
+
+                      {/* Account Settings */}
+                      <div className="mt-1 border-t border-border pt-1">
+                        <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Account</p>
+                        <Link to="/studio/settings" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <UserCog className="h-4 w-4 text-muted-foreground" /> Profile Settings
+                        </Link>
+                        <Link to="/studio/customization" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <Pencil className="h-4 w-4 text-muted-foreground" /> Edit Profile
+                        </Link>
+                        <Link to="/studio/settings" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <Lock className="h-4 w-4 text-muted-foreground" /> Change Password
+                        </Link>
+                        <Link to="/studio/settings" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <Mail className="h-4 w-4 text-muted-foreground" /> Email Preferences
+                        </Link>
+                        <Link to="/studio/settings" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <Fingerprint className="h-4 w-4 text-muted-foreground" /> Privacy Settings
+                        </Link>
+                      </div>
+
+                      {/* Security */}
+                      <div className="mt-1 border-t border-border pt-1">
+                        <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Security</p>
+                        <Link to="/studio/settings" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <MonitorSmartphone className="h-4 w-4 text-muted-foreground" /> Active Devices
+                        </Link>
+                        <Link to="/studio/settings" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <History className="h-4 w-4 text-muted-foreground" /> Login History
+                        </Link>
+                        <Link to="/studio/settings" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground hover:bg-secondary">
+                          <Smartphone className="h-4 w-4 text-muted-foreground" /> Two-Factor Auth
+                        </Link>
+                      </div>
+
+                      {/* Sign out */}
+                      <div className="mt-1 border-t border-border pt-1">
+                        <button
+                          onClick={() => { handleSignOut(); setMenuOpen(false); }}
+                          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/10"
+                        >
+                          <LogOut className="h-4 w-4" /> Sign Out
+                        </button>
+                      </div>
                     </div>
                   </motion.div>
                 )}
