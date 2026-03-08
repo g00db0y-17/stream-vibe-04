@@ -1,28 +1,129 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, MoreHorizontal, Send, Flag, Shield } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, MoreHorizontal, Send, Flag, Shield, BadgeCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
-import { mockVideos } from "@/data/mockVideos";
+import { mockVideos, type Video } from "@/data/mockVideos";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+
+const formatTimeAgo = (dateStr: string) => {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 60) return `${mins} minutes ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} hours ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days} days ago`;
+  const months = Math.floor(days / 30);
+  return `${months} months ago`;
+};
 
 const Watch = () => {
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const video = mockVideos.find((v) => v.id === id);
+  const [video, setVideo] = useState<Video | null>(null);
+  const [loading, setLoading] = useState(true);
   const [liked, setLiked] = useState(false);
   const [comment, setComment] = useState("");
   const [showReport, setShowReport] = useState(false);
   const [reportReason, setReportReason] = useState("");
+  const [relatedVideos, setRelatedVideos] = useState<Video[]>([]);
   const [comments, setComments] = useState([
     { id: "c1", user: "Alex K.", text: "This is absolutely incredible! 🔥", time: "2 hours ago" },
     { id: "c2", user: "Maria S.", text: "Best content on this platform, keep it up!", time: "5 hours ago" },
     { id: "c3", user: "James P.", text: "The production quality is next level", time: "1 day ago" },
   ]);
+
+  useEffect(() => {
+    if (!id) return;
+
+    // Check mock videos first
+    const mockVideo = mockVideos.find((v) => v.id === id);
+    if (mockVideo) {
+      setVideo(mockVideo);
+      setRelatedVideos(mockVideos.filter((v) => v.id !== id).slice(0, 4));
+      setLoading(false);
+      return;
+    }
+
+    // Fetch from database
+    const fetchVideo = async () => {
+      const { data } = await supabase
+        .from("videos")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
+
+      if (data) {
+        const { data: profile } = await supabase.from("profiles").select("*").eq("user_id", data.user_id).maybeSingle();
+        setVideo({
+          id: data.id,
+          title: data.title,
+          thumbnail: data.thumbnail_url || "/placeholder.svg",
+          duration: data.duration || "0:00",
+          views: `${data.views} views`,
+          uploadedAt: formatTimeAgo(data.created_at),
+          channel: profile?.display_name || "Unknown",
+          channelAvatar: profile?.avatar_url || "/placeholder.svg",
+          likes: data.likes,
+          description: data.description || "",
+          category: data.category || "Uncategorized",
+          videoUrl: data.video_url,
+          isVerified: profile?.is_verified || false,
+        });
+
+        // Increment views
+        await supabase.from("videos").update({ views: data.views + 1 }).eq("id", id);
+      }
+
+      // Get related videos from DB
+      const { data: related } = await supabase
+        .from("videos")
+        .select("*")
+        .neq("id", id)
+        .eq("status", "published")
+        .limit(4);
+
+      const relUserIds = [...new Set((related || []).map((v) => v.user_id))];
+      const { data: relProfiles } = relUserIds.length > 0
+        ? await supabase.from("profiles").select("*").in("user_id", relUserIds)
+        : { data: [] };
+      const profMap = Object.fromEntries((relProfiles || []).map((p) => [p.user_id, p]));
+
+      const dbRelated: Video[] = (related || []).map((v) => ({
+        id: v.id,
+        title: v.title,
+        thumbnail: v.thumbnail_url || "/placeholder.svg",
+        duration: v.duration || "0:00",
+        views: `${v.views} views`,
+        uploadedAt: formatTimeAgo(v.created_at),
+        channel: profMap[v.user_id]?.display_name || "Unknown",
+        channelAvatar: profMap[v.user_id]?.avatar_url || "/placeholder.svg",
+        likes: v.likes,
+        description: v.description || "",
+        category: v.category || "Uncategorized",
+        videoUrl: v.video_url,
+      }));
+      setRelatedVideos([...dbRelated, ...mockVideos.filter((v) => v.id !== id).slice(0, 4 - dbRelated.length)]);
+
+      setLoading(false);
+    };
+    fetchVideo();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className="flex h-[60vh] items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        </div>
+      </Layout>
+    );
+  }
 
   if (!video) {
     return (
@@ -33,8 +134,6 @@ const Watch = () => {
       </Layout>
     );
   }
-
-  const relatedVideos = mockVideos.filter((v) => v.id !== id).slice(0, 4);
 
   const handleComment = (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +147,6 @@ const Watch = () => {
 
   const handleCopyrightReport = async () => {
     if (!user || !reportReason.trim()) return;
-    // For mock videos we can't actually report, show toast
     toast.success("Copyright report submitted! Our team will review it.");
     setShowReport(false);
     setReportReason("");
@@ -65,6 +163,8 @@ const Watch = () => {
               src={video.videoUrl}
               controls
               autoPlay
+              muted
+              playsInline
               className="h-full w-full object-contain bg-background"
               poster={video.thumbnail}
             />
@@ -77,9 +177,12 @@ const Watch = () => {
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               {/* Channel info */}
               <div className="flex items-center gap-3">
-                <img src={video.channelAvatar} alt={video.channel} className="h-10 w-10 rounded-full bg-secondary" />
+                <img src={video.channelAvatar} alt={video.channel} className="h-10 w-10 rounded-full bg-secondary object-cover" />
                 <div>
-                  <p className="text-sm font-semibold text-foreground">{video.channel}</p>
+                  <div className="flex items-center gap-1">
+                    <p className="text-sm font-semibold text-foreground">{video.channel}</p>
+                    {(video as any).isVerified && <BadgeCheck className="h-4 w-4 text-blue-400" />}
+                  </div>
                   <p className="text-xs text-muted-foreground">128K subscribers</p>
                 </div>
                 <button className="ml-2 rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">

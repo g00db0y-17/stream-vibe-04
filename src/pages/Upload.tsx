@@ -7,6 +7,27 @@ import Layout from "@/components/Layout";
 import { useToast } from "@/hooks/use-toast";
 import { categories } from "@/data/mockVideos";
 
+const formatDuration = (seconds: number): string => {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = Math.floor(seconds % 60);
+  if (h > 0) return `${h}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+  return `${m}:${s.toString().padStart(2, "0")}`;
+};
+
+const getVideoDuration = (file: File): Promise<string> => {
+  return new Promise((resolve) => {
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.onloadedmetadata = () => {
+      URL.revokeObjectURL(video.src);
+      resolve(formatDuration(video.duration));
+    };
+    video.onerror = () => resolve("0:00");
+    video.src = URL.createObjectURL(file);
+  });
+};
+
 const Upload = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -18,6 +39,7 @@ const Upload = () => {
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(null);
+  const [videoDuration, setVideoDuration] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
 
@@ -25,6 +47,16 @@ const Upload = () => {
     navigate("/login");
     return null;
   }
+
+  const handleVideoChange = async (file: File | null) => {
+    setVideoFile(file);
+    if (file) {
+      const duration = await getVideoDuration(file);
+      setVideoDuration(duration);
+    } else {
+      setVideoDuration(null);
+    }
+  };
 
   const handleThumbnailChange = (file: File | null) => {
     setThumbnailFile(file);
@@ -73,6 +105,9 @@ const Upload = () => {
 
       setProgress(80);
 
+      // Get duration if not already calculated
+      const duration = videoDuration || await getVideoDuration(videoFile);
+
       const { error: dbError } = await supabase.from("videos").insert({
         user_id: user.id,
         title: title.trim(),
@@ -80,6 +115,7 @@ const Upload = () => {
         category,
         video_url: videoUrlData.publicUrl,
         thumbnail_url: thumbnailUrl,
+        duration,
       });
 
       if (dbError) throw dbError;
@@ -110,9 +146,12 @@ const Upload = () => {
                 <Film className="h-8 w-8 shrink-0 text-primary" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-foreground">{videoFile.name}</p>
-                  <p className="text-xs text-muted-foreground">{(videoFile.size / 1024 / 1024).toFixed(1)} MB</p>
+                  <p className="text-xs text-muted-foreground">
+                    {(videoFile.size / 1024 / 1024).toFixed(1)} MB
+                    {videoDuration && ` · Duration: ${videoDuration}`}
+                  </p>
                 </div>
-                <button type="button" onClick={() => setVideoFile(null)} className="text-muted-foreground hover:text-foreground">
+                <button type="button" onClick={() => handleVideoChange(null)} className="text-muted-foreground hover:text-foreground">
                   <X className="h-4 w-4" />
                 </button>
               </div>
@@ -125,7 +164,7 @@ const Upload = () => {
                   type="file"
                   accept="video/*"
                   className="hidden"
-                  onChange={(e) => setVideoFile(e.target.files?.[0] || null)}
+                  onChange={(e) => handleVideoChange(e.target.files?.[0] || null)}
                 />
               </label>
             )}
