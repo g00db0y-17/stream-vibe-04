@@ -294,7 +294,7 @@ const AdminUsers = () => {
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => setEditingUser(u.user_id === editingUser ? null : u.user_id)}
+                        onClick={() => navigate(`/admin/users/edit/${u.user_id}`)}
                         className="flex items-center gap-1 rounded bg-muted px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/80"
                       >
                         <Pencil className="h-3 w-3" />
