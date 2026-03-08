@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Search, Menu, Upload, Bell, User, X, LogIn, LogOut, LayoutDashboard, Shield, Download } from "lucide-react";
+import { Search, Menu, Upload, Bell, User, X, LogIn, LogOut, LayoutDashboard, Shield, Download, Mic } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import VoiceControl from "@/components/VoiceControl";
+import VoiceSearchModal from "@/components/VoiceSearchModal";
 import GamificationWidget from "@/components/GamificationWidget";
 import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
 
@@ -15,6 +16,7 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [voiceSearchOpen, setVoiceSearchOpen] = useState(false);
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { features } = useAdvancedFeatures();
@@ -69,7 +71,18 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
             <Search className="h-4 w-4 text-muted-foreground" />
           </button>
         </div>
+        <button
+          type="button"
+          onClick={() => setVoiceSearchOpen(true)}
+          className="ml-2 flex h-10 w-10 items-center justify-center rounded-full bg-secondary hover:bg-muted transition-colors"
+          title="Voice Search"
+        >
+          <Mic className="h-4 w-4 text-muted-foreground" />
+        </button>
       </form>
+
+      {/* Voice Search Modal */}
+      <VoiceSearchModal open={voiceSearchOpen} onClose={() => setVoiceSearchOpen(false)} />
 
       {/* Voice Control */}
       <VoiceControl onCommand={handleVoiceCommand} enabled={features.voice_control} />

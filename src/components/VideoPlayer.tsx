@@ -17,11 +17,12 @@ interface VideoPlayerProps {
   videoId?: string;
   onVoiceCommand?: (command: string, value?: string) => void;
   voiceEnabled?: boolean;
+  onTimeUpdate?: (currentTime: number, duration: number) => void;
 }
 
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
-const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId }: VideoPlayerProps) => {
+const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -137,7 +138,10 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId }: VideoPlayerPr
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    const onTimeUpdate = () => setCurrent(v.currentTime);
+    const handleTimeUpdate = () => {
+      setCurrent(v.currentTime);
+      onTimeUpdate?.(v.currentTime, v.duration || 0);
+    };
     const onDurationChange = () => setDuration(v.duration);
     const onProgress = () => {
       if (v.buffered.length > 0) setBuffered(v.buffered.end(v.buffered.length - 1));
@@ -146,7 +150,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId }: VideoPlayerPr
     const onPlay = () => setPlaying(true);
     const onPause = () => setPlaying(false);
 
-    v.addEventListener("timeupdate", onTimeUpdate);
+    v.addEventListener("timeupdate", handleTimeUpdate);
     v.addEventListener("durationchange", onDurationChange);
     v.addEventListener("progress", onProgress);
     v.addEventListener("ended", onEnded);
@@ -154,7 +158,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId }: VideoPlayerPr
     v.addEventListener("pause", onPause);
 
     return () => {
-      v.removeEventListener("timeupdate", onTimeUpdate);
+      v.removeEventListener("timeupdate", handleTimeUpdate);
       v.removeEventListener("durationchange", onDurationChange);
       v.removeEventListener("progress", onProgress);
       v.removeEventListener("ended", onEnded);

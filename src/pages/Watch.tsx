@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { useAISubtitles } from "@/hooks/useAIFeatures";
 import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
 import VideoReactions from "@/components/VideoReactions";
+import TimelineComments from "@/components/TimelineComments";
 
 const formatTimeAgo = (dateStr: string) => {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -59,6 +60,8 @@ const Watch = () => {
   const [subtitleLang, setSubtitleLang] = useState("en");
   const [showDonate, setShowDonate] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const [currentVideoTime, setCurrentVideoTime] = useState(0);
+  const [videoDuration, setVideoDuration] = useState(0);
   const { generateSubtitles, generating: subGenerating, enabled: subEnabled } = useAISubtitles();
   const { features } = useAdvancedFeatures();
 
@@ -275,7 +278,7 @@ const Watch = () => {
       <div className="mx-auto max-w-[1800px] px-4 py-4 lg:flex lg:gap-6 lg:px-6">
         <div className="flex-1 min-w-0">
           {/* Video Player */}
-          <VideoPlayer src={video.videoUrl || ""} poster={video.thumbnail} title={video.title} subtitleVtt={subtitleVtt} videoId={id} />
+          <VideoPlayer src={video.videoUrl || ""} poster={video.thumbnail} title={video.title} subtitleVtt={subtitleVtt} videoId={id} onTimeUpdate={(t, d) => { setCurrentVideoTime(t); setVideoDuration(d); }} />
 
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
             <h1 className="font-heading text-lg font-bold text-foreground md:text-xl">{video.title}</h1>
@@ -557,6 +560,18 @@ const Watch = () => {
               </div>
             )}
 
+            {/* Timeline Comments */}
+            {id && (
+              <TimelineComments
+                videoId={id}
+                currentTime={currentVideoTime}
+                duration={videoDuration}
+                onSeek={(t) => {
+                  const vid = document.querySelector("video");
+                  if (vid) { vid.currentTime = t; vid.play(); }
+                }}
+              />
+            )}
             {/* Comments */}
             <div className="mt-6">
               <h2 className="font-heading text-base font-bold text-foreground">{comments.length} Comments</h2>
