@@ -243,9 +243,7 @@ const Watch = () => {
       <div className="mx-auto max-w-[1800px] px-4 py-4 lg:flex lg:gap-6 lg:px-6">
         <div className="flex-1 min-w-0">
           {/* Video Player */}
-          <div className="relative aspect-video overflow-hidden rounded-xl bg-secondary">
-            <video src={video.videoUrl} controls autoPlay muted playsInline className="h-full w-full object-contain bg-background" poster={video.thumbnail} />
-          </div>
+          <VideoPlayer src={video.videoUrl || ""} poster={video.thumbnail} title={video.title} />
 
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
             <h1 className="font-heading text-lg font-bold text-foreground md:text-xl">{video.title}</h1>
