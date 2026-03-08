@@ -36,6 +36,7 @@ const adminLinks: NavItem[] = [
       { label: "Payment Requests", href: "/admin/payments/requests" },
       { label: "Manage Currencies", href: "/admin/payments/currencies" },
       { label: "Earnings", href: "/admin/monetization" },
+      { label: "Withdrawal Requests", href: "/admin/payments/withdrawals" },
     ]
   },
   { icon: Globe, label: "Languages", href: "/admin/languages" },

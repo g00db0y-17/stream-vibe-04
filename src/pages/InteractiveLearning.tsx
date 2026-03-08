@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import {
   GraduationCap, ArrowLeft, Trophy, BookOpen, Award, ChevronRight, CheckCircle,
-  Play, X, Plus, Upload, Trash2, Image, DollarSign, Edit, Users, Download
+  Play, X, Plus, Upload, Trash2, Image, DollarSign, Edit, Users, Download,
+  Smartphone, Wallet, CreditCard, CircleDollarSign, Check, Copy, Clock, Hash
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
@@ -13,6 +14,21 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
+
+const COURSE_PAYMENT_METHODS = [
+  { id: "bkash", name: "bKash", label: "Number" },
+  { id: "nagad", name: "Nagad", label: "Number" },
+  { id: "paypal", name: "PayPal", label: "Email" },
+  { id: "binance", name: "Binance", label: "ID" },
+  { id: "stripe", name: "Stripe", label: "Card" },
+];
+
+const DEFAULT_PLATFORM_INFO: Record<string, string> = {
+  bkash: "01XXXXXXXXX",
+  nagad: "01XXXXXXXXX",
+  paypal: "payment@streamvault.com",
+  binance: "streamvault_pay",
+};
 
 interface Course {
   id: string;
@@ -76,9 +92,33 @@ const InteractiveLearning = () => {
   ]);
   const [saving, setSaving] = useState(false);
 
+  // Course payment modal state
+  const [showCoursePayment, setShowCoursePayment] = useState(false);
+  const [paymentCourse, setPaymentCourse] = useState<Course | null>(null);
+  const [coursePayMethod, setCoursePayMethod] = useState<string | null>(null);
+  const [coursePayStep, setCoursePayStep] = useState<"select" | "details" | "confirm">("select");
+  const [courseTxId, setCourseTxId] = useState("");
+  const [courseScreenshot, setCourseScreenshot] = useState<File | null>(null);
+  const [courseScreenshotPreview, setCourseScreenshotPreview] = useState<string | null>(null);
+  const [coursePayProcessing, setCoursePayProcessing] = useState(false);
+  const [platformInfo, setPlatformInfo] = useState<Record<string, string>>(DEFAULT_PLATFORM_INFO);
+
   useEffect(() => {
     fetchCourses();
     if (user) fetchEnrollments();
+    // Load platform payment info
+    const loadSettings = async () => {
+      const { data: settings } = await supabase
+        .from("platform_settings")
+        .select("key, value")
+        .in("key", ["payment_bkash", "payment_nagad", "payment_paypal", "payment_binance"]);
+      if (settings && settings.length > 0) {
+        const info: Record<string, string> = { ...DEFAULT_PLATFORM_INFO };
+        settings.forEach((s: any) => { info[s.key.replace("payment_", "")] = s.value; });
+        setPlatformInfo(info);
+      }
+    };
+    loadSettings();
   }, [user]);
 
   const fetchCourses = async () => {
@@ -162,10 +202,21 @@ const InteractiveLearning = () => {
   };
 
   const handleEnroll = async (course: Course) => {
-    if (!user) {
-      toast.error("Please login first!");
+    if (!user) { toast.error("Please login first!"); return; }
+
+    // If paid course, show payment modal
+    if (!course.is_free && course.price > 0) {
+      setPaymentCourse(course);
+      setCoursePayMethod(null);
+      setCoursePayStep("select");
+      setCourseTxId("");
+      setCourseScreenshot(null);
+      setCourseScreenshotPreview(null);
+      setShowCoursePayment(true);
       return;
     }
+
+    // Free course: enroll directly
     const { error } = await supabase
       .from("course_enrollments")
       .insert({ course_id: course.id, user_id: user.id });
@@ -176,6 +227,52 @@ const InteractiveLearning = () => {
     }
     toast.success("Enrolled successfully! 🎉");
     await fetchEnrollments();
+  };
+
+  const handleCourseFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { toast.error("Max 5MB"); return; }
+    setCourseScreenshot(file);
+    const reader = new FileReader();
+    reader.onload = () => setCourseScreenshotPreview(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+
+  const handleCoursePaymentSubmit = async () => {
+    if (!user || !paymentCourse || !coursePayMethod || !courseTxId.trim()) return;
+    if (coursePayMethod !== "stripe" && !courseScreenshot) {
+      toast.error("Please upload payment screenshot"); return;
+    }
+    setCoursePayProcessing(true);
+    try {
+      let screenshotUrl = "";
+      if (courseScreenshot) {
+        const ext = courseScreenshot.name.split(".").pop();
+        const fileName = `${user.id}/course_${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("verification-docs").upload(fileName, courseScreenshot);
+        if (upErr) { toast.error("Upload failed"); setCoursePayProcessing(false); return; }
+        const { data: urlData } = supabase.storage.from("verification-docs").getPublicUrl(fileName);
+        screenshotUrl = urlData.publicUrl;
+      }
+
+      // Record payment (pending admin approval)
+      await supabase.from("payments").insert({
+        user_id: user.id,
+        amount: paymentCourse.price,
+        method: coursePayMethod,
+        status: "pending",
+        reference_number: courseTxId.trim(),
+        note: `Course Purchase - ${paymentCourse.title} | CourseID: ${paymentCourse.id} | CreatorID: ${paymentCourse.user_id} | Screenshot: ${screenshotUrl}`,
+      });
+
+      toast.success("Payment submitted! You'll be enrolled after admin verifies your payment.");
+      setShowCoursePayment(false);
+    } catch {
+      toast.error("Failed to submit payment");
+    } finally {
+      setCoursePayProcessing(false);
+    }
   };
 
   const toggleModuleComplete = async (moduleId: string) => {
@@ -855,6 +952,133 @@ const InteractiveLearning = () => {
           </DialogContent>
         </Dialog>
       </div>
+
+      {/* Course Payment Modal */}
+      {showCoursePayment && paymentCourse && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between border-b border-border p-5 sticky top-0 bg-card z-10 rounded-t-2xl">
+              <div>
+                <h3 className="text-lg font-bold text-foreground">
+                  {coursePayStep === "select" ? "Payment Method" : coursePayStep === "details" ? "Payment Details" : "Confirm Payment"}
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  📚 {paymentCourse.title} — ${paymentCourse.price}
+                </p>
+              </div>
+              <button onClick={() => setShowCoursePayment(false)} className="rounded-full p-1.5 hover:bg-secondary">
+                <X className="h-5 w-5 text-muted-foreground" />
+              </button>
+            </div>
+
+            {/* Step 1: Select method */}
+            {coursePayStep === "select" && (
+              <div className="p-5 space-y-3">
+                {COURSE_PAYMENT_METHODS.map((m) => (
+                  <button key={m.id} onClick={() => setCoursePayMethod(m.id)}
+                    className={`w-full flex items-center gap-3 rounded-xl border-2 p-3.5 transition-all text-left ${
+                      coursePayMethod === m.id ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
+                    }`}>
+                    <CreditCard className="h-5 w-5 text-muted-foreground" />
+                    <span className="text-sm font-semibold text-foreground flex-1">{m.name}</span>
+                    {coursePayMethod === m.id && (
+                      <div className="h-5 w-5 rounded-full bg-primary flex items-center justify-center">
+                        <Check className="h-3 w-3 text-primary-foreground" />
+                      </div>
+                    )}
+                  </button>
+                ))}
+                <button onClick={() => coursePayMethod && setCoursePayStep("details")} disabled={!coursePayMethod}
+                  className="w-full rounded-full bg-primary py-3 text-sm font-bold text-primary-foreground hover:opacity-90 disabled:opacity-40">
+                  Continue
+                </button>
+              </div>
+            )}
+
+            {/* Step 2: Payment details */}
+            {coursePayStep === "details" && (() => {
+              const method = COURSE_PAYMENT_METHODS.find(m => m.id === coursePayMethod);
+              const detail = platformInfo[coursePayMethod || ""] || "Not configured";
+              if (!method) return null;
+              return (
+                <div className="p-5 space-y-4">
+                  <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
+                    <p className="text-xs text-muted-foreground mb-1">
+                      Send <span className="font-bold text-foreground">${paymentCourse.price}</span> to this {method.name} {method.label}:
+                    </p>
+                    <div className="flex items-center gap-2 mt-2">
+                      <div className="flex-1 rounded-lg bg-background border border-border px-4 py-3">
+                        <p className="text-lg font-bold text-foreground font-mono tracking-wider">{detail}</p>
+                      </div>
+                      <button onClick={() => { navigator.clipboard.writeText(detail); toast.success("Copied!"); }}
+                        className="rounded-lg bg-secondary p-3 hover:bg-muted">
+                        <Copy className="h-4 w-4 text-foreground" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-secondary/50 p-4">
+                    <p className="text-sm font-semibold text-foreground">Instructions:</p>
+                    <ol className="text-xs text-muted-foreground space-y-1.5 list-decimal list-inside mt-2">
+                      <li>Open <span className="font-semibold text-foreground">{method.name}</span> app</li>
+                      <li>Send <span className="font-semibold text-foreground">${paymentCourse.price}</span></li>
+                      <li>Take a screenshot</li>
+                      <li>Upload screenshot + Transaction ID</li>
+                    </ol>
+                  </div>
+                  <div className="flex gap-2">
+                    <button onClick={() => setCoursePayStep("select")}
+                      className="flex-1 rounded-full bg-secondary py-3 text-sm font-semibold text-foreground hover:bg-muted">Back</button>
+                    <button onClick={() => setCoursePayStep("confirm")}
+                      className="flex-1 rounded-full bg-primary py-3 text-sm font-bold text-primary-foreground hover:opacity-90">I've Sent Payment</button>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Step 3: Upload proof */}
+            {coursePayStep === "confirm" && (
+              <div className="p-5 space-y-4">
+                <div>
+                  <label className="text-sm font-semibold text-foreground">Transaction ID</label>
+                  <input value={courseTxId} onChange={(e) => setCourseTxId(e.target.value)}
+                    placeholder="Enter transaction ID..." maxLength={100}
+                    className="mt-1.5 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary" />
+                </div>
+                <div>
+                  <label className="text-sm font-semibold text-foreground">Screenshot</label>
+                  {courseScreenshotPreview ? (
+                    <div className="mt-1.5 relative rounded-xl border border-border overflow-hidden">
+                      <img src={courseScreenshotPreview} alt="Screenshot" className="w-full max-h-48 object-contain bg-secondary" />
+                      <button onClick={() => { setCourseScreenshot(null); setCourseScreenshotPreview(null); }}
+                        className="absolute top-2 right-2 rounded-full bg-black/60 p-1 hover:bg-black/80">
+                        <X className="h-4 w-4 text-white" />
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="mt-1.5 flex flex-col items-center gap-2 rounded-xl border-2 border-dashed border-border bg-secondary/30 p-8 cursor-pointer hover:border-primary/30">
+                      <Upload className="h-8 w-8 text-muted-foreground" />
+                      <p className="text-xs text-muted-foreground">Click to upload</p>
+                      <input type="file" accept="image/*" onChange={handleCourseFileChange} className="hidden" />
+                    </label>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => setCoursePayStep("details")}
+                    className="flex-1 rounded-full bg-secondary py-3 text-sm font-semibold text-foreground hover:bg-muted">Back</button>
+                  <button onClick={handleCoursePaymentSubmit}
+                    disabled={!courseTxId.trim() || (!courseScreenshot && coursePayMethod !== "stripe") || coursePayProcessing}
+                    className="flex-1 rounded-full bg-primary py-3 text-sm font-bold text-primary-foreground hover:opacity-90 disabled:opacity-40">
+                    {coursePayProcessing ? "Submitting..." : "Submit Payment"}
+                  </button>
+                </div>
+                <p className="text-center text-[10px] text-muted-foreground">
+                  Admin will verify payment, enroll you, and credit the creator (20% commission deducted)
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </Layout>
   );
 };

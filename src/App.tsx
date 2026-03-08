@@ -151,6 +151,8 @@ import StudioAIEnhancer from "./pages/studio/StudioAIEnhancer";
 import StudioClipGenerator from "./pages/studio/StudioClipGenerator";
 import StudioViewerLoyalty from "./pages/studio/StudioViewerLoyalty";
 import AdminGrowthFeatures from "./pages/admin/AdminGrowthFeatures";
+import StudioWallet from "./pages/studio/StudioWallet";
+import AdminWithdrawals from "./pages/admin/AdminWithdrawals";
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
@@ -224,6 +226,7 @@ const App = () => (
               <Route path="ai-enhancer" element={<StudioAIEnhancer />} />
               <Route path="clip-generator" element={<StudioClipGenerator />} />
               <Route path="viewer-loyalty" element={<StudioViewerLoyalty />} />
+              <Route path="wallet" element={<StudioWallet />} />
             </Route>
 
             {/* Admin */}
@@ -246,6 +249,7 @@ const App = () => (
               <Route path="payments/config" element={<AdminPaymentConfig />} />
               <Route path="payments/receipts" element={<AdminBankReceipts />} />
               <Route path="payments/requests" element={<AdminPaymentRequests />} />
+              <Route path="payments/withdrawals" element={<AdminWithdrawals />} />
               <Route path="payments/currencies" element={<AdminCurrencies />} />
               <Route path="ads" element={<AdminAds />} />
               <Route path="ads/video" element={<AdminVideoAds />} />
