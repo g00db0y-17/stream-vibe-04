@@ -256,6 +256,7 @@ const App = () => (
               <Route path="nextgen-features" element={<AdminNextGenFeatures />} />
               <Route path="creator-features" element={<AdminCreatorFeatures />} />
               <Route path="studio-management" element={<AdminStudioManagement />} />
+              <Route path="boost-campaigns" element={<AdminBoostCampaigns />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
