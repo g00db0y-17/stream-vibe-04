@@ -13,6 +13,13 @@ export const useAdvancedFeatures = () => {
     ai_chapters: false,
     gamification: false,
     anti_piracy: false,
+    offline_download: false,
+    geo_restriction: false,
+    age_restriction: false,
+    ai_video_seo: false,
+    hashtag_trending: false,
+    ai_comment_moderation: false,
+    smart_playlist: false,
   });
   const [loading, setLoading] = useState(true);
 
