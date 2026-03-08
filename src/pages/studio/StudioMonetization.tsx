@@ -170,8 +170,8 @@ const StudioMonetization = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="text-sm font-medium text-foreground">Secret Code *</label>
-                      <p className="text-xs text-muted-foreground">Admin থেকে প্রাপ্ত সিক্রেট কোড দিন</p>
+                      <label className="text-sm font-medium text-foreground">Secret Code * (পোস্ট অফিসে পাঠানো কোড)</label>
+                      <p className="text-xs text-muted-foreground">আপনার জন্য Admin থেকে পোস্ট অফিসে পাঠানো কোডটি এখানে দিন</p>
                       <input type="password" value={applyForm.secret_code} onChange={(e) => setApplyForm({ ...applyForm, secret_code: e.target.value })} placeholder="Enter secret code"
                         className="mt-1 w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
                     </div>
