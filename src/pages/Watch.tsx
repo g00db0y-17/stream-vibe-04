@@ -1,0 +1,206 @@
+import { useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, MoreHorizontal, Send } from "lucide-react";
+import { motion } from "framer-motion";
+import Layout from "@/components/Layout";
+import VideoCard from "@/components/VideoCard";
+import { mockVideos } from "@/data/mockVideos";
+
+const Watch = () => {
+  const { id } = useParams();
+  const video = mockVideos.find((v) => v.id === id);
+  const [liked, setLiked] = useState(false);
+  const [comment, setComment] = useState("");
+  const [comments, setComments] = useState([
+    { id: "c1", user: "Alex K.", text: "This is absolutely incredible! 🔥", time: "2 hours ago" },
+    { id: "c2", user: "Maria S.", text: "Best content on this platform, keep it up!", time: "5 hours ago" },
+    { id: "c3", user: "James P.", text: "The production quality is next level", time: "1 day ago" },
+  ]);
+
+  if (!video) {
+    return (
+      <Layout>
+        <div className="flex h-[60vh] items-center justify-center">
+          <p className="text-lg text-muted-foreground">Video not found</p>
+        </div>
+      </Layout>
+    );
+  }
+
+  const relatedVideos = mockVideos.filter((v) => v.id !== id).slice(0, 4);
+
+  const handleComment = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!comment.trim()) return;
+    setComments((prev) => [
+      { id: `c${Date.now()}`, user: "You", text: comment.trim(), time: "Just now" },
+      ...prev,
+    ]);
+    setComment("");
+  };
+
+  return (
+    <Layout fullWidth>
+      <div className="mx-auto max-w-[1800px] px-4 py-4 lg:flex lg:gap-6 lg:px-6">
+        {/* Main column */}
+        <div className="flex-1 min-w-0">
+          {/* Video Player */}
+          <div className="relative aspect-video overflow-hidden rounded-xl bg-secondary">
+            <video
+              src={video.videoUrl}
+              controls
+              autoPlay
+              className="h-full w-full object-contain bg-background"
+              poster={video.thumbnail}
+            />
+          </div>
+
+          {/* Title & actions */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-4"
+          >
+            <h1 className="font-heading text-lg font-bold text-foreground md:text-xl">
+              {video.title}
+            </h1>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              {/* Channel info */}
+              <div className="flex items-center gap-3">
+                <img
+                  src={video.channelAvatar}
+                  alt={video.channel}
+                  className="h-10 w-10 rounded-full bg-secondary"
+                />
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{video.channel}</p>
+                  <p className="text-xs text-muted-foreground">128K subscribers</p>
+                </div>
+                <button className="ml-2 rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
+                  Subscribe
+                </button>
+              </div>
+
+              {/* Action buttons */}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setLiked(!liked)}
+                  className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                    liked
+                      ? "bg-primary/20 text-primary"
+                      : "bg-secondary text-secondary-foreground hover:bg-muted"
+                  }`}
+                >
+                  <ThumbsUp className="h-4 w-4" />
+                  {(video.likes + (liked ? 1 : 0)).toLocaleString()}
+                </button>
+                <button className="flex items-center gap-1.5 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted">
+                  <ThumbsDown className="h-4 w-4" />
+                </button>
+                <button className="hidden items-center gap-1.5 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted sm:flex">
+                  <Share2 className="h-4 w-4" />
+                  Share
+                </button>
+                <button className="hidden items-center gap-1.5 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted sm:flex">
+                  <BookmarkPlus className="h-4 w-4" />
+                  Save
+                </button>
+                <button className="flex items-center justify-center rounded-full bg-secondary p-2 text-secondary-foreground transition-colors hover:bg-muted">
+                  <MoreHorizontal className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Description */}
+            <div className="mt-4 rounded-xl bg-secondary p-4">
+              <div className="flex gap-2 text-sm text-muted-foreground">
+                <span>{video.views}</span>
+                <span>·</span>
+                <span>{video.uploadedAt}</span>
+              </div>
+              <p className="mt-2 text-sm text-foreground leading-relaxed">{video.description}</p>
+            </div>
+
+            {/* Comments */}
+            <div className="mt-6">
+              <h2 className="font-heading text-base font-bold text-foreground">
+                {comments.length} Comments
+              </h2>
+
+              <form onSubmit={handleComment} className="mt-4 flex gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                  Y
+                </div>
+                <div className="flex flex-1 items-center gap-2 border-b border-border pb-1">
+                  <input
+                    type="text"
+                    placeholder="Add a comment..."
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+                  />
+                  {comment && (
+                    <button
+                      type="submit"
+                      className="rounded-full bg-primary p-1.5 text-primary-foreground transition-opacity hover:opacity-90"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              </form>
+
+              <div className="mt-4 flex flex-col gap-4 pb-8">
+                {comments.map((c) => (
+                  <div key={c.id} className="flex gap-3">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
+                      {c.user[0]}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-foreground">{c.user}</span>
+                        <span className="text-xs text-muted-foreground">{c.time}</span>
+                      </div>
+                      <p className="mt-0.5 text-sm text-foreground">{c.text}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Sidebar – Related Videos */}
+        <div className="mt-6 w-full shrink-0 lg:mt-0 lg:w-[380px]">
+          <h2 className="mb-4 font-heading text-base font-bold text-foreground">Up Next</h2>
+          <div className="flex flex-col gap-3">
+            {relatedVideos.map((v) => (
+              <Link key={v.id} to={`/watch/${v.id}`} className="group flex gap-3">
+                <div className="relative h-24 w-40 shrink-0 overflow-hidden rounded-lg bg-secondary">
+                  <img
+                    src={v.thumbnail}
+                    alt={v.title}
+                    className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                  />
+                  <span className="absolute bottom-1 right-1 rounded bg-background/90 px-1 py-0.5 text-[10px] font-medium text-foreground">
+                    {v.duration}
+                  </span>
+                </div>
+                <div className="min-w-0">
+                  <h3 className="line-clamp-2 text-sm font-medium text-foreground group-hover:text-primary transition-colors">
+                    {v.title}
+                  </h3>
+                  <p className="mt-1 text-xs text-muted-foreground">{v.channel}</p>
+                  <p className="text-xs text-muted-foreground">{v.views}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Layout>
+  );
+};
+
+export default Watch;
