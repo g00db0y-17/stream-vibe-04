@@ -99,7 +99,7 @@ const Watch = () => {
         category: v.category || "Uncategorized",
         videoUrl: v.video_url,
       }));
-      setRelatedVideos([...dbRelated, ...mockVideos.filter((v) => v.id !== id).slice(0, 4 - dbRelated.length)]);
+      setRelatedVideos(dbRelated);
 
       setLoading(false);
     };

@@ -56,7 +56,7 @@ const Index = () => {
     fetchVideos();
   }, []);
 
-  const allVideos = useMemo(() => [...dbVideos, ...mockVideos], [dbVideos]);
+  const allVideos = useMemo(() => dbVideos, [dbVideos]);
 
   const filteredVideos = useMemo(() => {
     let videos = allVideos;
