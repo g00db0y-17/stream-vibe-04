@@ -31,10 +31,16 @@ const Onboarding = () => {
   const [bankBranch, setBankBranch] = useState("");
   const [bankRoutingNumber, setBankRoutingNumber] = useState("");
 
+  const reservedUsernames = ["admin", "administrator", "moderator", "mod", "support", "helpdesk", "system", "root", "superadmin", "staff", "official", "streamvault"];
+
   const handleNext = () => {
     if (step === 0) {
       if (!username.trim()) {
         toast.error("Username দিতে হবে");
+        return;
+      }
+      if (reservedUsernames.includes(username.trim().toLowerCase())) {
+        toast.error("এই username ব্যবহার করা যাবে না");
         return;
       }
       if (!phoneNumber.trim()) {
