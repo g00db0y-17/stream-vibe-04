@@ -58,7 +58,24 @@ const Watch = () => {
       if (!data) { setLoading(false); return; }
 
       setVideoOwnerId(data.user_id);
-      const { data: profile } = await supabase.from("profiles").select("*").eq("user_id", data.user_id).maybeSingle();
+      const [profileRes, subCountRes] = await Promise.all([
+        supabase.from("profiles").select("*").eq("user_id", data.user_id).maybeSingle(),
+        supabase.rpc("get_subscriber_count", { _user_id: data.user_id }),
+      ]);
+      const profile = profileRes.data;
+      setSubscriberCount(subCountRes.data || 0);
+
+      // Check if current user is subscribed
+      if (user) {
+        const { data: subData } = await supabase
+          .from("channel_subscriptions")
+          .select("id")
+          .eq("subscriber_id", user.id)
+          .eq("channel_id", data.user_id)
+          .maybeSingle();
+        setIsSubscribed(!!subData);
+      }
+
       setVideo({
         id: data.id,
         title: data.title,
