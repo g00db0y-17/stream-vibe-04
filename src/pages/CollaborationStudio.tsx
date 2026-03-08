@@ -242,6 +242,22 @@ const CollaborationStudio = () => {
           </div>
         )}
 
+        {activeTab === "analytics" && (
+          <div className="mt-6 rounded-xl border border-dashed border-border p-12 text-center">
+            <BarChart3 className="mx-auto h-12 w-12 text-muted-foreground/30" />
+            <h3 className="mt-4 text-lg font-bold text-foreground">Shared Analytics</h3>
+            <p className="mt-2 text-sm text-muted-foreground">Analytics for your collaboration projects will appear here once you have active projects with shared content.</p>
+          </div>
+        )}
+
+        {activeTab === "settings" && (
+          <div className="mt-6 rounded-xl border border-dashed border-border p-12 text-center">
+            <Settings className="mx-auto h-12 w-12 text-muted-foreground/30" />
+            <h3 className="mt-4 text-lg font-bold text-foreground">Collaboration Settings</h3>
+            <p className="mt-2 text-sm text-muted-foreground">Manage your collaboration preferences, notification settings, and default permissions.</p>
+          </div>
+        )}
+
         {/* Create/Edit Modal */}
         <Dialog open={showCreate} onOpenChange={setShowCreate}>
           <DialogContent className="max-w-lg">
