@@ -66,7 +66,7 @@ const Shorts = () => {
   if (shorts.length === 0) {
     return (
       <div className="min-h-screen bg-background">
-        <Header />
+        <Header onMenuToggle={() => {}} />
         <div className="flex flex-col items-center justify-center py-32">
           <Play className="h-16 w-16 text-muted-foreground mb-4" />
           <h2 className="font-heading text-xl font-bold text-foreground">কোনো Shorts নেই</h2>
