@@ -65,6 +65,13 @@ const adminLinks: NavItem[] = [
       { label: "Manage Categories", href: "/admin/movies/categories" },
     ]
   },
+  {
+    icon: Video, label: "Shorts / Reels", children: [
+      { label: "Manage Shorts", href: "/admin/shorts" },
+      { label: "Manage Short Comments", href: "/admin/shorts/comments" },
+      { label: "Shorts Settings", href: "/admin/shorts/settings" },
+    ]
+  },
   { icon: FileText, label: "Articles", href: "/admin/articles" },
   { icon: Grid3x3, label: "Categories", href: "/admin/categories" },
   {
