@@ -79,17 +79,17 @@ const AdminProSubs = () => <AdminPlaceholder title="Pro Subscriptions" descripti
 import AdminThemes from "./pages/admin/AdminThemes";
 const AdminDesignUpdate = () => <AdminPlaceholder title="Update Website Design" description="Update colors, fonts, logos and overall website appearance" />;
 const AdminDesignCustom = () => <AdminPlaceholder title="Custom Design" description="Write custom CSS and advanced design customizations" />;
-const AdminAnnouncements = () => <AdminPlaceholder title="Manage Announcements" description="Create and manage platform-wide announcements" />;
+import AdminAnnouncementsPage from "./pages/admin/tools/AdminAnnouncements";
 import AdminBanUsers from "./pages/admin/AdminBanUsers";
-const AdminActivities = () => <AdminPlaceholder title="Manage Activities" description="Monitor and manage user activities across the platform" />;
-const AdminNotifications = () => <AdminPlaceholder title="Mass Notifications" description="Send notifications to all users" />;
-const AdminInvitationKeys = () => <AdminPlaceholder title="Manage Invitation Keys" description="Generate and manage invitation keys for new users" />;
-const AdminUsersInvitation = () => <AdminPlaceholder title="Users Invitation" description="Invite users via email or bulk invitation links" />;
-const AdminAutoSubscribe = () => <AdminPlaceholder title="Auto Subscribe" description="Configure automatic subscription rules for new users" />;
-const AdminAutoDelete = () => <AdminPlaceholder title="Auto Delete Videos" description="Set rules for automatic video deletion (inactive, flagged, expired)" />;
-const AdminCleanDead = () => <AdminPlaceholder title="Clean Dead Videos" description="Find and remove broken or unavailable video links" />;
-const AdminNewsletter = () => <AdminPlaceholder title="Newsletter" description="Create and send email newsletters to subscribers" />;
-const AdminMaintenance = () => <AdminPlaceholder title="Maintenance Mode" description="Enable/disable maintenance mode" />;
+import AdminActivitiesPage from "./pages/admin/tools/AdminActivities";
+import AdminMassNotificationsPage from "./pages/admin/tools/AdminMassNotifications";
+import AdminInvitationKeysPage from "./pages/admin/tools/AdminInvitationKeys";
+import AdminUsersInvitationPage from "./pages/admin/tools/AdminUsersInvitation";
+import AdminAutoSubscribePage from "./pages/admin/tools/AdminAutoSubscribe";
+import AdminAutoDeletePage from "./pages/admin/tools/AdminAutoDelete";
+import AdminCleanDeadPage from "./pages/admin/tools/AdminCleanDead";
+import AdminNewsletterPage from "./pages/admin/tools/AdminNewsletter";
+import AdminMaintenancePage from "./pages/admin/tools/AdminMaintenance";
 const AdminReports = () => <AdminPlaceholder title="Reports" description="View platform analytics and reports" />;
 const AdminPages = () => <AdminPlaceholder title="Pages" description="Manage static pages (About, Terms, Privacy)" />;
 const AdminSitemap = () => <AdminPlaceholder title="Sitemap" description="Manage site navigation structure" />;
@@ -182,17 +182,17 @@ const App = () => (
               <Route path="design/themes" element={<AdminThemes />} />
               <Route path="design/update" element={<AdminDesignUpdate />} />
               <Route path="design/custom" element={<AdminDesignCustom />} />
-              <Route path="tools/announcements" element={<AdminAnnouncements />} />
+              <Route path="tools/announcements" element={<AdminAnnouncementsPage />} />
               <Route path="tools/ban-users" element={<AdminBanUsers />} />
-              <Route path="tools/activities" element={<AdminActivities />} />
-              <Route path="tools/notifications" element={<AdminNotifications />} />
-              <Route path="tools/invitation-keys" element={<AdminInvitationKeys />} />
-              <Route path="tools/users-invitation" element={<AdminUsersInvitation />} />
-              <Route path="tools/auto-subscribe" element={<AdminAutoSubscribe />} />
-              <Route path="tools/auto-delete" element={<AdminAutoDelete />} />
-              <Route path="tools/clean-dead" element={<AdminCleanDead />} />
-              <Route path="tools/newsletter" element={<AdminNewsletter />} />
-              <Route path="tools/maintenance" element={<AdminMaintenance />} />
+              <Route path="tools/activities" element={<AdminActivitiesPage />} />
+              <Route path="tools/notifications" element={<AdminMassNotificationsPage />} />
+              <Route path="tools/invitation-keys" element={<AdminInvitationKeysPage />} />
+              <Route path="tools/users-invitation" element={<AdminUsersInvitationPage />} />
+              <Route path="tools/auto-subscribe" element={<AdminAutoSubscribePage />} />
+              <Route path="tools/auto-delete" element={<AdminAutoDeletePage />} />
+              <Route path="tools/clean-dead" element={<AdminCleanDeadPage />} />
+              <Route path="tools/newsletter" element={<AdminNewsletterPage />} />
+              <Route path="tools/maintenance" element={<AdminMaintenancePage />} />
               <Route path="reports" element={<AdminReports />} />
               <Route path="pages" element={<AdminPages />} />
               <Route path="sitemap" element={<AdminSitemap />} />
