@@ -228,6 +228,55 @@ const AdminSettings = () => {
               <ToggleField label="Report Copyright" description="Allow users to create copyright takedown requests."
                 checked={config.reportCopyright}
                 onChange={() => setConfig({ ...config, reportCopyright: !config.reportCopyright })} />
+              <ToggleField label="Playlist Subscription" description="Allow users to subscribe to playlists."
+                checked={config.playlistSubscription}
+                onChange={() => setConfig({ ...config, playlistSubscription: !config.playlistSubscription })} />
+              <ToggleField label="Create Post System" description="Allow users to create post under channel page."
+                checked={config.createPostSystem}
+                onChange={() => setConfig({ ...config, createPostSystem: !config.createPostSystem })} />
+              <div className="py-4 border-b border-border">
+                <label className="text-sm font-semibold text-foreground">Favourite category</label>
+                <select value={config.favouriteCategory}
+                  onChange={(e) => setConfig({ ...config, favouriteCategory: e.target.value })}
+                  className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary">
+                  <option value="">Select</option>
+                  <option value="gaming">Gaming</option>
+                  <option value="music">Music</option>
+                  <option value="education">Education</option>
+                  <option value="entertainment">Entertainment</option>
+                  <option value="news">News</option>
+                  <option value="sports">Sports</option>
+                  <option value="tech">Technology</option>
+                </select>
+                <p className="text-xs text-muted-foreground mt-1">Choose which categories you would like to see on your home page.</p>
+              </div>
+              <div className="py-4 border-b border-border">
+                <label className="text-sm font-semibold text-foreground">Video Pagination Limit</label>
+                <input type="number" value={config.videoPaginationLimit}
+                  onChange={(e) => setConfig({ ...config, videoPaginationLimit: e.target.value })}
+                  className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                <p className="text-xs text-muted-foreground mt-1">Choose the limit of how many videos will show on each page.</p>
+              </div>
+              <div className="py-4 border-b border-border">
+                <label className="text-sm font-semibold text-foreground">Censored Words</label>
+                <input type="text" value={config.censoredWords}
+                  onChange={(e) => setConfig({ ...config, censoredWords: e.target.value })}
+                  className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                <p className="text-xs text-muted-foreground mt-1">Set censored words, separated by a comma (,)</p>
+              </div>
+              <div className="py-4">
+                <label className="text-sm font-semibold text-foreground inline-block rounded bg-secondary px-2 py-0.5">Date Format</label>
+                <p className="text-xs text-muted-foreground mt-1">Set your site default date format.</p>
+                <select value={config.dateFormat}
+                  onChange={(e) => setConfig({ ...config, dateFormat: e.target.value })}
+                  className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary">
+                  <option value="dd mmmm yyyy">dd mmmm yyyy</option>
+                  <option value="mmmm dd yyyy">mmmm dd yyyy</option>
+                  <option value="yyyy-mm-dd">yyyy-mm-dd</option>
+                  <option value="dd/mm/yyyy">dd/mm/yyyy</option>
+                  <option value="mm/dd/yyyy">mm/dd/yyyy</option>
+                </select>
+              </div>
             </div>
 
             {/* Right Column - Login & Registration */}
@@ -286,14 +335,55 @@ const AdminSettings = () => {
 
               {/* User Configuration sub-section */}
               <h3 className="font-heading text-lg font-bold text-foreground mt-6 mb-4 pt-4 border-t border-border">User Configuration</h3>
-              <InputField label="Platform Name" value={config.platformName}
-                onChange={(e: any) => setConfig({ ...config, platformName: e.target.value })}
-                description="The name of your streaming platform" />
-              <div className="mt-3">
-                <InputField label="Contact Email" value={config.contactEmail}
-                  onChange={(e: any) => setConfig({ ...config, contactEmail: e.target.value })}
-                  description="Primary contact email address" />
-              </div>
+              <ToggleField label="Delete User Account" description="Allow users to delete their accounts."
+                checked={config.deleteUserAccount}
+                onChange={() => setConfig({ ...config, deleteUserAccount: !config.deleteUserAccount })} />
+              <ToggleField label="User Verification Badge" description="Adding verification badge to users."
+                checked={config.userVerificationBadge}
+                onChange={() => setConfig({ ...config, userVerificationBadge: !config.userVerificationBadge })} />
+              <ToggleField label="User Block System" description="Allow users to block each other."
+                checked={config.userBlockSystem}
+                onChange={() => setConfig({ ...config, userBlockSystem: !config.userBlockSystem })} />
+              <ToggleField label="Paid Subscribers" description="Users should pay to subscribe to a channel."
+                checked={config.paidSubscribers}
+                onChange={() => setConfig({ ...config, paidSubscribers: !config.paidSubscribers })} />
+              {config.paidSubscribers && (
+                <div className="py-4 border-b border-border">
+                  <label className="text-sm font-semibold text-foreground">Commission</label>
+                  <input type="number" value={config.paidSubscribersCommission}
+                    onChange={(e) => setConfig({ ...config, paidSubscribersCommission: e.target.value })}
+                    className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <p className="text-xs text-muted-foreground mt-1">Your percentage cut from paid subscribers (Leave it 0 if you don't want to get any commissions.)</p>
+                </div>
+              )}
+              <ToggleField label="Donation System" description="Allow users to donate to channels."
+                checked={config.donationSystem}
+                onChange={() => setConfig({ ...config, donationSystem: !config.donationSystem })} />
+              <ToggleField label="User Invite System" description="Allow users to invite other users to your site."
+                checked={config.userInviteSystem}
+                onChange={() => setConfig({ ...config, userInviteSystem: !config.userInviteSystem })} />
+              {config.userInviteSystem && (
+                <div className="py-4 border-b border-border space-y-3">
+                  <div>
+                    <label className="text-sm font-semibold text-foreground">How many links can a user generate?</label>
+                    <input type="number" value={config.inviteLinksLimit}
+                      onChange={(e) => setConfig({ ...config, inviteLinksLimit: e.target.value })}
+                      className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                  </div>
+                  <div>
+                    <label className="text-sm font-semibold text-foreground">User can generate X links within?</label>
+                    <select value={config.inviteLinksWithin}
+                      onChange={(e) => setConfig({ ...config, inviteLinksWithin: e.target.value })}
+                      className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary">
+                      <option value="1 Week">1 Week</option>
+                      <option value="1 Month">1 Month</option>
+                      <option value="3 Months">3 Months</option>
+                      <option value="6 Months">6 Months</option>
+                      <option value="1 Year">1 Year</option>
+                    </select>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="lg:col-span-2">
