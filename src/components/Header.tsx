@@ -70,6 +70,13 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
         {user ? (
           <>
             <Link
+              to="/install"
+              className="hidden items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:flex"
+            >
+              <Download className="h-4 w-4" />
+              App Download
+            </Link>
+            <Link
               to="/upload"
               className="hidden items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover sm:flex"
             >
