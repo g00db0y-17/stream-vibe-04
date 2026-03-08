@@ -801,8 +801,12 @@ const AdminSettings = () => {
               checked={config.contentModerationAI} onChange={() => setConfig({ ...config, contentModerationAI: !config.contentModerationAI })} />
             <ToggleField label="Comment Moderation" description="Hold comments for review before publishing"
               checked={config.commentModeration} onChange={() => setConfig({ ...config, commentModeration: !config.commentModeration })} />
-            <button className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
-              <Save className="h-4 w-4" /> Save Changes
+            <button
+              onClick={saveModerationSettings}
+              disabled={saving}
+              className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+            >
+              <Save className="h-4 w-4" /> {saving ? "Saving..." : "Save Changes"}
             </button>
           </div>
         );
