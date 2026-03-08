@@ -16,6 +16,14 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+  const { features } = useAdvancedFeatures();
+
+  const handleVoiceCommand = (command: string, value?: string) => {
+    if (command === "search" && value) {
+      setSearchQuery(value);
+      navigate(`/?search=${encodeURIComponent(value)}`);
+    }
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
