@@ -56,7 +56,8 @@ const AdminUserActivity = () => <AdminPlaceholder title="User Activity Logs" des
 const AdminUserReports = () => <AdminPlaceholder title="User Reports" description="View reports filed against users for violations" />;
 const AdminVideoComments = () => <AdminPlaceholder title="Manage Video Comments" description="Review, moderate and delete video comments across the platform" />;
 const AdminImportVideos = () => <AdminPlaceholder title="Import Videos" description="Bulk import videos from YouTube, Vimeo or external URLs" />;
-const AdminMovies = () => <AdminPlaceholder title="Movies" description="Manage movie content library" />;
+const AdminMovies = () => <AdminPlaceholder title="Manage Movies" description="Add, edit and manage movie content library" />;
+const AdminMovieCategories = () => <AdminPlaceholder title="Manage Movie Categories" description="Create and organize movie genres and categories" />;
 const AdminArticles = () => <AdminPlaceholder title="Articles" description="Manage blog posts and articles" />;
 const AdminCategories = () => <AdminPlaceholder title="Categories" description="Manage content categories" />;
 const AdminPro = () => <AdminPlaceholder title="Pro Plans" description="Configure premium subscription plans" />;
@@ -133,6 +134,7 @@ const App = () => (
               <Route path="settings/platform" element={<AdminPlatformConfig />} />
               <Route path="languages" element={<AdminLanguages />} />
               <Route path="movies" element={<AdminMovies />} />
+              <Route path="movies/categories" element={<AdminMovieCategories />} />
               <Route path="articles" element={<AdminArticles />} />
               <Route path="categories" element={<AdminCategories />} />
               <Route path="pro" element={<AdminPro />} />
