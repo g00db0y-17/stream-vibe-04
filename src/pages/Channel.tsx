@@ -316,6 +316,7 @@ const Channel = () => {
           </div>
         </motion.div>
       </div>
+      {userId && <DonateModal creatorId={userId} creatorName={profile?.display_name || "Creator"} isOpen={showDonate} onClose={() => setShowDonate(false)} />}
     </Layout>
   );
 };
