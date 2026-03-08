@@ -14,6 +14,10 @@ const mainLinks = [
   { icon: Clock, label: "Watch Later", href: "/watch-later" },
   { icon: ListVideo, label: "Playlists", href: "/playlists" },
   { icon: ThumbsUp, label: "Liked Videos", href: "/?category=All" },
+  { icon: Brain, label: "Mood Feed", href: "/mood-feed" },
+  { icon: ShoppingCart, label: "Marketplace", href: "/marketplace" },
+  { icon: GraduationCap, label: "Learning", href: "/learning" },
+  { icon: Users, label: "Collaborate", href: "/collaboration" },
 ];
 
 const categoryLinks = [
