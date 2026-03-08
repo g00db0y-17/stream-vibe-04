@@ -538,6 +538,53 @@ export type Database = {
         }
         Relationships: []
       }
+      creator_earnings: {
+        Row: {
+          amount: number
+          buyer_id: string | null
+          commission_amount: number
+          commission_rate: number
+          course_id: string | null
+          created_at: string
+          creator_id: string
+          id: string
+          net_amount: number
+          source: string
+        }
+        Insert: {
+          amount?: number
+          buyer_id?: string | null
+          commission_amount?: number
+          commission_rate?: number
+          course_id?: string | null
+          created_at?: string
+          creator_id: string
+          id?: string
+          net_amount?: number
+          source?: string
+        }
+        Update: {
+          amount?: number
+          buyer_id?: string | null
+          commission_amount?: number
+          commission_rate?: number
+          course_id?: string | null
+          created_at?: string
+          creator_id?: string
+          id?: string
+          net_amount?: number
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_earnings_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invitation_keys: {
         Row: {
           code: string
@@ -1432,6 +1479,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      withdrawal_requests: {
+        Row: {
+          admin_note: string | null
+          amount: number
+          created_at: string
+          fee: number
+          id: string
+          method: string
+          net_amount: number
+          processed_at: string | null
+          reference_number: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          admin_note?: string | null
+          amount: number
+          created_at?: string
+          fee?: number
+          id?: string
+          method?: string
+          net_amount: number
+          processed_at?: string | null
+          reference_number?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          amount?: number
+          created_at?: string
+          fee?: number
+          id?: string
+          method?: string
+          net_amount?: number
+          processed_at?: string | null
+          reference_number?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
       }
     }
     Views: {
