@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Film, BarChart3, DollarSign, Users, Subtitles, 
   ShieldCheck, Paintbrush, Music, Settings, MessageSquare, Menu, Upload, ChevronLeft, BadgeCheck, Lightbulb,
   FlaskConical, Handshake, ShieldAlert, Sparkles, Languages, BookOpen, Scissors, Heart, Trophy, Mail, Rocket,
-  Store, Video, Crown, Bell, Medal, Compass, Briefcase, Brain
+  Store, Video, Crown, Bell, Medal, Compass, Briefcase, Brain, Wallet
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
