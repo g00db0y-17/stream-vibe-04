@@ -3,21 +3,55 @@ import { useSearchParams } from "react-router-dom";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
 import CategoryPills from "@/components/CategoryPills";
-import { mockVideos, categories } from "@/data/mockVideos";
+import { mockVideos, categories, type Video } from "@/data/mockVideos";
+import { supabase } from "@/integrations/supabase/client";
 
 const Index = () => {
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get("search") || "";
   const categoryParam = searchParams.get("category") || "All";
   const [selectedCategory, setSelectedCategory] = useState(categoryParam);
+  const [dbVideos, setDbVideos] = useState<Video[]>([]);
 
-  // Sync category from URL changes (e.g., sidebar clicks)
   useEffect(() => {
     setSelectedCategory(categoryParam);
   }, [categoryParam]);
 
+  // Fetch real videos from database
+  useEffect(() => {
+    const fetchVideos = async () => {
+      const { data } = await supabase
+        .from("videos")
+        .select("*, profiles!videos_user_id_fkey(display_name, avatar_url, is_verified)")
+        .eq("status", "published")
+        .order("created_at", { ascending: false });
+
+      if (data) {
+        const mapped: Video[] = data.map((v: any) => ({
+          id: v.id,
+          title: v.title,
+          thumbnail: v.thumbnail_url || "/placeholder.svg",
+          duration: v.duration || "0:00",
+          views: `${v.views} views`,
+          uploadedAt: formatTimeAgo(v.created_at),
+          channel: v.profiles?.display_name || "Unknown",
+          channelAvatar: v.profiles?.avatar_url || "/placeholder.svg",
+          likes: v.likes,
+          description: v.description || "",
+          category: v.category || "Uncategorized",
+          videoUrl: v.video_url,
+          isVerified: v.profiles?.is_verified || false,
+        }));
+        setDbVideos(mapped);
+      }
+    };
+    fetchVideos();
+  }, []);
+
+  const allVideos = useMemo(() => [...dbVideos, ...mockVideos], [dbVideos]);
+
   const filteredVideos = useMemo(() => {
-    let videos = mockVideos;
+    let videos = allVideos;
 
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
@@ -34,12 +68,11 @@ const Index = () => {
     }
 
     return videos;
-  }, [searchQuery, selectedCategory]);
+  }, [searchQuery, selectedCategory, allVideos]);
 
   return (
     <Layout>
       <div className="px-4 py-4 md:px-6">
-        {/* Category pills */}
         <div className="mb-6">
           <CategoryPills
             categories={categories}
@@ -54,7 +87,6 @@ const Index = () => {
           </p>
         )}
 
-        {/* Video grid */}
         {filteredVideos.length > 0 ? (
           <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredVideos.map((video, i) => (
@@ -70,6 +102,18 @@ const Index = () => {
       </div>
     </Layout>
   );
+};
+
+const formatTimeAgo = (dateStr: string) => {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 60) return `${mins} minutes ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} hours ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days} days ago`;
+  const months = Math.floor(days / 30);
+  return `${months} months ago`;
 };
 
 export default Index;
