@@ -9,16 +9,19 @@ interface SidebarProps {
 const mainLinks = [
   { icon: Home, label: "Home", href: "/" },
   { icon: Flame, label: "Trending", href: "/?category=Trending" },
-  { icon: Clock, label: "Watch Later", href: "#" },
-  { icon: ThumbsUp, label: "Liked Videos", href: "#" },
+  { icon: Clock, label: "Watch Later", href: "/?category=All" },
+  { icon: ThumbsUp, label: "Liked Videos", href: "/?category=All" },
 ];
 
 const categoryLinks = [
-  { icon: Film, label: "Movies", href: "/?category=Movies" },
+  { icon: Film, label: "Cooking", href: "/?category=Cooking" },
   { icon: Music, label: "Music", href: "/?category=Music" },
   { icon: Gamepad2, label: "Gaming", href: "/?category=Gaming" },
   { icon: BookOpen, label: "Education", href: "/?category=Education" },
   { icon: Trophy, label: "Sports", href: "/?category=Sports" },
+  { icon: Flame, label: "Tech", href: "/?category=Tech" },
+  { icon: Home, label: "Travel", href: "/?category=Travel" },
+  { icon: Film, label: "Nature", href: "/?category=Nature" },
 ];
 
 const Sidebar = ({ open }: SidebarProps) => {
