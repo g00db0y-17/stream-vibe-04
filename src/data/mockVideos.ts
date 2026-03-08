@@ -18,6 +18,7 @@ export interface Video {
   videoUrl: string;
   description: string;
   likes: number;
+  isVerified?: boolean;
 }
 
 const avatarUrl = (seed: string) =>
