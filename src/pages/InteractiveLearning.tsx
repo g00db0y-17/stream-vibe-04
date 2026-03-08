@@ -1,107 +1,446 @@
-import { useState } from "react";
-import { GraduationCap, ArrowLeft, Trophy, BookOpen, Award, ChevronRight, CheckCircle, Play, X } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import {
+  GraduationCap, ArrowLeft, Trophy, BookOpen, Award, ChevronRight, CheckCircle,
+  Play, X, Plus, Upload, Trash2, Image, DollarSign, Edit, Users, Download
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
 
-const MOCK_COURSES = [
-  {
-    id: "1", title: "Web Development Basics", lessons: 12, emoji: "💻",
-    content: [
-      "Introduction to HTML", "HTML Tags & Structure", "CSS Fundamentals", "CSS Flexbox & Grid",
-      "JavaScript Basics", "DOM Manipulation", "Events & Listeners", "Responsive Design",
-      "CSS Animations", "JavaScript ES6+", "APIs & Fetch", "Final Project",
-    ],
-  },
-  {
-    id: "2", title: "Digital Marketing 101", lessons: 8, emoji: "📱",
-    content: [
-      "Marketing Fundamentals", "Social Media Strategy", "Content Marketing", "SEO Basics",
-      "Email Marketing", "Analytics & Metrics", "Paid Advertising", "Campaign Planning",
-    ],
-  },
-  {
-    id: "3", title: "Photography Masterclass", lessons: 15, emoji: "📷",
-    content: [
-      "Camera Basics", "Understanding Exposure", "Aperture & Depth", "Shutter Speed",
-      "ISO & Noise", "Composition Rules", "Lighting Techniques", "Portrait Photography",
-      "Landscape Photography", "Street Photography", "Photo Editing Basics", "Color Correction",
-      "Advanced Editing", "Building Portfolio", "Final Assignment",
-    ],
-  },
-  {
-    id: "4", title: "Music Production", lessons: 10, emoji: "🎵",
-    content: [
-      "DAW Setup", "Understanding Sound", "Beat Making", "Melody & Harmony",
-      "Sampling Techniques", "Mixing Basics", "EQ & Compression", "Effects & Processing",
-      "Mastering", "Publishing Your Music",
-    ],
-  },
-];
+interface Course {
+  id: string;
+  user_id: string;
+  title: string;
+  description: string;
+  thumbnail_url: string | null;
+  price: number;
+  is_free: boolean;
+  status: string;
+  category: string;
+  created_at: string;
+  creator_name?: string;
+  creator_avatar?: string;
+  module_count?: number;
+  enrollment_count?: number;
+}
+
+interface CourseModule {
+  id: string;
+  course_id: string;
+  title: string;
+  description: string;
+  position: number;
+  video_url: string | null;
+  duration: string | null;
+}
+
+interface Enrollment {
+  id: string;
+  course_id: string;
+  user_id: string;
+  is_completed: boolean;
+  completed_at: string | null;
+}
 
 const InteractiveLearning = () => {
-  const [enrolledCourses, setEnrolledCourses] = useState<Record<string, number[]>>({});
-  const [activeCourse, setActiveCourse] = useState<string | null>(null);
+  const { user } = useAuth();
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingCourse, setEditingCourse] = useState<Course | null>(null);
+  const [activeCourse, setActiveCourse] = useState<Course | null>(null);
+  const [modules, setModules] = useState<CourseModule[]>([]);
+  const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
+  const [completedModuleIds, setCompletedModuleIds] = useState<string[]>([]);
+  const [showCertificate, setShowCertificate] = useState<Course | null>(null);
+  const [tab, setTab] = useState<"browse" | "my-courses">("browse");
+  const certRef = useRef<HTMLDivElement>(null);
 
-  const handleStart = (courseId: string) => {
-    if (!enrolledCourses[courseId]) {
-      setEnrolledCourses((prev) => ({ ...prev, [courseId]: [] }));
-      toast.success("Course enrolled!");
+  // Create/Edit form state
+  const [formTitle, setFormTitle] = useState("");
+  const [formDesc, setFormDesc] = useState("");
+  const [formCategory, setFormCategory] = useState("General");
+  const [formIsFree, setFormIsFree] = useState(true);
+  const [formPrice, setFormPrice] = useState("0");
+  const [formThumbnail, setFormThumbnail] = useState<File | null>(null);
+  const [formThumbnailPreview, setFormThumbnailPreview] = useState<string | null>(null);
+  const [formModules, setFormModules] = useState<{ title: string; description: string }[]>([
+    { title: "", description: "" },
+  ]);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    fetchCourses();
+    if (user) fetchEnrollments();
+  }, [user]);
+
+  const fetchCourses = async () => {
+    setLoading(true);
+    const { data: coursesData } = await supabase
+      .from("courses")
+      .select("*")
+      .eq("status", "published")
+      .order("created_at", { ascending: false });
+
+    if (coursesData && coursesData.length > 0) {
+      const userIds = [...new Set(coursesData.map((c: any) => c.user_id))];
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("user_id, display_name, avatar_url")
+        .in("user_id", userIds);
+
+      const profileMap: Record<string, any> = {};
+      profiles?.forEach((p: any) => { profileMap[p.user_id] = p; });
+
+      // Get module counts
+      const courseIds = coursesData.map((c: any) => c.id);
+      const { data: modulesData } = await supabase
+        .from("course_modules")
+        .select("course_id")
+        .in("course_id", courseIds);
+
+      const moduleCountMap: Record<string, number> = {};
+      modulesData?.forEach((m: any) => {
+        moduleCountMap[m.course_id] = (moduleCountMap[m.course_id] || 0) + 1;
+      });
+
+      setCourses(
+        coursesData.map((c: any) => ({
+          ...c,
+          creator_name: profileMap[c.user_id]?.display_name || "Unknown",
+          creator_avatar: profileMap[c.user_id]?.avatar_url,
+          module_count: moduleCountMap[c.id] || 0,
+        }))
+      );
+    } else {
+      setCourses([]);
     }
-    setActiveCourse(courseId);
+    setLoading(false);
   };
 
-  const toggleLesson = (courseId: string, lessonIdx: number) => {
-    setEnrolledCourses((prev) => {
-      const completed = prev[courseId] || [];
-      const updated = completed.includes(lessonIdx)
-        ? completed.filter((i) => i !== lessonIdx)
-        : [...completed, lessonIdx];
-      return { ...prev, [courseId]: updated };
+  const fetchEnrollments = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("course_enrollments")
+      .select("*")
+      .eq("user_id", user.id);
+    setEnrollments(data || []);
+  };
+
+  const fetchModulesAndCompletions = async (course: Course) => {
+    const { data: mods } = await supabase
+      .from("course_modules")
+      .select("*")
+      .eq("course_id", course.id)
+      .order("position");
+    setModules(mods || []);
+
+    if (user) {
+      const enrollment = enrollments.find((e) => e.course_id === course.id);
+      if (enrollment) {
+        const { data: completions } = await supabase
+          .from("module_completions")
+          .select("module_id")
+          .eq("enrollment_id", enrollment.id);
+        setCompletedModuleIds(completions?.map((c: any) => c.module_id) || []);
+      } else {
+        setCompletedModuleIds([]);
+      }
+    }
+  };
+
+  const openCourse = async (course: Course) => {
+    setActiveCourse(course);
+    await fetchModulesAndCompletions(course);
+  };
+
+  const handleEnroll = async (course: Course) => {
+    if (!user) {
+      toast.error("Please login first!");
+      return;
+    }
+    const { error } = await supabase
+      .from("course_enrollments")
+      .insert({ course_id: course.id, user_id: user.id });
+    if (error) {
+      if (error.code === "23505") toast.info("Already enrolled!");
+      else toast.error("Enrollment failed");
+      return;
+    }
+    toast.success("Enrolled successfully! 🎉");
+    await fetchEnrollments();
+  };
+
+  const toggleModuleComplete = async (moduleId: string) => {
+    if (!user || !activeCourse) return;
+    const enrollment = enrollments.find((e) => e.course_id === activeCourse.id);
+    if (!enrollment) {
+      toast.error("Please enroll first!");
+      return;
+    }
+
+    const isCompleted = completedModuleIds.includes(moduleId);
+    if (isCompleted) {
+      await supabase
+        .from("module_completions")
+        .delete()
+        .eq("enrollment_id", enrollment.id)
+        .eq("module_id", moduleId);
+      setCompletedModuleIds((prev) => prev.filter((id) => id !== moduleId));
+    } else {
+      await supabase
+        .from("module_completions")
+        .insert({ enrollment_id: enrollment.id, module_id: moduleId });
+      const newCompleted = [...completedModuleIds, moduleId];
+      setCompletedModuleIds(newCompleted);
+
+      // Check if all modules completed
+      if (newCompleted.length === modules.length && modules.length > 0) {
+        await supabase
+          .from("course_enrollments")
+          .update({ is_completed: true, completed_at: new Date().toISOString() })
+          .eq("id", enrollment.id);
+        setEnrollments((prev) =>
+          prev.map((e) => (e.id === enrollment.id ? { ...e, is_completed: true, completed_at: new Date().toISOString() } : e))
+        );
+        toast.success("🎉 Course completed! Certificate earned!");
+      }
+    }
+  };
+
+  // Create / Edit course
+  const resetForm = () => {
+    setFormTitle("");
+    setFormDesc("");
+    setFormCategory("General");
+    setFormIsFree(true);
+    setFormPrice("0");
+    setFormThumbnail(null);
+    setFormThumbnailPreview(null);
+    setFormModules([{ title: "", description: "" }]);
+    setEditingCourse(null);
+  };
+
+  const openCreateModal = () => {
+    resetForm();
+    setShowCreateModal(true);
+  };
+
+  const openEditModal = async (course: Course) => {
+    setEditingCourse(course);
+    setFormTitle(course.title);
+    setFormDesc(course.description);
+    setFormCategory(course.category);
+    setFormIsFree(course.is_free);
+    setFormPrice(String(course.price));
+    setFormThumbnailPreview(course.thumbnail_url);
+
+    const { data: mods } = await supabase
+      .from("course_modules")
+      .select("*")
+      .eq("course_id", course.id)
+      .order("position");
+
+    setFormModules(
+      mods && mods.length > 0
+        ? mods.map((m: any) => ({ title: m.title, description: m.description }))
+        : [{ title: "", description: "" }]
+    );
+    setShowCreateModal(true);
+  };
+
+  const handleThumbnailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setFormThumbnail(file);
+      setFormThumbnailPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const addModule = () => setFormModules((prev) => [...prev, { title: "", description: "" }]);
+  const removeModule = (idx: number) => setFormModules((prev) => prev.filter((_, i) => i !== idx));
+  const updateModule = (idx: number, field: "title" | "description", value: string) => {
+    setFormModules((prev) => prev.map((m, i) => (i === idx ? { ...m, [field]: value } : m)));
+  };
+
+  const handleSaveCourse = async () => {
+    if (!user) return;
+    if (!formTitle.trim()) { toast.error("Course title required!"); return; }
+    const validModules = formModules.filter((m) => m.title.trim());
+    if (validModules.length === 0) { toast.error("Add at least 1 module!"); return; }
+
+    setSaving(true);
+    let thumbnailUrl = editingCourse?.thumbnail_url || null;
+
+    // Upload thumbnail
+    if (formThumbnail) {
+      const ext = formThumbnail.name.split(".").pop();
+      const path = `${user.id}/${Date.now()}.${ext}`;
+      const { error: uploadErr } = await supabase.storage
+        .from("course-thumbnails")
+        .upload(path, formThumbnail);
+      if (!uploadErr) {
+        const { data: urlData } = supabase.storage.from("course-thumbnails").getPublicUrl(path);
+        thumbnailUrl = urlData.publicUrl;
+      }
+    }
+
+    if (editingCourse) {
+      // Update course
+      await supabase
+        .from("courses")
+        .update({
+          title: formTitle,
+          description: formDesc,
+          category: formCategory,
+          is_free: formIsFree,
+          price: formIsFree ? 0 : Number(formPrice),
+          thumbnail_url: thumbnailUrl,
+        })
+        .eq("id", editingCourse.id);
+
+      // Delete old modules and re-insert
+      await supabase.from("course_modules").delete().eq("course_id", editingCourse.id);
+      const moduleInserts = validModules.map((m, i) => ({
+        course_id: editingCourse.id,
+        title: m.title,
+        description: m.description,
+        position: i,
+      }));
+      await supabase.from("course_modules").insert(moduleInserts);
+      toast.success("Course updated!");
+    } else {
+      // Create course
+      const { data: newCourse, error } = await supabase
+        .from("courses")
+        .insert({
+          user_id: user.id,
+          title: formTitle,
+          description: formDesc,
+          category: formCategory,
+          is_free: formIsFree,
+          price: formIsFree ? 0 : Number(formPrice),
+          thumbnail_url: thumbnailUrl,
+        })
+        .select()
+        .single();
+
+      if (error || !newCourse) { toast.error("Failed to create course"); setSaving(false); return; }
+
+      const moduleInserts = validModules.map((m, i) => ({
+        course_id: newCourse.id,
+        title: m.title,
+        description: m.description,
+        position: i,
+      }));
+      await supabase.from("course_modules").insert(moduleInserts);
+      toast.success("Course created! 🎉");
+    }
+
+    setSaving(false);
+    setShowCreateModal(false);
+    resetForm();
+    fetchCourses();
+  };
+
+  const handleDeleteCourse = async (courseId: string) => {
+    if (!confirm("Delete this course?")) return;
+    await supabase.from("courses").delete().eq("id", courseId);
+    toast.success("Course deleted");
+    fetchCourses();
+    if (activeCourse?.id === courseId) setActiveCourse(null);
+  };
+
+  // Certificate download
+  const downloadCertificate = () => {
+    if (!certRef.current) return;
+    import("html2canvas" as any).catch(() => {
+      toast.error("Screenshot not available, please take a screenshot manually");
     });
+    // Simple approach: copy content and open print dialog
+    const printWindow = window.open("", "_blank");
+    if (printWindow && certRef.current) {
+      printWindow.document.write(`
+        <html><head><title>Certificate</title>
+        <style>
+          body { margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #f8f9fa; font-family: 'Georgia', serif; }
+          .cert { width: 800px; padding: 60px; background: white; border: 3px solid #d4af37; position: relative; text-align: center; }
+          .cert::before { content: ''; position: absolute; inset: 8px; border: 1px solid #d4af37; pointer-events: none; }
+          .cert h1 { color: #d4af37; font-size: 42px; margin: 0; letter-spacing: 6px; }
+          .cert h2 { color: #333; font-size: 24px; margin: 20px 0 5px; font-weight: normal; }
+          .cert .name { font-size: 36px; color: #1a1a1a; margin: 15px 0; font-style: italic; border-bottom: 2px solid #d4af37; display: inline-block; padding: 0 30px 5px; }
+          .cert .course-name { font-size: 22px; color: #555; margin: 10px 0; }
+          .cert .date { color: #888; margin-top: 30px; font-size: 14px; }
+          .cert .badge { font-size: 60px; margin: 20px 0; }
+          @media print { body { background: white; } }
+        </style></head><body>
+        <div class="cert">
+          <div class="badge">🏆</div>
+          <h1>CERTIFICATE</h1>
+          <h2>of Completion</h2>
+          <p style="margin-top:30px;color:#666;">This is to certify that</p>
+          <div class="name">${user?.email || "Student"}</div>
+          <p style="color:#666;">has successfully completed the course</p>
+          <div class="course-name"><strong>${showCertificate?.title || ""}</strong></div>
+          <div class="date">Issued on ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</div>
+          <div style="margin-top:40px;display:flex;justify-content:space-around;">
+            <div><div style="border-top:1px solid #999;width:150px;margin:0 auto;"></div><p style="color:#888;font-size:12px;margin-top:5px;">Platform Signature</p></div>
+            <div><div style="border-top:1px solid #999;width:150px;margin:0 auto;"></div><p style="color:#888;font-size:12px;margin-top:5px;">Certificate ID</p></div>
+          </div>
+        </div></body></html>
+      `);
+      printWindow.document.close();
+      setTimeout(() => printWindow.print(), 500);
+    }
   };
 
-  const enrolledCount = Object.keys(enrolledCourses).length;
-  const totalCompleted = Object.values(enrolledCourses).reduce((a, b) => a + b.length, 0);
-  const totalLessons = Object.keys(enrolledCourses).reduce((a, id) => {
-    const c = MOCK_COURSES.find((x) => x.id === id);
-    return a + (c?.lessons || 0);
-  }, 0);
-  const completedCourses = MOCK_COURSES.filter(
-    (c) => enrolledCourses[c.id]?.length === c.lessons
-  );
-
-  const course = activeCourse ? MOCK_COURSES.find((c) => c.id === activeCourse) : null;
-  const courseCompleted = course ? enrolledCourses[course.id] || [] : [];
+  const myCourses = courses.filter((c) => c.user_id === user?.id);
+  const enrolledCourseIds = enrollments.map((e) => e.course_id);
+  const myEnrolledCourses = courses.filter((c) => enrolledCourseIds.includes(c.id));
+  const completedEnrollments = enrollments.filter((e) => e.is_completed);
+  const completedCourses = courses.filter((c) => completedEnrollments.some((e) => e.course_id === c.id));
 
   return (
     <Layout>
       <div className="mx-auto max-w-6xl px-4 py-6">
-        <div className="flex items-center gap-3 mb-6">
-          <Link to="/" className="rounded-full p-2 hover:bg-secondary">
-            <ArrowLeft className="h-5 w-5 text-muted-foreground" />
-          </Link>
-          <div>
-            <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
-              <GraduationCap className="h-7 w-7 text-primary" /> Interactive Learning
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Learn with in-video quizzes, track progress, earn certificates
-            </p>
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <Link to="/" className="rounded-full p-2 hover:bg-secondary">
+              <ArrowLeft className="h-5 w-5 text-muted-foreground" />
+            </Link>
+            <div>
+              <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
+                <GraduationCap className="h-7 w-7 text-primary" /> Interactive Learning
+              </h1>
+              <p className="text-sm text-muted-foreground">Create, learn, and earn certificates</p>
+            </div>
           </div>
+          {user && (
+            <Button onClick={openCreateModal} className="gap-2">
+              <Plus className="h-4 w-4" /> Create Course
+            </Button>
+          )}
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-xl border border-border bg-card p-4 text-center">
             <BookOpen className="mx-auto h-6 w-6 text-primary" />
-            <p className="mt-1 text-xl font-bold text-foreground">{enrolledCount}</p>
-            <p className="text-xs text-muted-foreground">Enrolled Courses</p>
+            <p className="mt-1 text-xl font-bold text-foreground">{myEnrolledCourses.length}</p>
+            <p className="text-xs text-muted-foreground">Enrolled</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4 text-center">
             <Trophy className="mx-auto h-6 w-6 text-amber-500" />
-            <p className="mt-1 text-xl font-bold text-foreground">{totalCompleted}</p>
-            <p className="text-xs text-muted-foreground">Lessons Completed</p>
+            <p className="mt-1 text-xl font-bold text-foreground">{completedCourses.length}</p>
+            <p className="text-xs text-muted-foreground">Completed</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4 text-center">
             <Award className="mx-auto h-6 w-6 text-emerald-500" />
@@ -109,122 +448,416 @@ const InteractiveLearning = () => {
             <p className="text-xs text-muted-foreground">Certificates</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4 text-center">
-            <GraduationCap className="mx-auto h-6 w-6 text-violet-500" />
-            <p className="mt-1 text-xl font-bold text-foreground">
-              {totalLessons > 0 ? Math.round((totalCompleted / totalLessons) * 100) : 0}%
-            </p>
-            <p className="text-xs text-muted-foreground">Avg Progress</p>
+            <Users className="mx-auto h-6 w-6 text-violet-500" />
+            <p className="mt-1 text-xl font-bold text-foreground">{myCourses.length}</p>
+            <p className="text-xs text-muted-foreground">My Courses</p>
           </div>
         </div>
 
-        {/* Course Detail View */}
-        {course && (
-          <div className="mt-6 rounded-xl border border-border bg-card p-5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <span className="text-3xl">{course.emoji}</span>
+        {/* Tabs */}
+        <div className="mt-6 flex gap-2 border-b border-border">
+          <button
+            onClick={() => setTab("browse")}
+            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${tab === "browse" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+          >
+            Browse Courses
+          </button>
+          <button
+            onClick={() => setTab("my-courses")}
+            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${tab === "my-courses" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+          >
+            My Courses
+          </button>
+        </div>
+
+        {/* Active Course Detail */}
+        {activeCourse && (
+          <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden">
+            {activeCourse.thumbnail_url && (
+              <img src={activeCourse.thumbnail_url} alt={activeCourse.title} className="w-full h-48 object-cover" />
+            )}
+            <div className="p-5">
+              <div className="flex items-start justify-between">
                 <div>
-                  <h2 className="text-lg font-bold text-foreground">{course.title}</h2>
-                  <p className="text-xs text-muted-foreground">
-                    {courseCompleted.length}/{course.lessons} lessons completed
-                    {courseCompleted.length === course.lessons && " 🎉"}
-                  </p>
-                </div>
-              </div>
-              <button onClick={() => setActiveCourse(null)} className="rounded-full p-2 hover:bg-secondary">
-                <X className="h-5 w-5 text-muted-foreground" />
-              </button>
-            </div>
-
-            <div className="mt-3 h-2 rounded-full bg-secondary overflow-hidden">
-              <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(courseCompleted.length / course.lessons) * 100}%` }} />
-            </div>
-
-            <div className="mt-4 space-y-1.5">
-              {course.content.map((lesson, idx) => {
-                const done = courseCompleted.includes(idx);
-                return (
-                  <button
-                    key={idx}
-                    onClick={() => toggleLesson(course.id, idx)}
-                    className={`flex w-full items-center gap-3 rounded-lg p-3 text-left transition-colors ${done ? "bg-primary/10" : "hover:bg-secondary"}`}
-                  >
-                    {done ? (
-                      <CheckCircle className="h-5 w-5 shrink-0 text-primary" />
-                    ) : (
-                      <Play className="h-5 w-5 shrink-0 text-muted-foreground" />
-                    )}
-                    <span className={`text-sm ${done ? "text-primary font-medium" : "text-foreground"}`}>
-                      Lesson {idx + 1}: {lesson}
+                  <h2 className="text-xl font-bold text-foreground">{activeCourse.title}</h2>
+                  <p className="text-sm text-muted-foreground mt-1">{activeCourse.description}</p>
+                  <div className="flex items-center gap-3 mt-2">
+                    <span className="text-xs text-muted-foreground">by {activeCourse.creator_name}</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full ${activeCourse.is_free ? "bg-emerald-500/10 text-emerald-500" : "bg-amber-500/10 text-amber-500"}`}>
+                      {activeCourse.is_free ? "Free" : `$${activeCourse.price}`}
                     </span>
-                    <ChevronRight className="ml-auto h-4 w-4 text-muted-foreground" />
-                  </button>
-                );
-              })}
-            </div>
+                    <span className="text-xs text-muted-foreground">{modules.length} modules</span>
+                  </div>
+                </div>
+                <button onClick={() => setActiveCourse(null)} className="rounded-full p-2 hover:bg-secondary">
+                  <X className="h-5 w-5 text-muted-foreground" />
+                </button>
+              </div>
 
-            {courseCompleted.length === course.lessons && (
-              <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4 text-center">
-                <Award className="mx-auto h-10 w-10 text-primary" />
-                <p className="mt-2 font-bold text-foreground">🎉 Course Completed!</p>
-                <p className="text-sm text-muted-foreground">You've earned a certificate for {course.title}</p>
+              {/* Enroll button */}
+              {user && !enrolledCourseIds.includes(activeCourse.id) && activeCourse.user_id !== user.id && (
+                <Button onClick={() => handleEnroll(activeCourse)} className="mt-4 w-full">
+                  {activeCourse.is_free ? "Enroll for Free" : `Enroll - $${activeCourse.price}`}
+                </Button>
+              )}
+
+              {/* Progress bar */}
+              {enrolledCourseIds.includes(activeCourse.id) && modules.length > 0 && (
+                <div className="mt-4">
+                  <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                    <span>{completedModuleIds.length}/{modules.length} completed</span>
+                    <span>{Math.round((completedModuleIds.length / modules.length) * 100)}%</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-secondary overflow-hidden">
+                    <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(completedModuleIds.length / modules.length) * 100}%` }} />
+                  </div>
+                </div>
+              )}
+
+              {/* Module list */}
+              <div className="mt-4 space-y-1.5">
+                {modules.map((mod) => {
+                  const isEnrolled = enrolledCourseIds.includes(activeCourse.id);
+                  const done = completedModuleIds.includes(mod.id);
+                  return (
+                    <button
+                      key={mod.id}
+                      onClick={() => isEnrolled && toggleModuleComplete(mod.id)}
+                      disabled={!isEnrolled}
+                      className={`flex w-full items-center gap-3 rounded-lg p-3 text-left transition-colors ${done ? "bg-primary/10" : isEnrolled ? "hover:bg-secondary" : "opacity-60"}`}
+                    >
+                      {done ? (
+                        <CheckCircle className="h-5 w-5 shrink-0 text-primary" />
+                      ) : (
+                        <Play className="h-5 w-5 shrink-0 text-muted-foreground" />
+                      )}
+                      <div className="flex-1">
+                        <span className={`text-sm ${done ? "text-primary font-medium" : "text-foreground"}`}>
+                          Module {mod.position + 1}: {mod.title}
+                        </span>
+                        {mod.description && <p className="text-xs text-muted-foreground">{mod.description}</p>}
+                      </div>
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Course completed */}
+              {enrollments.find((e) => e.course_id === activeCourse.id)?.is_completed && (
+                <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-6 text-center">
+                  <Award className="mx-auto h-12 w-12 text-primary" />
+                  <p className="mt-2 text-lg font-bold text-foreground">🎉 Course Completed!</p>
+                  <p className="text-sm text-muted-foreground">You've earned a certificate!</p>
+                  <Button onClick={() => setShowCertificate(activeCourse)} variant="outline" className="mt-3 gap-2">
+                    <Download className="h-4 w-4" /> View Certificate
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Browse tab */}
+        {tab === "browse" && !activeCourse && (
+          <div className="mt-6">
+            {loading ? (
+              <div className="text-center py-12 text-muted-foreground">Loading courses...</div>
+            ) : courses.length === 0 ? (
+              <div className="text-center py-12 rounded-xl border border-dashed border-border">
+                <GraduationCap className="mx-auto h-12 w-12 text-muted-foreground/30" />
+                <p className="mt-3 text-muted-foreground">No courses yet. Be the first to create one!</p>
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {courses.map((c) => {
+                  const enrolled = enrolledCourseIds.includes(c.id);
+                  const completed = completedEnrollments.some((e) => e.course_id === c.id);
+                  return (
+                    <div
+                      key={c.id}
+                      onClick={() => openCourse(c)}
+                      className="rounded-xl border border-border bg-card overflow-hidden hover:shadow-md transition-all cursor-pointer group"
+                    >
+                      <div className="aspect-video bg-secondary relative overflow-hidden">
+                        {c.thumbnail_url ? (
+                          <img src={c.thumbnail_url} alt={c.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                        ) : (
+                          <div className="flex items-center justify-center h-full">
+                            <GraduationCap className="h-12 w-12 text-muted-foreground/30" />
+                          </div>
+                        )}
+                        <span className={`absolute top-2 right-2 text-xs px-2 py-0.5 rounded-full font-medium ${c.is_free ? "bg-emerald-500 text-white" : "bg-amber-500 text-white"}`}>
+                          {c.is_free ? "Free" : `$${c.price}`}
+                        </span>
+                        {completed && (
+                          <span className="absolute top-2 left-2 text-xs px-2 py-0.5 rounded-full bg-primary text-primary-foreground font-medium">
+                            ✓ Completed
+                          </span>
+                        )}
+                      </div>
+                      <div className="p-4">
+                        <h3 className="font-bold text-foreground line-clamp-1">{c.title}</h3>
+                        <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{c.description}</p>
+                        <div className="flex items-center justify-between mt-3">
+                          <span className="text-xs text-muted-foreground">{c.creator_name}</span>
+                          <span className="text-xs text-muted-foreground">{c.module_count} modules</span>
+                        </div>
+                        {enrolled && !completed && (
+                          <div className="mt-2 text-xs text-primary font-medium">📖 Enrolled</div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
         )}
 
-        {/* Available courses */}
-        <h2 className="mt-8 text-lg font-bold text-foreground">Available Courses</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          {MOCK_COURSES.map((c) => {
-            const completed = enrolledCourses[c.id] || [];
-            const progress = Math.round((completed.length / c.lessons) * 100);
-            const isEnrolled = !!enrolledCourses[c.id];
-            return (
-              <div key={c.id} className="rounded-xl border border-border bg-card p-5 hover:shadow-md transition-all">
-                <div className="flex items-center gap-3">
-                  <span className="text-3xl">{c.emoji}</span>
-                  <div className="flex-1">
-                    <p className="font-bold text-foreground">{c.title}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {c.lessons} lessons • {progress}% complete
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => handleStart(c.id)}
-                    className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
-                  >
-                    {isEnrolled ? "Continue" : "Start"}
-                  </button>
+        {/* My Courses tab */}
+        {tab === "my-courses" && !activeCourse && (
+          <div className="mt-6 space-y-6">
+            {/* Courses I created */}
+            <div>
+              <h3 className="text-lg font-bold text-foreground mb-3">Courses I Created</h3>
+              {myCourses.length === 0 ? (
+                <div className="text-center py-8 rounded-xl border border-dashed border-border">
+                  <p className="text-muted-foreground text-sm">You haven't created any courses yet</p>
+                  <Button onClick={openCreateModal} variant="outline" className="mt-3 gap-2">
+                    <Plus className="h-4 w-4" /> Create Your First Course
+                  </Button>
                 </div>
-                <div className="mt-3 h-1.5 rounded-full bg-secondary overflow-hidden">
-                  <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {myCourses.map((c) => (
+                    <div key={c.id} className="rounded-xl border border-border bg-card p-4 flex items-center gap-3">
+                      {c.thumbnail_url ? (
+                        <img src={c.thumbnail_url} alt="" className="h-16 w-24 rounded-lg object-cover shrink-0" />
+                      ) : (
+                        <div className="h-16 w-24 rounded-lg bg-secondary flex items-center justify-center shrink-0">
+                          <GraduationCap className="h-6 w-6 text-muted-foreground/30" />
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-foreground truncate">{c.title}</p>
+                        <p className="text-xs text-muted-foreground">{c.module_count} modules • {c.is_free ? "Free" : `$${c.price}`}</p>
+                      </div>
+                      <div className="flex gap-1">
+                        <button onClick={() => openEditModal(c)} className="p-2 rounded-full hover:bg-secondary"><Edit className="h-4 w-4 text-muted-foreground" /></button>
+                        <button onClick={() => handleDeleteCourse(c.id)} className="p-2 rounded-full hover:bg-destructive/10"><Trash2 className="h-4 w-4 text-destructive" /></button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              )}
+            </div>
 
-        {/* Certificates */}
-        <h2 className="mt-8 text-lg font-bold text-foreground">My Certificates</h2>
-        {completedCourses.length === 0 ? (
-          <div className="mt-4 rounded-xl border border-dashed border-border p-12 text-center">
-            <Award className="mx-auto h-12 w-12 text-muted-foreground/30" />
-            <p className="mt-3 text-sm text-muted-foreground">
-              Complete courses and quizzes to earn certificates
-            </p>
-          </div>
-        ) : (
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {completedCourses.map((c) => (
-              <div key={c.id} className="rounded-xl border border-primary/30 bg-primary/5 p-5 text-center">
-                <Award className="mx-auto h-10 w-10 text-primary" />
-                <p className="mt-2 font-bold text-foreground">{c.title}</p>
-                <p className="text-xs text-muted-foreground">Certificate of Completion</p>
-              </div>
-            ))}
+            {/* Enrolled courses */}
+            <div>
+              <h3 className="text-lg font-bold text-foreground mb-3">Enrolled Courses</h3>
+              {myEnrolledCourses.length === 0 ? (
+                <div className="text-center py-8 rounded-xl border border-dashed border-border">
+                  <p className="text-muted-foreground text-sm">You haven't enrolled in any courses yet</p>
+                </div>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {myEnrolledCourses.map((c) => {
+                    const enrollment = enrollments.find((e) => e.course_id === c.id);
+                    return (
+                      <div key={c.id} onClick={() => openCourse(c)} className="rounded-xl border border-border bg-card p-4 flex items-center gap-3 cursor-pointer hover:shadow-sm transition-all">
+                        {c.thumbnail_url ? (
+                          <img src={c.thumbnail_url} alt="" className="h-16 w-24 rounded-lg object-cover shrink-0" />
+                        ) : (
+                          <div className="h-16 w-24 rounded-lg bg-secondary flex items-center justify-center shrink-0">
+                            <GraduationCap className="h-6 w-6 text-muted-foreground/30" />
+                          </div>
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-foreground truncate">{c.title}</p>
+                          <p className="text-xs text-muted-foreground">{c.creator_name}</p>
+                          {enrollment?.is_completed && (
+                            <span className="text-xs text-primary font-medium">✅ Completed</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Certificates */}
+            <div>
+              <h3 className="text-lg font-bold text-foreground mb-3">My Certificates</h3>
+              {completedCourses.length === 0 ? (
+                <div className="text-center py-8 rounded-xl border border-dashed border-border">
+                  <Award className="mx-auto h-12 w-12 text-muted-foreground/30" />
+                  <p className="mt-3 text-sm text-muted-foreground">Complete courses to earn certificates</p>
+                </div>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {completedCourses.map((c) => (
+                    <div
+                      key={c.id}
+                      onClick={() => setShowCertificate(c)}
+                      className="rounded-xl border border-primary/30 bg-gradient-to-br from-primary/5 to-primary/10 p-5 text-center cursor-pointer hover:shadow-md transition-all"
+                    >
+                      <Award className="mx-auto h-10 w-10 text-primary" />
+                      <p className="mt-2 font-bold text-foreground">{c.title}</p>
+                      <p className="text-xs text-muted-foreground">Certificate of Completion</p>
+                      <Button variant="outline" size="sm" className="mt-3 gap-1">
+                        <Download className="h-3 w-3" /> View & Download
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
+
+        {/* Create/Edit Course Modal */}
+        <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>{editingCourse ? "Edit Course" : "Create New Course"}</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              {/* Thumbnail */}
+              <div>
+                <label className="text-sm font-medium text-foreground">Course Thumbnail</label>
+                <div className="mt-1 relative">
+                  {formThumbnailPreview ? (
+                    <div className="relative">
+                      <img src={formThumbnailPreview} alt="" className="w-full h-40 object-cover rounded-xl" />
+                      <button onClick={() => { setFormThumbnail(null); setFormThumbnailPreview(null); }} className="absolute top-2 right-2 p-1 bg-background/80 rounded-full">
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="flex items-center justify-center h-40 rounded-xl border-2 border-dashed border-border cursor-pointer hover:border-primary/50 transition-colors">
+                      <div className="text-center">
+                        <Image className="mx-auto h-8 w-8 text-muted-foreground" />
+                        <p className="text-xs text-muted-foreground mt-1">Click to upload thumbnail</p>
+                      </div>
+                      <input type="file" accept="image/*" className="hidden" onChange={handleThumbnailChange} />
+                    </label>
+                  )}
+                </div>
+              </div>
+
+              {/* Title */}
+              <div>
+                <label className="text-sm font-medium text-foreground">Title</label>
+                <Input value={formTitle} onChange={(e) => setFormTitle(e.target.value)} placeholder="Course title..." className="mt-1" />
+              </div>
+
+              {/* Description */}
+              <div>
+                <label className="text-sm font-medium text-foreground">Description</label>
+                <Textarea value={formDesc} onChange={(e) => setFormDesc(e.target.value)} placeholder="What will students learn..." className="mt-1" rows={3} />
+              </div>
+
+              {/* Category */}
+              <div>
+                <label className="text-sm font-medium text-foreground">Category</label>
+                <Input value={formCategory} onChange={(e) => setFormCategory(e.target.value)} placeholder="e.g. Programming, Design..." className="mt-1" />
+              </div>
+
+              {/* Pricing */}
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <Switch checked={formIsFree} onCheckedChange={setFormIsFree} />
+                  <span className="text-sm text-foreground">Free Course</span>
+                </div>
+                {!formIsFree && (
+                  <div className="flex items-center gap-2">
+                    <DollarSign className="h-4 w-4 text-muted-foreground" />
+                    <Input type="number" value={formPrice} onChange={(e) => setFormPrice(e.target.value)} className="w-24" min="0" step="0.01" />
+                  </div>
+                )}
+              </div>
+
+              {/* Modules */}
+              <div>
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium text-foreground">Modules / Lessons</label>
+                  <button onClick={addModule} className="text-xs text-primary hover:underline flex items-center gap-1">
+                    <Plus className="h-3 w-3" /> Add Module
+                  </button>
+                </div>
+                <div className="mt-2 space-y-2">
+                  {formModules.map((mod, idx) => (
+                    <div key={idx} className="flex gap-2 items-start">
+                      <span className="mt-2.5 text-xs text-muted-foreground font-bold w-6 text-center shrink-0">{idx + 1}</span>
+                      <div className="flex-1 space-y-1">
+                        <Input
+                          value={mod.title}
+                          onChange={(e) => updateModule(idx, "title", e.target.value)}
+                          placeholder={`Module ${idx + 1} title`}
+                          className="text-sm"
+                        />
+                        <Input
+                          value={mod.description}
+                          onChange={(e) => updateModule(idx, "description", e.target.value)}
+                          placeholder="Description (optional)"
+                          className="text-xs"
+                        />
+                      </div>
+                      {formModules.length > 1 && (
+                        <button onClick={() => removeModule(idx)} className="mt-2 p-1 hover:bg-destructive/10 rounded">
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <Button onClick={handleSaveCourse} disabled={saving} className="w-full">
+                {saving ? "Saving..." : editingCourse ? "Update Course" : "Create Course"}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Certificate Modal */}
+        <Dialog open={!!showCertificate} onOpenChange={() => setShowCertificate(null)}>
+          <DialogContent className="max-w-3xl">
+            <DialogHeader>
+              <DialogTitle>Certificate of Completion</DialogTitle>
+            </DialogHeader>
+            <div ref={certRef} className="relative border-4 border-[hsl(var(--primary))] rounded-xl p-8 sm:p-12 text-center bg-gradient-to-br from-card to-secondary/30">
+              <div className="absolute inset-3 border border-primary/30 rounded-lg pointer-events-none" />
+              <div className="text-6xl mb-4">🏆</div>
+              <h2 className="text-3xl sm:text-4xl font-bold text-primary tracking-[0.2em] uppercase">Certificate</h2>
+              <p className="text-lg text-muted-foreground mt-1">of Completion</p>
+              <p className="mt-8 text-sm text-muted-foreground">This is to certify that</p>
+              <p className="text-2xl sm:text-3xl font-bold text-foreground mt-2 italic border-b-2 border-primary inline-block px-8 pb-1">
+                {user?.email || "Student"}
+              </p>
+              <p className="mt-4 text-sm text-muted-foreground">has successfully completed the course</p>
+              <p className="text-xl font-bold text-foreground mt-2">"{showCertificate?.title}"</p>
+              <p className="text-xs text-muted-foreground mt-6">
+                Issued on {new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+              </p>
+              <div className="mt-8 flex justify-around">
+                <div>
+                  <div className="w-32 border-t border-muted-foreground mx-auto" />
+                  <p className="text-xs text-muted-foreground mt-1">Platform Signature</p>
+                </div>
+                <div>
+                  <div className="w-32 border-t border-muted-foreground mx-auto" />
+                  <p className="text-xs text-muted-foreground mt-1">Certificate ID</p>
+                </div>
+              </div>
+            </div>
+            <Button onClick={downloadCertificate} className="w-full gap-2 mt-2">
+              <Download className="h-4 w-4" /> Print / Download Certificate
+            </Button>
+          </DialogContent>
+        </Dialog>
       </div>
     </Layout>
   );
