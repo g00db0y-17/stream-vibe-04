@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import {
   GraduationCap, ArrowLeft, Trophy, BookOpen, Award, ChevronRight, CheckCircle,
-  Play, X, Plus, Upload, Trash2, Image, DollarSign, Edit, Users, Download
+  Play, X, Plus, Upload, Trash2, Image, DollarSign, Edit, Users, Download,
+  Smartphone, Wallet, CreditCard, CircleDollarSign, Check, Copy, Clock, Hash
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import Layout from "@/components/Layout";
@@ -13,6 +14,21 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
+
+const COURSE_PAYMENT_METHODS = [
+  { id: "bkash", name: "bKash", label: "Number" },
+  { id: "nagad", name: "Nagad", label: "Number" },
+  { id: "paypal", name: "PayPal", label: "Email" },
+  { id: "binance", name: "Binance", label: "ID" },
+  { id: "stripe", name: "Stripe", label: "Card" },
+];
+
+const DEFAULT_PLATFORM_INFO: Record<string, string> = {
+  bkash: "01XXXXXXXXX",
+  nagad: "01XXXXXXXXX",
+  paypal: "payment@streamvault.com",
+  binance: "streamvault_pay",
+};
 
 interface Course {
   id: string;
