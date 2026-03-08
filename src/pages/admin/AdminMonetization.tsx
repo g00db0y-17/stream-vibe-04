@@ -362,6 +362,79 @@ const AdminMonetization = () => {
         </div>
       )}
 
+      {/* Codes Tab */}
+      {activeTab === "codes" && (
+        <div className="mt-6">
+          <div className="rounded-xl border border-border bg-card p-5 mb-4">
+            <div className="flex items-center gap-3 mb-3">
+              <Key className="h-6 w-6 text-yellow-400" />
+              <div>
+                <h2 className="font-heading text-lg font-bold text-foreground">Per-User Secret Codes</h2>
+                <p className="text-sm text-muted-foreground">প্রতিটি user এর জন্য আলাদা কোড জেনারেট করুন এবং পোস্ট অফিসে পাঠান। User সেই কোড দিয়ে monetization activate করবে।</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {records.map((r) => {
+              const profile = getProfile(r.user_id);
+              return (
+                <div key={r.id} className="rounded-xl border border-border bg-card p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                        {(profile?.display_name || "U")[0].toUpperCase()}
+                      </div>
+                      <div>
+                        <p className="font-medium text-foreground">{profile?.display_name || "Unknown"}</p>
+                        <p className="text-xs text-muted-foreground">{r.user_id.slice(0, 16)}...</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {r.code_verified && <span className="rounded-full bg-green-500/20 px-3 py-1 text-xs font-medium text-green-400">✅ Verified</span>}
+                      {r.is_monetized && <span className="rounded-full bg-green-500/20 px-3 py-1 text-xs font-medium text-green-400">Monetized</span>}
+                    </div>
+                  </div>
+
+                  <div className="mt-3 border-t border-border pt-3">
+                    {r.monetization_code ? (
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm text-muted-foreground">Code:</span>
+                          <code className="rounded bg-secondary px-3 py-1 font-mono text-sm font-bold text-foreground">{r.monetization_code}</code>
+                          <button onClick={() => { navigator.clipboard.writeText(r.monetization_code); toast.success("Code copied!"); }}
+                            className="rounded-full bg-secondary p-1.5 text-muted-foreground hover:text-foreground">
+                            <Copy className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Generated: {r.code_sent_at ? new Date(r.code_sent_at).toLocaleString("en-GB") : "N/A"}
+                          {r.code_verified ? " • ✅ User verified this code" : " • ⏳ Waiting for user verification"}
+                        </p>
+                        <div className="flex gap-2">
+                          <button onClick={() => sendCodeToUser(r.user_id)}
+                            className="flex items-center gap-1.5 rounded-full bg-yellow-500/20 px-4 py-1.5 text-xs font-medium text-yellow-400 hover:bg-yellow-500/30">
+                            <Key className="h-3.5 w-3.5" /> Re-generate Code
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm text-muted-foreground">No code generated yet</p>
+                        <button onClick={() => sendCodeToUser(r.user_id)}
+                          className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90">
+                          <Mail className="h-3.5 w-3.5" /> Generate & Send Code
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Send Payment Tab */}
       {activeTab === "send" && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-6 max-w-xl">
