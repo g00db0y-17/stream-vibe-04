@@ -206,48 +206,36 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
 
     setIsLiking(true);
 
-    const prevLiked = liked;
-    const prevCount = likeCount;
+    try {
+      if (liked) {
+        // Optimistic
+        setLiked(false);
+        setLikeCount((prev) => Math.max(0, prev - 1));
 
-    if (liked) {
-      setLiked(false);
-      setLikeCount((prev) => Math.max(0, prev - 1));
+        await supabase
+          .from("video_reactions")
+          .delete()
+          .eq("video_id", short.id)
+          .eq("user_id", user.id)
+          .eq("reaction", "like");
+      } else {
+        // Optimistic
+        setLiked(true);
+        setLikeCount((prev) => prev + 1);
 
-      const { error } = await supabase
-        .from("video_reactions")
-        .delete()
-        .eq("video_id", short.id)
-        .eq("user_id", user.id)
-        .eq("reaction", "like");
-
-      if (error) {
-        setLiked(prevLiked);
-        setLikeCount(prevCount);
-        toast.error("Unlike failed");
+        // Use upsert with unique constraint to guarantee single row
+        await supabase
+          .from("video_reactions")
+          .upsert(
+            { video_id: short.id, user_id: user.id, reaction: "like" },
+            { onConflict: "video_id,user_id,reaction" }
+          );
       }
-    } else {
-      setLiked(true);
-      setLikeCount((prev) => prev + 1);
-
-      // Keep exactly one like row per user per short
-      await supabase
-        .from("video_reactions")
-        .delete()
-        .eq("video_id", short.id)
-        .eq("user_id", user.id)
-        .eq("reaction", "like");
-
-      const { error } = await supabase
-        .from("video_reactions")
-        .insert({ video_id: short.id, user_id: user.id, reaction: "like" });
-
-      if (error) {
-        setLiked(prevLiked);
-        setLikeCount(prevCount);
-        toast.error("Like failed");
-      }
+    } catch {
+      // fallback
     }
 
+    // Always re-sync from DB for accuracy
     await loadReactionState();
     setIsLiking(false);
   };
