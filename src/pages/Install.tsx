@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Download, Smartphone, RefreshCw, CheckCircle, Monitor, Globe, Zap, Shield } from "lucide-react";
+import { Download, Smartphone, RefreshCw, CheckCircle, Monitor } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface BeforeInstallPromptEvent extends Event {
