@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Users, Video, Settings } from "lucide-react";
+import { Users, Video, Settings, BadgeCheck } from "lucide-react";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
 import { supabase } from "@/integrations/supabase/client";
