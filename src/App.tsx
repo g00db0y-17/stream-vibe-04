@@ -153,6 +153,7 @@ const App = () => (
               <Route path="shorts/comments" element={<AdminShortComments />} />
               <Route path="shorts/settings" element={<AdminShortSettings />} />
               <Route path="articles" element={<AdminArticles />} />
+              <Route path="articles/create" element={<AdminCreateArticle />} />
               <Route path="categories" element={<AdminCategories />} />
               <Route path="pro" element={<AdminPro />} />
               <Route path="pro/subscriptions" element={<AdminProSubs />} />
