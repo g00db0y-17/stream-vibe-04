@@ -125,6 +125,8 @@ import StudioLiveDonations from "./pages/studio/StudioLiveDonations";
 import StudioLeaderboard from "./pages/studio/StudioLeaderboard";
 import StudioFanInbox from "./pages/studio/StudioFanInbox";
 import AdminStudioManagement from "./pages/admin/AdminStudioManagement";
+import AdminBoostCampaigns from "./pages/admin/AdminBoostCampaigns";
+import StudioBoostDashboard from "./pages/studio/StudioBoostDashboard";
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
