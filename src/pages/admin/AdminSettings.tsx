@@ -119,6 +119,8 @@ const AdminSettings = () => {
     pointsWatching: "2",
     pointsUploading: "20",
     freeUsersDailyLimit: "1000",
+    proMembersDailyLimit: "2000",
+    pointsAdMob: "10",
   });
 
   useEffect(() => {
