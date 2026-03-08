@@ -168,7 +168,7 @@ const App = () => (
               <Route path="categories/sub" element={<AdminSubCategories />} />
               <Route path="pro" element={<AdminPro />} />
               <Route path="pro/subscriptions" element={<AdminProSubs />} />
-              <Route path="design/themes" element={<AdminDesign />} />
+              <Route path="design/themes" element={<AdminThemes />} />
               <Route path="design/update" element={<AdminDesignUpdate />} />
               <Route path="design/custom" element={<AdminDesignCustom />} />
               <Route path="tools/announcements" element={<AdminAnnouncements />} />
