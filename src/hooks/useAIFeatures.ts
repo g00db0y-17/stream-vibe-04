@@ -100,6 +100,7 @@ export const useAISubtitles = () => {
       const { data, error } = await supabase.functions.invoke("ai-subtitles", {
         body: { video_id: videoId, video_url: videoUrl, language },
       });
+      setGenerating(false);
       if (!error && data?.subtitles) return data.subtitles as string;
     } catch { }
     setGenerating(false);
