@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const Signup = () => {
   const [displayName, setDisplayName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
