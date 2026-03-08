@@ -27,9 +27,15 @@ const adminLinks: NavItem[] = [
   },
   {
     icon: CreditCard, label: "Payments & Ads", children: [
-      { label: "Monetization", href: "/admin/monetization" },
-      { label: "Payment History", href: "/admin/payments" },
-      { label: "Ad Settings", href: "/admin/ads" },
+      { label: "Payment Configuration", href: "/admin/payments/config" },
+      { label: "Advertisement Settings", href: "/admin/ads" },
+      { label: "Manage Bank Receipts", href: "/admin/payments/receipts" },
+      { label: "Manage Video Ads", href: "/admin/ads/video" },
+      { label: "Manage Website Ads", href: "/admin/ads/website" },
+      { label: "Manage User Ads", href: "/admin/ads/users" },
+      { label: "Payment Requests", href: "/admin/payments/requests" },
+      { label: "Manage Currencies", href: "/admin/payments/currencies" },
+      { label: "Earnings", href: "/admin/monetization" },
     ]
   },
   { icon: Globe, label: "Languages", href: "/admin/languages" },
