@@ -113,7 +113,18 @@ import InteractiveLearning from "./pages/InteractiveLearning";
 import CollaborationStudio from "./pages/CollaborationStudio";
 import FanMembership from "./pages/FanMembership";
 import StudioIdeas from "./pages/studio/StudioIdeas";
-
+import StudioABTesting from "./pages/studio/StudioABTesting";
+import StudioBrandCollab from "./pages/studio/StudioBrandCollab";
+import StudioCopyrightProtection from "./pages/studio/StudioCopyrightProtection";
+import StudioCreatorCollab from "./pages/studio/StudioCreatorCollab";
+import StudioAIOptimization from "./pages/studio/StudioAIOptimization";
+import StudioMultiLangSubs from "./pages/studio/StudioMultiLangSubs";
+import StudioChapterEditor from "./pages/studio/StudioChapterEditor";
+import StudioAutoShorts from "./pages/studio/StudioAutoShorts";
+import StudioLiveDonations from "./pages/studio/StudioLiveDonations";
+import StudioLeaderboard from "./pages/studio/StudioLeaderboard";
+import StudioFanInbox from "./pages/studio/StudioFanInbox";
+import AdminStudioManagement from "./pages/admin/AdminStudioManagement";
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
