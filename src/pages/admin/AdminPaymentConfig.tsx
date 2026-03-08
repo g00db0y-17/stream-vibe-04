@@ -22,7 +22,7 @@ const AdminPaymentConfig = () => {
     bankName: "",
     bankAccountNumber: "",
     bankRoutingNumber: "",
-    paypalClientId: "",
+    paypalEmail: "freelancerrafi44@gmail.com",
     binancePayId: "",
   });
 
