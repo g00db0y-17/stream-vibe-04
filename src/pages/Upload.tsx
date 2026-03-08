@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Upload as UploadIcon, Film, Image, X, Zap } from "lucide-react";
+import { Upload as UploadIcon, Film, Image, X, Zap, Sparkles, Shield, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import Layout from "@/components/Layout";
 import { useToast } from "@/hooks/use-toast";
 import { categories } from "@/data/mockVideos";
+import { useAIModeration, useAIThumbnail } from "@/hooks/useAIFeatures";
 
 const formatDuration = (seconds: number): string => {
   const h = Math.floor(seconds / 3600);
@@ -43,6 +44,10 @@ const Upload = () => {
   const [videoDuration, setVideoDuration] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [moderationResult, setModerationResult] = useState<any>(null);
+  const [thumbnailSuggestions, setThumbnailSuggestions] = useState<any[]>([]);
+  const { moderate, enabled: moderationEnabled } = useAIModeration();
+  const { generateSuggestions, generating: thumbGenerating, enabled: thumbEnabled } = useAIThumbnail();
 
   if (!user) {
     navigate("/login");
@@ -78,6 +83,18 @@ const Upload = () => {
 
     setUploading(true);
     setProgress(10);
+
+    // AI Content Moderation
+    if (moderationEnabled) {
+      setProgress(15);
+      const modResult = await moderate(title.trim(), description.trim());
+      setModerationResult(modResult);
+      if (modResult.flagged && modResult.recommendation === "reject") {
+        toast({ title: "Content Flagged", description: `AI detected issues: ${modResult.reasons?.join(", ")}`, variant: "destructive" });
+        setUploading(false);
+        return;
+      }
+    }
 
     try {
       const timestamp = Date.now();
@@ -228,7 +245,53 @@ const Upload = () => {
             )}
           </div>
 
-          {/* Title */}
+          {/* AI Thumbnail Suggestions */}
+          {thumbEnabled && title.trim() && (
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <Sparkles className="h-4 w-4 text-primary" />
+                <label className="text-sm font-medium text-foreground">AI Thumbnail Suggestions</label>
+                <button
+                  type="button"
+                  disabled={thumbGenerating}
+                  onClick={async () => {
+                    const suggestions = await generateSuggestions(title, description, category);
+                    setThumbnailSuggestions(suggestions);
+                  }}
+                  className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/20 disabled:opacity-50"
+                >
+                  {thumbGenerating ? <Loader2 className="h-3 w-3 animate-spin" /> : "Generate Ideas"}
+                </button>
+              </div>
+              {thumbnailSuggestions.length > 0 && (
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {thumbnailSuggestions.map((s: any, i: number) => (
+                    <div key={i} className="rounded-lg border border-border bg-secondary/50 p-3">
+                      <p className="text-xs font-semibold text-foreground">{s.label}</p>
+                      <p className="mt-1 text-[10px] text-muted-foreground line-clamp-2">{s.prompt}</p>
+                      <p className="mt-1 text-[10px] text-primary">Colors: {s.colors}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* AI Moderation Warning */}
+          {moderationResult?.flagged && (
+            <div className="flex items-start gap-3 rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-4">
+              <Shield className="h-5 w-5 text-yellow-500 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-sm font-semibold text-foreground">AI Content Warning</p>
+                <p className="text-xs text-muted-foreground">
+                  Severity: {moderationResult.severity} — {moderationResult.reasons?.join(", ")}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {moderationResult.recommendation === "review" ? "This content will be sent for admin review after upload." : ""}
+                </p>
+              </div>
+            </div>
+          )}
           <div>
             <label className="mb-1.5 block text-sm font-medium text-foreground">Title *</label>
             <input

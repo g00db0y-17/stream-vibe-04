@@ -10,11 +10,12 @@ interface VideoPlayerProps {
   src: string;
   poster?: string;
   title?: string;
+  subtitleVtt?: string | null;
 }
 
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
-const VideoPlayer = ({ src, poster, title }: VideoPlayerProps) => {
+const VideoPlayer = ({ src, poster, title, subtitleVtt }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -187,7 +188,18 @@ const VideoPlayer = ({ src, poster, title }: VideoPlayerProps) => {
         muted
         playsInline
         className="h-full w-full object-contain"
-      />
+        crossOrigin="anonymous"
+      >
+        {subtitleVtt && (
+          <track
+            kind="subtitles"
+            src={`data:text/vtt;charset=utf-8,${encodeURIComponent(subtitleVtt)}`}
+            srcLang="en"
+            label="AI Subtitles"
+            default
+          />
+        )}
+      </video>
 
       {/* Controls overlay */}
       <div

@@ -1,11 +1,13 @@
 import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Flame } from "lucide-react";
+import { Flame, Sparkles, Loader2 } from "lucide-react";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
 import CategoryPills from "@/components/CategoryPills";
 import { categories, type Video } from "@/data/mockVideos";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useAIRecommendations, useAISearch } from "@/hooks/useAIFeatures";
 
 const formatTimeAgo = (dateStr: string) => {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -44,6 +46,12 @@ const Index = () => {
   const [selectedCategory, setSelectedCategory] = useState(categoryParam);
   const [dbVideos, setDbVideos] = useState<Video[]>([]);
   const [trendingVideos, setTrendingVideos] = useState<Video[]>([]);
+  const [recommendedVideos, setRecommendedVideos] = useState<Video[]>([]);
+  const [aiSearchResults, setAiSearchResults] = useState<Video[] | null>(null);
+  const [aiSearching, setAiSearching] = useState(false);
+  const { user } = useAuth();
+  const { recommendedIds, loading: recsLoading, enabled: recsEnabled } = useAIRecommendations(user?.id);
+  const { search: aiSearch, enabled: searchEnabled } = useAISearch();
 
   useEffect(() => {
     setSelectedCategory(categoryParam);
@@ -70,7 +78,41 @@ const Index = () => {
     fetchVideos();
   }, []);
 
+  // Build recommended videos from AI IDs
+  useEffect(() => {
+    if (recommendedIds.length > 0 && dbVideos.length > 0) {
+      const recVideos = recommendedIds
+        .map((id) => dbVideos.find((v) => v.id === id))
+        .filter(Boolean) as Video[];
+      setRecommendedVideos(recVideos.slice(0, 8));
+    }
+  }, [recommendedIds, dbVideos]);
+
+  // AI search
+  useEffect(() => {
+    if (!searchQuery || !searchEnabled) {
+      setAiSearchResults(null);
+      return;
+    }
+    const doAISearch = async () => {
+      setAiSearching(true);
+      const ids = await aiSearch(searchQuery);
+      if (ids.length > 0) {
+        const results = ids.map((id) => dbVideos.find((v) => v.id === id)).filter(Boolean) as Video[];
+        setAiSearchResults(results);
+      } else {
+        setAiSearchResults(null);
+      }
+      setAiSearching(false);
+    };
+    const timer = setTimeout(doAISearch, 500);
+    return () => clearTimeout(timer);
+  }, [searchQuery, searchEnabled, dbVideos]);
+
   const filteredVideos = useMemo(() => {
+    // If AI search returned results, use those
+    if (aiSearchResults && searchQuery) return aiSearchResults;
+    
     let videos = dbVideos;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
@@ -82,9 +124,10 @@ const Index = () => {
       videos = videos.filter((v) => v.category === selectedCategory);
     }
     return videos;
-  }, [searchQuery, selectedCategory, dbVideos]);
+  }, [searchQuery, selectedCategory, dbVideos, aiSearchResults]);
 
   const showTrending = !searchQuery && selectedCategory === "All" && trendingVideos.length > 0;
+  const showRecommended = !searchQuery && selectedCategory === "All" && recommendedVideos.length > 0 && recsEnabled;
 
   return (
     <Layout>
@@ -94,9 +137,39 @@ const Index = () => {
         </div>
 
         {searchQuery && (
-          <p className="mb-4 text-sm text-muted-foreground">
-            Search results for "<span className="text-foreground">{searchQuery}</span>"
-          </p>
+          <div className="mb-4 flex items-center gap-2">
+            <p className="text-sm text-muted-foreground">
+              {aiSearching ? (
+                <span className="flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                  AI searching for "<span className="text-foreground">{searchQuery}</span>"...
+                </span>
+              ) : aiSearchResults ? (
+                <span className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  AI results for "<span className="text-foreground">{searchQuery}</span>" — {aiSearchResults.length} found
+                </span>
+              ) : (
+                <>Search results for "<span className="text-foreground">{searchQuery}</span>"</>
+              )}
+            </p>
+          </div>
+        )}
+
+        {/* AI Recommendations Section */}
+        {showRecommended && (
+          <div className="mb-8">
+            <div className="flex items-center gap-2 mb-4">
+              <Sparkles className="h-5 w-5 text-primary" />
+              <h2 className="font-heading text-lg font-bold text-foreground">Recommended for You</h2>
+              {recsLoading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+            </div>
+            <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {recommendedVideos.map((video, i) => (
+                <VideoCard key={video.id} video={video} index={i} />
+              ))}
+            </div>
+          </div>
         )}
 
         {/* Trending Section */}
@@ -115,7 +188,7 @@ const Index = () => {
         )}
 
         {/* All Videos */}
-        {showTrending && (
+        {(showTrending || showRecommended) && (
           <h2 className="font-heading text-lg font-bold text-foreground mb-4">Latest Videos</h2>
         )}
 

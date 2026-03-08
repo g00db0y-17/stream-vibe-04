@@ -97,6 +97,7 @@ const AdminAPI = () => <AdminPlaceholder title="Manage API Access Keys" descript
 const AdminPushNotifications = () => <AdminPlaceholder title="Push Notifications System" description="Configure push notification settings for mobile and web apps" />;
 const AdminBackup = () => <AdminPlaceholder title="Backup" description="Database backup and restore options" />;
 const AdminPlatformConfig = () => <AdminPlaceholder title="Platform Configuration" description="Advanced platform settings" />;
+import AdminAISettings from "./pages/admin/AdminAISettings";
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -198,6 +199,7 @@ const App = () => (
               <Route path="api" element={<AdminAPI />} />
               <Route path="api/push-notifications" element={<AdminPushNotifications />} />
               <Route path="backup" element={<AdminBackup />} />
+              <Route path="ai-settings" element={<AdminAISettings />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, Clock, ListVideo, MoreHorizontal, Send, Flag, Shield, BadgeCheck, Trash2 } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, Clock, ListVideo, MoreHorizontal, Send, Flag, Shield, BadgeCheck, Trash2, Subtitles, Sparkles, Download, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
@@ -10,6 +10,7 @@ import { type Video } from "@/data/mockVideos";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useAISubtitles } from "@/hooks/useAIFeatures";
 
 const formatTimeAgo = (dateStr: string) => {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -51,6 +52,9 @@ const Watch = () => {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [inWatchLater, setInWatchLater] = useState(false);
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
+  const [subtitleVtt, setSubtitleVtt] = useState<string | null>(null);
+  const [subtitleLang, setSubtitleLang] = useState("en");
+  const { generateSubtitles, generating: subGenerating, enabled: subEnabled } = useAISubtitles();
 
   // Fetch video, reactions, comments
   useEffect(() => {
@@ -246,7 +250,7 @@ const Watch = () => {
       <div className="mx-auto max-w-[1800px] px-4 py-4 lg:flex lg:gap-6 lg:px-6">
         <div className="flex-1 min-w-0">
           {/* Video Player */}
-          <VideoPlayer src={video.videoUrl || ""} poster={video.thumbnail} title={video.title} />
+          <VideoPlayer src={video.videoUrl || ""} poster={video.thumbnail} title={video.title} subtitleVtt={subtitleVtt} />
 
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
             <h1 className="font-heading text-lg font-bold text-foreground md:text-xl">{video.title}</h1>
@@ -367,6 +371,68 @@ const Watch = () => {
               </div>
               <p className="mt-2 text-sm text-foreground leading-relaxed">{video.description}</p>
             </div>
+
+            {/* AI Subtitles */}
+            {subEnabled && (
+              <div className="mt-4 flex items-center gap-3 rounded-xl bg-secondary p-3">
+                <Subtitles className="h-5 w-5 text-primary shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-semibold text-foreground">AI Subtitles</p>
+                  <p className="text-[10px] text-muted-foreground">Auto-generated captions powered by AI</p>
+                </div>
+                <select
+                  value={subtitleLang}
+                  onChange={(e) => setSubtitleLang(e.target.value)}
+                  className="rounded-lg border border-border bg-background px-2 py-1 text-xs text-foreground"
+                >
+                  <option value="en">English</option>
+                  <option value="bn">Bengali</option>
+                  <option value="hi">Hindi</option>
+                  <option value="es">Spanish</option>
+                  <option value="ar">Arabic</option>
+                </select>
+                <button
+                  onClick={async () => {
+                    if (!id) return;
+                    const vtt = await generateSubtitles(id, video.videoUrl, subtitleLang);
+                    if (vtt) {
+                      setSubtitleVtt(vtt);
+                      toast.success("Subtitles generated!");
+                    } else {
+                      toast.error("Failed to generate subtitles");
+                    }
+                  }}
+                  disabled={subGenerating}
+                  className="flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+                >
+                  {subGenerating ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
+                  {subtitleVtt ? "Regenerate" : "Generate"}
+                </button>
+                {subtitleVtt && (
+                  <>
+                    <button
+                      onClick={() => setSubtitleVtt(null)}
+                      className="rounded-full bg-secondary px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground"
+                    >
+                      Off
+                    </button>
+                    <button
+                      onClick={() => {
+                        const blob = new Blob([subtitleVtt], { type: "text/vtt" });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.download = `subtitles-${subtitleLang}.vtt`;
+                        a.click();
+                      }}
+                      className="rounded-full bg-secondary p-1.5 text-muted-foreground hover:text-foreground"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
 
             {/* Comments */}
             <div className="mt-6">
