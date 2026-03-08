@@ -19,9 +19,21 @@ const MOOD_CATEGORIES: Record<string, string[]> = {
   entertainment: ["Gaming", "Comedy", "Entertainment", "Vlogs", "Uncategorized"],
 };
 
+const formatTimeAgo = (dateStr: string) => {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 60) return `${mins} minutes ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} hours ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days} days ago`;
+  return `${Math.floor(days / 30)} months ago`;
+};
+
 const MoodFeed = () => {
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [videos, setVideos] = useState<any[]>([]);
+  const [profiles, setProfiles] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -37,18 +49,27 @@ const MoodFeed = () => {
         .order("views", { ascending: false })
         .limit(20);
       
-      // If not enough results, fetch random videos
-      if (!data || data.length < 4) {
+      let results = data || [];
+      if (results.length < 4) {
         const { data: fallback } = await supabase
           .from("videos")
           .select("*")
           .eq("status", "published")
           .order("created_at", { ascending: false })
           .limit(20);
-        setVideos(fallback || []);
-      } else {
-        setVideos(data);
+        results = fallback || [];
       }
+
+      // Fetch profiles
+      const userIds = [...new Set(results.map((v: any) => v.user_id))];
+      if (userIds.length) {
+        const { data: profs } = await supabase.from("profiles").select("*").in("user_id", userIds);
+        const map: Record<string, any> = {};
+        (profs || []).forEach((p: any) => (map[p.user_id] = p));
+        setProfiles(map);
+      }
+
+      setVideos(results);
       setLoading(false);
     };
     fetchVideos();
@@ -113,10 +134,10 @@ const MoodFeed = () => {
                       id: video.id,
                       title: video.title,
                       thumbnail: video.thumbnail_url || "/placeholder.svg",
-                      channel: video.user_id,
-                      channelAvatar: "",
+                      channel: profiles[video.user_id]?.display_name || "Unknown",
+                      channelAvatar: profiles[video.user_id]?.avatar_url || "/placeholder.svg",
                       views: `${video.views} views`,
-                      uploadedAt: video.created_at,
+                      uploadedAt: formatTimeAgo(video.created_at),
                       duration: video.duration || "0:00",
                       videoUrl: video.video_url,
                       category: video.category,
