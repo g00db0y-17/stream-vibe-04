@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Search, Pencil, Trash2, Grid3x3, BadgeCheck, ChevronUp, ChevronDown, Home, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 interface UserProfile {
   id: string;
@@ -27,7 +27,7 @@ const AdminUsers = () => {
   const [sortField, setSortField] = useState<SortField>("created_at");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [editingUser, setEditingUser] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -294,7 +294,7 @@ const AdminUsers = () => {
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => setEditingUser(u.user_id === editingUser ? null : u.user_id)}
+                        onClick={() => navigate(`/admin/users/edit/${u.user_id}`)}
                         className="flex items-center gap-1 rounded bg-muted px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/80"
                       >
                         <Pencil className="h-3 w-3" />

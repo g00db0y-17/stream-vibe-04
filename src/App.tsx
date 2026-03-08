@@ -27,6 +27,7 @@ import StudioAudio from "./pages/studio/StudioAudio";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
+import AdminUserEdit from "./pages/admin/AdminUserEdit";
 import AdminVideos from "./pages/admin/AdminVideos";
 import AdminMonetization from "./pages/admin/AdminMonetization";
 import AdminCopyright from "./pages/admin/AdminCopyright";
@@ -126,6 +127,7 @@ const App = () => (
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminDashboard />} />
               <Route path="users" element={<AdminUsers />} />
+              <Route path="users/edit/:userId" element={<AdminUserEdit />} />
               <Route path="users/affiliates" element={<AdminAffiliates />} />
               <Route path="users/profile-fields" element={<AdminProfileFields />} />
               <Route path="users/verification" element={<AdminVerificationReqs />} />
