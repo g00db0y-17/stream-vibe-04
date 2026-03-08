@@ -53,6 +53,7 @@ const PLATFORM_PAYMENT_INFO: Record<string, string> = {
 type PaymentStep = "select" | "details" | "confirm";
 
 const FanMembership = () => {
+  const { format: formatCurrency } = useCurrency();
   const [selectedTier, setSelectedTier] = useState<string | null>(null);
   const [showPayment, setShowPayment] = useState(false);
   const [selectedMethod, setSelectedMethod] = useState<string | null>(null);
