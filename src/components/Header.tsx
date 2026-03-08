@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import VoiceControl from "@/components/VoiceControl";
+import GamificationWidget from "@/components/GamificationWidget";
 import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
 
 interface HeaderProps {
@@ -72,6 +73,9 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
 
       {/* Voice Control */}
       <VoiceControl onCommand={handleVoiceCommand} enabled={features.voice_control} />
+
+      {/* Gamification Widget */}
+      <GamificationWidget enabled={features.gamification} />
 
       {/* Mobile search toggle */}
       <button onClick={() => setSearchOpen(!searchOpen)} className="rounded-full p-2 transition-colors hover:bg-secondary md:hidden">

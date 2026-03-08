@@ -2,26 +2,31 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import {
   Play, Pause, Volume2, VolumeX, Maximize, Minimize,
   Settings, PictureInPicture2, SkipBack, SkipForward,
-  Subtitles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import VideoChapters from "@/components/VideoChapters";
+import LanguageDubbing from "@/components/LanguageDubbing";
+import DynamicWatermark from "@/components/DynamicWatermark";
+import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
 
 interface VideoPlayerProps {
   src: string;
   poster?: string;
   title?: string;
   subtitleVtt?: string | null;
+  videoId?: string;
   onVoiceCommand?: (command: string, value?: string) => void;
   voiceEnabled?: boolean;
 }
 
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
-const VideoPlayer = ({ src, poster, title, subtitleVtt }: VideoPlayerProps) => {
+const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const { features } = useAdvancedFeatures();
 
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -75,6 +80,12 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt }: VideoPlayerProps) => {
     const rect = bar.getBoundingClientRect();
     const pct = (e.clientX - rect.left) / rect.width;
     v.currentTime = pct * v.duration;
+  };
+
+  const seekTo = (seconds: number) => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.currentTime = seconds;
   };
 
   const skip = (secs: number) => {
@@ -152,7 +163,6 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt }: VideoPlayerProps) => {
     };
   }, []);
 
-  // Keyboard shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
@@ -203,6 +213,9 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt }: VideoPlayerProps) => {
         )}
       </video>
 
+      {/* Anti-piracy watermark */}
+      <DynamicWatermark enabled={features.anti_piracy} />
+
       {/* Controls overlay */}
       <div
         data-controls
@@ -211,7 +224,6 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt }: VideoPlayerProps) => {
           showControls || !playing ? "opacity-100" : "opacity-0 pointer-events-none"
         )}
       >
-        {/* Center play button */}
         {!playing && (
           <div className="absolute inset-0 flex items-center justify-center">
             <button className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg backdrop-blur-sm hover:bg-primary transition-colors">
@@ -220,9 +232,8 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt }: VideoPlayerProps) => {
           </div>
         )}
 
-        {/* Bottom controls */}
         <div className="px-3 pb-3 pt-8">
-          {/* Progress bar */}
+          {/* Progress bar with chapter markers */}
           <div
             ref={progressRef}
             onClick={(e) => { e.stopPropagation(); seek(e); }}
@@ -266,6 +277,17 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt }: VideoPlayerProps) => {
             </div>
 
             <div className="flex items-center gap-1 relative">
+              {/* Chapters */}
+              {videoId && (
+                <div onClick={(e) => e.stopPropagation()}>
+                  <VideoChapters videoId={videoId} duration={duration} onSeek={seekTo} currentTime={currentTime} enabled={features.ai_chapters} />
+                </div>
+              )}
+              {/* Language dubbing */}
+              <div onClick={(e) => e.stopPropagation()}>
+                <LanguageDubbing enabled={features.ai_dubbing} />
+              </div>
+
               {speed !== 1 && (
                 <span className="text-xs font-bold text-primary mr-1">{speed}x</span>
               )}
@@ -284,7 +306,6 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt }: VideoPlayerProps) => {
                 {fullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
               </button>
 
-              {/* Settings popup */}
               {showSettings && (
                 <div
                   onClick={(e) => e.stopPropagation()}
