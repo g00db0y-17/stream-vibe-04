@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, MoreHorizontal, Send, Flag, Shield, BadgeCheck, Trash2 } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, Clock, ListVideo, MoreHorizontal, Send, Flag, Shield, BadgeCheck, Trash2 } from "lucide-react";
 import { motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
+import AddToPlaylistModal from "@/components/AddToPlaylistModal";
 import { type Video } from "@/data/mockVideos";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
