@@ -53,6 +53,7 @@ const CollaborationStudio = () => {
   };
 
   const openCreate = () => {
+    if (!user) { toast.error("Please login first!"); return; }
     resetForm();
     setShowCreate(true);
   };
