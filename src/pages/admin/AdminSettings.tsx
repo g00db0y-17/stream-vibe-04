@@ -1,14 +1,40 @@
-import { useState } from "react";
-import { Settings, Globe, Shield } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Settings, Globe, Shield, Key, Save } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const AdminSettings = () => {
+  const [secretCode, setSecretCode] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [settings, setSettings] = useState({
     platformName: "StreamVault",
     maxUploadSize: "500",
     copyrightStrikesBeforeBan: "3",
-    autoModeration: true,
     adsEnabled: true,
   });
+
+  useEffect(() => {
+    supabase
+      .from("platform_settings")
+      .select("*")
+      .eq("key", "monetization_secret_code")
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) setSecretCode(data.value);
+        setLoading(false);
+      });
+  }, []);
+
+  const saveSecretCode = async () => {
+    setSaving(true);
+    const { error } = await supabase
+      .from("platform_settings")
+      .upsert({ key: "monetization_secret_code", value: secretCode, updated_at: new Date().toISOString() } as any, { onConflict: "key" });
+    setSaving(false);
+    if (error) toast.error("Failed to save");
+    else toast.success("Secret code updated!");
+  };
 
   return (
     <div className="max-w-2xl">
@@ -16,6 +42,39 @@ const AdminSettings = () => {
       <p className="mt-1 text-sm text-muted-foreground">Configure platform-wide settings</p>
 
       <div className="mt-6 space-y-6">
+        {/* Monetization Secret Code */}
+        <div className="rounded-xl border border-primary/30 bg-primary/5 p-5">
+          <div className="flex items-center gap-3">
+            <Key className="h-5 w-5 text-primary" />
+            <h3 className="font-heading text-base font-bold text-foreground">Monetization Secret Code</h3>
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">
+            এই কোডটি creators দের দিতে হবে monetization activate করার জন্য। কোড পরিবর্তন করলে পুরনো কোড আর কাজ করবে না।
+          </p>
+          <div className="mt-3 flex gap-2">
+            <input
+              value={secretCode}
+              onChange={(e) => setSecretCode(e.target.value)}
+              placeholder="Enter secret code"
+              className="flex-1 rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+            <button
+              onClick={saveSecretCode}
+              disabled={saving}
+              className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+            >
+              <Save className="h-4 w-4" />
+              {saving ? "..." : "Save"}
+            </button>
+          </div>
+          {!loading && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Current code: <span className="font-mono text-foreground">{secretCode}</span>
+            </p>
+          )}
+        </div>
+
+        {/* General */}
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-center gap-3">
             <Globe className="h-5 w-5 text-primary" />
@@ -41,6 +100,7 @@ const AdminSettings = () => {
           </div>
         </div>
 
+        {/* Moderation */}
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-center gap-3">
             <Shield className="h-5 w-5 text-primary" />
