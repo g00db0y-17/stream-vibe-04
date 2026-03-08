@@ -52,6 +52,9 @@ const Watch = () => {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [inWatchLater, setInWatchLater] = useState(false);
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
+  const [subtitleVtt, setSubtitleVtt] = useState<string | null>(null);
+  const [subtitleLang, setSubtitleLang] = useState("en");
+  const { generateSubtitles, generating: subGenerating, enabled: subEnabled } = useAISubtitles();
 
   // Fetch video, reactions, comments
   useEffect(() => {
