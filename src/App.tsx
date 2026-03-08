@@ -160,7 +160,7 @@ const App = () => (
               <Route path="languages" element={<AdminLanguages />} />
               <Route path="movies" element={<AdminMovies />} />
               <Route path="movies/categories" element={<AdminMovieCategories />} />
-              <Route path="shorts" element={<AdminShorts />} />
+              <Route path="shorts" element={<AdminShortsManage />} />
               <Route path="shorts/comments" element={<AdminShortComments />} />
               <Route path="shorts/settings" element={<AdminShortSettings />} />
               <Route path="articles" element={<AdminArticles />} />
