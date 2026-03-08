@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Search, CheckCircle, XCircle, DollarSign, Clock, Send } from "lucide-react";
+import { Search, CheckCircle, XCircle, DollarSign } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -10,7 +10,7 @@ const AdminPaymentRequests = () => {
   const [profiles, setProfiles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | "pending" | "sent" | "delivered" | "rejected">("pending");
+  const [filter, setFilter] = useState<"all" | "pending" | "approved" | "rejected">("pending");
 
   useEffect(() => {
     const fetch = async () => {
@@ -27,14 +27,18 @@ const AdminPaymentRequests = () => {
 
   const getProfile = (userId: string) => profiles.find((p) => p.user_id === userId);
 
-  const processPayment = async (id: string, status: string) => {
-    const updates: any = { status };
-    if (status === "sent") updates.paid_at = new Date().toISOString();
-    if (status === "delivered") updates.received_at = new Date().toISOString();
+  const processPayment = async (id: string, status: "approved" | "rejected") => {
+    const updates: any = {
+      status,
+      ...(status === "approved" ? { paid_at: new Date().toISOString(), received_at: new Date().toISOString() } : {}),
+    };
+
     const { error } = await supabase.from("payments").update(updates).eq("id", id);
     if (!error) {
       setPayments((prev) => prev.map((p) => (p.id === id ? { ...p, ...updates } : p)));
-      toast.success(`Payment ${status}!`);
+      toast.success(status === "approved" ? "Payment approved" : "Payment rejected");
+    } else {
+      toast.error(error.message || "Failed to update payment status");
     }
   };
 
@@ -65,8 +69,8 @@ const AdminPaymentRequests = () => {
           <p className="text-xs text-muted-foreground">Total Pending Amount</p>
         </div>
         <div className="rounded-xl border border-border bg-card p-4">
-          <p className="text-2xl font-bold text-green-500">{payments.filter((p) => p.status === "delivered").length}</p>
-          <p className="text-xs text-muted-foreground">Completed</p>
+          <p className="text-2xl font-bold text-green-500">{payments.filter((p) => p.status === "approved" || p.status === "delivered").length}</p>
+          <p className="text-xs text-muted-foreground">Approved</p>
         </div>
         <div className="rounded-xl border border-border bg-card p-4">
           <p className="text-2xl font-bold text-destructive">{payments.filter((p) => p.status === "rejected").length}</p>
@@ -81,7 +85,7 @@ const AdminPaymentRequests = () => {
             className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none" />
         </div>
         <div className="flex gap-2 flex-wrap">
-          {(["all", "pending", "sent", "delivered", "rejected"] as const).map((f) => (
+          {(["all", "pending", "approved", "rejected"] as const).map((f) => (
             <button key={f} onClick={() => setFilter(f)}
               className={`rounded-full px-4 py-1.5 text-xs font-medium capitalize ${filter === f ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}>
               {f}
@@ -99,7 +103,13 @@ const AdminPaymentRequests = () => {
         )}
         {filtered.map((p) => {
           const profile = getProfile(p.user_id);
-          const statusColor = p.status === "pending" ? "bg-yellow-500/20 text-yellow-500" : p.status === "sent" ? "bg-blue-500/20 text-blue-500" : p.status === "delivered" ? "bg-green-500/20 text-green-500" : "bg-destructive/20 text-destructive";
+          const statusColor = p.status === "pending"
+            ? "bg-yellow-500/20 text-yellow-500"
+            : p.status === "approved" || p.status === "delivered"
+            ? "bg-green-500/20 text-green-500"
+            : p.status === "rejected"
+            ? "bg-destructive/20 text-destructive"
+            : "bg-blue-500/20 text-blue-500";
           return (
             <div key={p.id} className="rounded-xl border border-border bg-card p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -123,21 +133,13 @@ const AdminPaymentRequests = () => {
 
               {p.status === "pending" && (
                 <div className="mt-3 flex gap-2 border-t border-border pt-3">
-                  <button onClick={() => processPayment(p.id, "sent")}
-                    className="flex items-center gap-1.5 rounded-full bg-blue-500/20 px-4 py-1.5 text-xs font-medium text-blue-500 hover:bg-blue-500/30">
-                    <Send className="h-3.5 w-3.5" /> Process & Send
+                  <button onClick={() => processPayment(p.id, "approved")}
+                    className="flex items-center gap-1.5 rounded-full bg-green-500/20 px-4 py-1.5 text-xs font-medium text-green-500 hover:bg-green-500/30">
+                    <CheckCircle className="h-3.5 w-3.5" /> Approve
                   </button>
                   <button onClick={() => processPayment(p.id, "rejected")}
                     className="flex items-center gap-1.5 rounded-full bg-destructive/20 px-4 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/30">
                     <XCircle className="h-3.5 w-3.5" /> Reject
-                  </button>
-                </div>
-              )}
-              {p.status === "sent" && (
-                <div className="mt-3 flex gap-2 border-t border-border pt-3">
-                  <button onClick={() => processPayment(p.id, "delivered")}
-                    className="flex items-center gap-1.5 rounded-full bg-green-500/20 px-4 py-1.5 text-xs font-medium text-green-500 hover:bg-green-500/30">
-                    <CheckCircle className="h-3.5 w-3.5" /> Mark Delivered
                   </button>
                 </div>
               )}

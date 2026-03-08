@@ -78,13 +78,13 @@ const FanMembership = () => {
         .order("created_at", { ascending: false });
       setMyPayments(payments || []);
 
-      // Check if any approved payment exists — only approved ones count as active
-      const approved = (payments || []).find((p: any) => p.status === "approved");
-      if (approved) {
+      // Check if any approved/legacy-delivered payment exists
+      const activePayment = (payments || []).find((p: any) => p.status === "approved" || p.status === "delivered");
+      if (activePayment) {
         // Extract tier name from note format: "Fan Membership - VIP tier | Screenshot: ..."
-        const noteText = approved.note?.split(" | ")[0] || "";
+        const noteText = activePayment.note?.split(" | ")[0] || "";
         const tierName = noteText.replace("Fan Membership - ", "").replace(" tier", "").trim();
-        const matchedTier = TIERS.find(t => t.name === tierName);
+        const matchedTier = TIERS.find((t) => t.name === tierName);
         setSelectedTier(matchedTier ? matchedTier.name : null);
       } else {
         setSelectedTier(null);
