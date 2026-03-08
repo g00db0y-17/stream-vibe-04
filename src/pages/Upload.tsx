@@ -96,6 +96,10 @@ const Upload = () => {
       }
     }
 
+    try {
+      const timestamp = Date.now();
+      const videoPath = `${user.id}/${timestamp}-${videoFile.name}`;
+
       setProgress(30);
       const { error: videoError } = await supabase.storage
         .from("videos")
