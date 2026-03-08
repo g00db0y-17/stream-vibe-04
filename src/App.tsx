@@ -54,8 +54,8 @@ const AdminLanguages = () => <AdminPlaceholder title="Languages" description="Ma
 const AdminBannedUsers = () => <AdminPlaceholder title="Banned Users" description="View and manage banned users, lift bans" />;
 const AdminAffiliates = () => <AdminPlaceholder title="Affiliates Settings" description="Configure affiliate program, referral commissions and tracking" />;
 const AdminProfileFields = () => <AdminPlaceholder title="Manage Custom Profile Fields" description="Add custom fields to user profiles (location, social links, etc.)" />;
-const AdminVerificationReqs = () => <AdminPlaceholder title="Manage Verification Requests" description="Review and approve/reject creator verification badge requests" />;
-const AdminMonetizationReqs = () => <AdminPlaceholder title="Manage Monetization Requests" description="Review pending monetization applications from creators" />;
+import AdminVerificationReqs from "./pages/admin/AdminVerificationRequests";
+import AdminMonetizationReqs from "./pages/admin/AdminMonetizationRequests";
 import AdminRolesPage from "./pages/admin/AdminRoles";
 const AdminUserActivity = () => <AdminPlaceholder title="User Activity Logs" description="Track user login history, actions, and security events" />;
 const AdminUserReports = () => <AdminPlaceholder title="User Reports" description="View reports filed against users for violations" />;
