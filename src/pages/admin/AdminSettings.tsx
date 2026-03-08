@@ -114,16 +114,18 @@ const AdminSettings = () => {
   );
 
   const ToggleField = ({ label, description, checked, onChange }: any) => (
-    <div className="flex items-center justify-between rounded-lg border border-border bg-secondary/50 p-4">
+    <div className="flex items-center justify-between py-4 border-b border-border last:border-0">
       <div>
-        <p className="text-sm font-medium text-foreground">{label}</p>
-        {description && <p className="text-xs text-muted-foreground">{description}</p>}
+        <p className="text-sm font-semibold text-foreground inline-block rounded bg-secondary px-2 py-0.5">{label}</p>
+        {description && <p className="text-xs text-muted-foreground mt-1">{description}</p>}
       </div>
       <button
         onClick={onChange}
-        className={`relative h-6 w-11 rounded-full transition-colors ${checked ? "bg-primary" : "bg-muted"}`}
+        className={`relative flex h-8 w-14 shrink-0 items-center rounded-full transition-colors ${checked ? "bg-emerald-500" : "bg-destructive"}`}
       >
-        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-foreground transition-transform ${checked ? "left-[22px]" : "left-0.5"}`} />
+        <span className={`absolute flex h-6 w-6 items-center justify-center rounded-full bg-background text-xs font-bold transition-all ${checked ? "left-[30px]" : "left-1"}`}>
+          {checked ? "✓" : "✕"}
+        </span>
       </button>
     </div>
   );
