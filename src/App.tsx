@@ -136,6 +136,7 @@ import StudioVRVideo from "./pages/studio/StudioVRVideo";
 import StudioJobBoard from "./pages/studio/StudioJobBoard";
 import StudioSentimentAI from "./pages/studio/StudioSentimentAI";
 import AdminEcosystemFeatures from "./pages/admin/AdminEcosystemFeatures";
+import StudioBilling from "./pages/studio/StudioBilling";
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
@@ -174,6 +175,7 @@ const App = () => (
               <Route path="subtitles" element={<StudioSubtitles />} />
               <Route path="detection" element={<StudioDetection />} />
               <Route path="monetization" element={<StudioMonetization />} />
+              <Route path="billing" element={<StudioBilling />} />
               <Route path="customization" element={<StudioCustomization />} />
               <Route path="audio" element={<StudioAudio />} />
               <Route path="copyright" element={<StudioCopyright />} />
