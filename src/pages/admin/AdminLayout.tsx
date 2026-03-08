@@ -73,7 +73,13 @@ const adminLinks: NavItem[] = [
       { label: "Subscriptions", href: "/admin/pro/subscriptions" },
     ]
   },
-  { icon: Palette, label: "Design", href: "/admin/design" },
+  {
+    icon: Palette, label: "Design", children: [
+      { label: "Themes", href: "/admin/design/themes" },
+      { label: "Update Website Design", href: "/admin/design/update" },
+      { label: "Custom Design", href: "/admin/design/custom" },
+    ]
+  },
   {
     icon: Wrench, label: "Tools", children: [
       { label: "Announcements", href: "/admin/tools/announcements" },
