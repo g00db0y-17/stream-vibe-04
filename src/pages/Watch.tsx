@@ -560,6 +560,18 @@ const Watch = () => {
               </div>
             )}
 
+            {/* Timeline Comments */}
+            {id && (
+              <TimelineComments
+                videoId={id}
+                currentTime={currentVideoTime}
+                duration={videoDuration}
+                onSeek={(t) => {
+                  const vid = document.querySelector("video");
+                  if (vid) { vid.currentTime = t; vid.play(); }
+                }}
+              />
+            )}
             {/* Comments */}
             <div className="mt-6">
               <h2 className="font-heading text-base font-bold text-foreground">{comments.length} Comments</h2>
