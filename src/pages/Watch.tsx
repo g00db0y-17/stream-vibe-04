@@ -45,6 +45,8 @@ const Watch = () => {
   const [showReport, setShowReport] = useState(false);
   const [reportReason, setReportReason] = useState("");
   const [relatedVideos, setRelatedVideos] = useState<Video[]>([]);
+  const [subscriberCount, setSubscriberCount] = useState(0);
+  const [isSubscribed, setIsSubscribed] = useState(false);
 
   // Fetch video, reactions, comments
   useEffect(() => {
@@ -56,7 +58,24 @@ const Watch = () => {
       if (!data) { setLoading(false); return; }
 
       setVideoOwnerId(data.user_id);
-      const { data: profile } = await supabase.from("profiles").select("*").eq("user_id", data.user_id).maybeSingle();
+      const [profileRes, subCountRes] = await Promise.all([
+        supabase.from("profiles").select("*").eq("user_id", data.user_id).maybeSingle(),
+        supabase.rpc("get_subscriber_count", { _user_id: data.user_id }),
+      ]);
+      const profile = profileRes.data;
+      setSubscriberCount(subCountRes.data || 0);
+
+      // Check if current user is subscribed
+      if (user) {
+        const { data: subData } = await supabase
+          .from("channel_subscriptions")
+          .select("id")
+          .eq("subscriber_id", user.id)
+          .eq("channel_id", data.user_id)
+          .maybeSingle();
+        setIsSubscribed(!!subData);
+      }
+
       setVideo({
         id: data.id,
         title: data.title,
@@ -238,11 +257,28 @@ const Watch = () => {
                     <Link to={`/channel/${videoOwnerId}`} className="text-sm font-semibold text-foreground hover:text-primary">{video.channel}</Link>
                     {video.isVerified && <BadgeCheck className="h-4 w-4 text-blue-400" />}
                   </div>
-                  <p className="text-xs text-muted-foreground">128K subscribers</p>
+                  <p className="text-xs text-muted-foreground">{subscriberCount.toLocaleString()} subscribers</p>
                 </div>
-                <button className="ml-2 rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
-                  Subscribe
-                </button>
+                {user && videoOwnerId && user.id !== videoOwnerId && (
+                  <button
+                    onClick={async () => {
+                      if (isSubscribed) {
+                        await supabase.from("channel_subscriptions").delete().eq("subscriber_id", user.id).eq("channel_id", videoOwnerId);
+                        setIsSubscribed(false);
+                        setSubscriberCount((c) => c - 1);
+                      } else {
+                        await supabase.from("channel_subscriptions").insert({ subscriber_id: user.id, channel_id: videoOwnerId });
+                        setIsSubscribed(true);
+                        setSubscriberCount((c) => c + 1);
+                      }
+                    }}
+                    className={`ml-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-opacity hover:opacity-90 ${
+                      isSubscribed ? "bg-secondary text-foreground" : "bg-primary text-primary-foreground"
+                    }`}
+                  >
+                    {isSubscribed ? "Subscribed" : "Subscribe"}
+                  </button>
+                )}
               </div>
 
               {/* Action buttons */}
