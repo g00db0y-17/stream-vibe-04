@@ -146,6 +146,149 @@ export type Database = {
         }
         Relationships: []
       }
+      boost_campaigns: {
+        Row: {
+          admin_note: string | null
+          budget_spent: number
+          clicks: number
+          commission_rate: number
+          content_id: string
+          content_title: string
+          content_type: string
+          created_at: string
+          daily_budget: number
+          duration_days: number
+          end_date: string | null
+          engagements: number
+          goal: string
+          id: string
+          impressions: number
+          payment_amount: number
+          payment_method: string | null
+          payment_status: string
+          pricing_model: string
+          rejected_reason: string | null
+          start_date: string | null
+          status: string
+          target_age_groups: string[] | null
+          target_countries: string[] | null
+          target_devices: string[] | null
+          target_interests: string[] | null
+          target_languages: string[] | null
+          total_budget: number
+          updated_at: string
+          user_id: string
+          views: number
+        }
+        Insert: {
+          admin_note?: string | null
+          budget_spent?: number
+          clicks?: number
+          commission_rate?: number
+          content_id: string
+          content_title?: string
+          content_type?: string
+          created_at?: string
+          daily_budget?: number
+          duration_days?: number
+          end_date?: string | null
+          engagements?: number
+          goal?: string
+          id?: string
+          impressions?: number
+          payment_amount?: number
+          payment_method?: string | null
+          payment_status?: string
+          pricing_model?: string
+          rejected_reason?: string | null
+          start_date?: string | null
+          status?: string
+          target_age_groups?: string[] | null
+          target_countries?: string[] | null
+          target_devices?: string[] | null
+          target_interests?: string[] | null
+          target_languages?: string[] | null
+          total_budget?: number
+          updated_at?: string
+          user_id: string
+          views?: number
+        }
+        Update: {
+          admin_note?: string | null
+          budget_spent?: number
+          clicks?: number
+          commission_rate?: number
+          content_id?: string
+          content_title?: string
+          content_type?: string
+          created_at?: string
+          daily_budget?: number
+          duration_days?: number
+          end_date?: string | null
+          engagements?: number
+          goal?: string
+          id?: string
+          impressions?: number
+          payment_amount?: number
+          payment_method?: string | null
+          payment_status?: string
+          pricing_model?: string
+          rejected_reason?: string | null
+          start_date?: string | null
+          status?: string
+          target_age_groups?: string[] | null
+          target_countries?: string[] | null
+          target_devices?: string[] | null
+          target_interests?: string[] | null
+          target_languages?: string[] | null
+          total_budget?: number
+          updated_at?: string
+          user_id?: string
+          views?: number
+        }
+        Relationships: []
+      }
+      boost_payments: {
+        Row: {
+          amount: number
+          campaign_id: string
+          created_at: string
+          id: string
+          method: string
+          reference_number: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          campaign_id: string
+          created_at?: string
+          id?: string
+          method?: string
+          reference_number?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          campaign_id?: string
+          created_at?: string
+          id?: string
+          method?: string
+          reference_number?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boost_payments_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "boost_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       channel_bans: {
         Row: {
           created_at: string
