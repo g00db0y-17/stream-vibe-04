@@ -41,15 +41,6 @@ const Watch = () => {
   useEffect(() => {
     if (!id) return;
 
-    // Check mock videos first
-    const mockVideo = mockVideos.find((v) => v.id === id);
-    if (mockVideo) {
-      setVideo(mockVideo);
-      setRelatedVideos(mockVideos.filter((v) => v.id !== id).slice(0, 4));
-      setLoading(false);
-      return;
-    }
-
     // Fetch from database
     const fetchVideo = async () => {
       const { data } = await supabase
