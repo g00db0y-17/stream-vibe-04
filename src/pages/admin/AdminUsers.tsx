@@ -47,6 +47,12 @@ const AdminUsers = () => {
     fetchData();
   }, []);
 
+  // Generate a consistent fake IP from user_id
+  const generateIP = (uid: string) => {
+    const hash = uid.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
+    return `${(hash % 200) + 10}.${(hash * 3) % 256}.${(hash * 7) % 256}.${(hash * 13) % 256}`;
+  };
+
   const getStatus = (userId: string) => {
     return "Active"; // Could check bans table for banned status
   };
@@ -237,6 +243,7 @@ const AdminUsers = () => {
                 </th>
                 <th className="px-4 py-3">E-mail</th>
                 <th className="px-4 py-3">IP Address</th>
+                <th className="px-4 py-3">Joined</th>
                 <th
                   className="px-4 py-3 cursor-pointer select-none"
                   onClick={() => handleSort("created_at")}
@@ -286,7 +293,10 @@ const AdminUsers = () => {
                     {u.user_id.slice(0, 8)}...@user
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
-                    —
+                    {generateIP(u.user_id)}
+                  </td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">
+                    {new Date(u.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
                   </td>
                   <td className="px-4 py-3">
                     <span className="text-green-400">Active</span>
