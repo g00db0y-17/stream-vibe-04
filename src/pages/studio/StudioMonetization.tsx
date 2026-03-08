@@ -142,10 +142,33 @@ const StudioMonetization = () => {
                 <div>
                   <h2 className="font-heading text-lg font-bold text-foreground">Start your earning journey</h2>
                   <p className="mt-1 text-sm text-muted-foreground">Earn income by showing ads and connecting with your fans.</p>
-                  {!showApplyForm && (
-                    <button onClick={() => setShowApplyForm(true)} className="mt-4 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
-                      Apply for Monetization
-                    </button>
+                  
+                  {/* Stats */}
+                  <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <div className="rounded-lg bg-secondary p-3 text-center">
+                      <p className="text-lg font-bold text-foreground">{subscribers.toLocaleString()}</p>
+                      <p className="text-xs text-muted-foreground">Subscribers</p>
+                    </div>
+                    <div className="rounded-lg bg-secondary p-3 text-center">
+                      <p className="text-lg font-bold text-foreground">{totalViews.toLocaleString()}</p>
+                      <p className="text-xs text-muted-foreground">Total Views</p>
+                    </div>
+                  </div>
+
+                  {monetization?.application_status === "pending" ? (
+                    <div className="mt-4 flex items-center gap-2 rounded-lg bg-yellow-500/10 px-4 py-3">
+                      <Clock className="h-5 w-5 text-yellow-500" />
+                      <div>
+                        <p className="text-sm font-semibold text-foreground">আবেদন Review হচ্ছে...</p>
+                        <p className="text-xs text-muted-foreground">Admin আপনার আবেদন দেখছে। অনুগ্রহ করে অপেক্ষা করুন।</p>
+                      </div>
+                    </div>
+                  ) : (
+                    !showApplyForm && (
+                      <button onClick={() => setShowApplyForm(true)} className="mt-4 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
+                        Apply for Monetization
+                      </button>
+                    )
                   )}
                 </div>
               </div>
