@@ -13,6 +13,9 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Upload from "./pages/Upload";
 import Channel from "./pages/Channel";
+import WatchLater from "./pages/WatchLater";
+import Playlists from "./pages/Playlists";
+import PlaylistView from "./pages/PlaylistView";
 import Shorts from "./pages/Shorts";
 import StudioLayout from "./pages/Studio";
 import StudioDashboard from "./pages/studio/StudioDashboard";
@@ -113,6 +116,9 @@ const App = () => (
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/channel/:userId" element={<Channel />} />
             <Route path="/shorts" element={<Shorts />} />
+            <Route path="/watch-later" element={<WatchLater />} />
+            <Route path="/playlists" element={<Playlists />} />
+            <Route path="/playlist/:id" element={<PlaylistView />} />
 
             {/* Studio */}
             <Route path="/studio" element={<StudioLayout />}>

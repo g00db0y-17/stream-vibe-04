@@ -1,0 +1,303 @@
+import { useState, useRef, useEffect, useCallback } from "react";
+import {
+  Play, Pause, Volume2, VolumeX, Maximize, Minimize,
+  Settings, PictureInPicture2, SkipBack, SkipForward,
+  Subtitles,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface VideoPlayerProps {
+  src: string;
+  poster?: string;
+  title?: string;
+}
+
+const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+
+const VideoPlayer = ({ src, poster, title }: VideoPlayerProps) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const hideTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const [volume, setVolume] = useState(1);
+  const [currentTime, setCurrent] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [showControls, setShowControls] = useState(true);
+  const [showSettings, setShowSettings] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [buffered, setBuffered] = useState(0);
+  const [pipSupported] = useState(() => 'pictureInPictureEnabled' in document);
+
+  const formatTime = (t: number) => {
+    if (!isFinite(t)) return "0:00";
+    const h = Math.floor(t / 3600);
+    const m = Math.floor((t % 3600) / 60);
+    const s = Math.floor(t % 60);
+    return h > 0
+      ? `${h}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`
+      : `${m}:${s.toString().padStart(2, "0")}`;
+  };
+
+  const togglePlay = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) { v.play(); setPlaying(true); }
+    else { v.pause(); setPlaying(false); }
+  }, []);
+
+  const toggleMute = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = !v.muted;
+    setMuted(v.muted);
+  };
+
+  const changeVolume = (val: number) => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.volume = val;
+    v.muted = val === 0;
+    setVolume(val);
+    setMuted(val === 0);
+  };
+
+  const seek = (e: React.MouseEvent) => {
+    const v = videoRef.current;
+    const bar = progressRef.current;
+    if (!v || !bar) return;
+    const rect = bar.getBoundingClientRect();
+    const pct = (e.clientX - rect.left) / rect.width;
+    v.currentTime = pct * v.duration;
+  };
+
+  const skip = (secs: number) => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + secs));
+  };
+
+  const changeSpeed = (s: number) => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.playbackRate = s;
+    setSpeed(s);
+    setShowSettings(false);
+  };
+
+  const toggleFullscreen = async () => {
+    const el = containerRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+      setFullscreen(false);
+    } else {
+      await el.requestFullscreen();
+      setFullscreen(true);
+    }
+  };
+
+  const togglePiP = async () => {
+    const v = videoRef.current;
+    if (!v) return;
+    try {
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture();
+      } else {
+        await v.requestPictureInPicture();
+      }
+    } catch {}
+  };
+
+  const showControlsTemporarily = () => {
+    setShowControls(true);
+    if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
+    hideTimeoutRef.current = setTimeout(() => {
+      if (playing) setShowControls(false);
+    }, 3000);
+  };
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const onTimeUpdate = () => setCurrent(v.currentTime);
+    const onDurationChange = () => setDuration(v.duration);
+    const onProgress = () => {
+      if (v.buffered.length > 0) setBuffered(v.buffered.end(v.buffered.length - 1));
+    };
+    const onEnded = () => setPlaying(false);
+    const onPlay = () => setPlaying(true);
+    const onPause = () => setPlaying(false);
+
+    v.addEventListener("timeupdate", onTimeUpdate);
+    v.addEventListener("durationchange", onDurationChange);
+    v.addEventListener("progress", onProgress);
+    v.addEventListener("ended", onEnded);
+    v.addEventListener("play", onPlay);
+    v.addEventListener("pause", onPause);
+
+    return () => {
+      v.removeEventListener("timeupdate", onTimeUpdate);
+      v.removeEventListener("durationchange", onDurationChange);
+      v.removeEventListener("progress", onProgress);
+      v.removeEventListener("ended", onEnded);
+      v.removeEventListener("play", onPlay);
+      v.removeEventListener("pause", onPause);
+    };
+  }, []);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      switch (e.key) {
+        case " ": case "k": e.preventDefault(); togglePlay(); break;
+        case "ArrowLeft": e.preventDefault(); skip(-10); break;
+        case "ArrowRight": e.preventDefault(); skip(10); break;
+        case "m": e.preventDefault(); toggleMute(); break;
+        case "f": e.preventDefault(); toggleFullscreen(); break;
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [togglePlay]);
+
+  const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
+  const bufferedPct = duration > 0 ? (buffered / duration) * 100 : 0;
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative aspect-video overflow-hidden rounded-xl bg-background group cursor-pointer"
+      onMouseMove={showControlsTemporarily}
+      onMouseLeave={() => { if (playing) setShowControls(false); }}
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest('[data-controls]')) return;
+        togglePlay();
+      }}
+    >
+      <video
+        ref={videoRef}
+        src={src}
+        poster={poster}
+        autoPlay
+        muted
+        playsInline
+        className="h-full w-full object-contain"
+      />
+
+      {/* Controls overlay */}
+      <div
+        data-controls
+        className={cn(
+          "absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-background/80 via-transparent to-background/30 transition-opacity duration-300",
+          showControls || !playing ? "opacity-100" : "opacity-0 pointer-events-none"
+        )}
+      >
+        {/* Center play button */}
+        {!playing && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <button className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg backdrop-blur-sm hover:bg-primary transition-colors">
+              <Play className="h-7 w-7 ml-1" />
+            </button>
+          </div>
+        )}
+
+        {/* Bottom controls */}
+        <div className="px-3 pb-3 pt-8">
+          {/* Progress bar */}
+          <div
+            ref={progressRef}
+            onClick={(e) => { e.stopPropagation(); seek(e); }}
+            className="group/progress relative h-1 cursor-pointer rounded-full bg-muted-foreground/30 hover:h-1.5 transition-all mb-3"
+          >
+            <div className="absolute left-0 top-0 h-full rounded-full bg-muted-foreground/20" style={{ width: `${bufferedPct}%` }} />
+            <div className="absolute left-0 top-0 h-full rounded-full bg-primary" style={{ width: `${progressPct}%` }} />
+            <div
+              className="absolute top-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-primary shadow-sm opacity-0 group-hover/progress:opacity-100 transition-opacity"
+              style={{ left: `${progressPct}%`, transform: `translateX(-50%) translateY(-50%)` }}
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1">
+              <button onClick={(e) => { e.stopPropagation(); togglePlay(); }} className="rounded-full p-1.5 text-foreground hover:bg-foreground/10 transition-colors">
+                {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
+              </button>
+              <button onClick={(e) => { e.stopPropagation(); skip(-10); }} className="rounded-full p-1.5 text-foreground hover:bg-foreground/10 transition-colors">
+                <SkipBack className="h-4 w-4" />
+              </button>
+              <button onClick={(e) => { e.stopPropagation(); skip(10); }} className="rounded-full p-1.5 text-foreground hover:bg-foreground/10 transition-colors">
+                <SkipForward className="h-4 w-4" />
+              </button>
+              <button onClick={(e) => { e.stopPropagation(); toggleMute(); }} className="rounded-full p-1.5 text-foreground hover:bg-foreground/10 transition-colors">
+                {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={muted ? 0 : volume}
+                onChange={(e) => { e.stopPropagation(); changeVolume(Number(e.target.value)); }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-16 h-1 accent-primary cursor-pointer hidden sm:block"
+              />
+              <span className="ml-2 text-xs font-mono text-foreground/80 select-none">
+                {formatTime(currentTime)} / {formatTime(duration)}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1 relative">
+              {speed !== 1 && (
+                <span className="text-xs font-bold text-primary mr-1">{speed}x</span>
+              )}
+              <button
+                onClick={(e) => { e.stopPropagation(); setShowSettings(!showSettings); }}
+                className="rounded-full p-1.5 text-foreground hover:bg-foreground/10 transition-colors"
+              >
+                <Settings className="h-4 w-4" />
+              </button>
+              {pipSupported && (
+                <button onClick={(e) => { e.stopPropagation(); togglePiP(); }} className="rounded-full p-1.5 text-foreground hover:bg-foreground/10 transition-colors hidden sm:block">
+                  <PictureInPicture2 className="h-4 w-4" />
+                </button>
+              )}
+              <button onClick={(e) => { e.stopPropagation(); toggleFullscreen(); }} className="rounded-full p-1.5 text-foreground hover:bg-foreground/10 transition-colors">
+                {fullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+              </button>
+
+              {/* Settings popup */}
+              {showSettings && (
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute bottom-10 right-0 w-48 rounded-xl border border-border bg-card p-2 shadow-lg"
+                >
+                  <p className="px-2 py-1 text-xs font-semibold text-muted-foreground uppercase">Speed</p>
+                  {SPEEDS.map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => changeSpeed(s)}
+                      className={cn(
+                        "flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-sm transition-colors",
+                        s === speed ? "bg-primary/20 text-primary font-medium" : "text-foreground hover:bg-secondary"
+                      )}
+                    >
+                      <span>{s === 1 ? "Normal" : `${s}x`}</span>
+                      {s === speed && <span className="text-primary">✓</span>}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default VideoPlayer;

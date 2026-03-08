@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, MoreHorizontal, Send, Flag, Shield, BadgeCheck, Trash2 } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, Clock, ListVideo, MoreHorizontal, Send, Flag, Shield, BadgeCheck, Trash2 } from "lucide-react";
 import { motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
+import VideoPlayer from "@/components/VideoPlayer";
+import AddToPlaylistModal from "@/components/AddToPlaylistModal";
 import { type Video } from "@/data/mockVideos";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -47,6 +49,8 @@ const Watch = () => {
   const [relatedVideos, setRelatedVideos] = useState<Video[]>([]);
   const [subscriberCount, setSubscriberCount] = useState(0);
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const [inWatchLater, setInWatchLater] = useState(false);
+  const [showPlaylistModal, setShowPlaylistModal] = useState(false);
 
   // Fetch video, reactions, comments
   useEffect(() => {
@@ -65,15 +69,14 @@ const Watch = () => {
       const profile = profileRes.data;
       setSubscriberCount(subCountRes.data || 0);
 
-      // Check if current user is subscribed
+      // Check if current user is subscribed & watch later
       if (user) {
-        const { data: subData } = await supabase
-          .from("channel_subscriptions")
-          .select("id")
-          .eq("subscriber_id", user.id)
-          .eq("channel_id", data.user_id)
-          .maybeSingle();
-        setIsSubscribed(!!subData);
+        const [subRes, wlRes] = await Promise.all([
+          supabase.from("channel_subscriptions").select("id").eq("subscriber_id", user.id).eq("channel_id", data.user_id).maybeSingle(),
+          supabase.from("watch_later").select("id").eq("user_id", user.id).eq("video_id", id).maybeSingle(),
+        ]);
+        setIsSubscribed(!!subRes.data);
+        setInWatchLater(!!wlRes.data);
       }
 
       setVideo({
@@ -92,8 +95,11 @@ const Watch = () => {
         isVerified: profile?.is_verified || false,
       });
 
-      // Increment views
+      // Increment views & track watch history
       await supabase.from("videos").update({ views: data.views + 1 }).eq("id", id);
+      if (user) {
+        await supabase.from("watch_history").insert({ user_id: user.id, video_id: id } as any);
+      }
 
       // Reactions count
       const { data: reactions } = await supabase.from("video_reactions").select("reaction").eq("video_id", id);
@@ -240,9 +246,7 @@ const Watch = () => {
       <div className="mx-auto max-w-[1800px] px-4 py-4 lg:flex lg:gap-6 lg:px-6">
         <div className="flex-1 min-w-0">
           {/* Video Player */}
-          <div className="relative aspect-video overflow-hidden rounded-xl bg-secondary">
-            <video src={video.videoUrl} controls autoPlay muted playsInline className="h-full w-full object-contain bg-background" poster={video.thumbnail} />
-          </div>
+          <VideoPlayer src={video.videoUrl || ""} poster={video.thumbnail} title={video.title} />
 
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
             <h1 className="font-heading text-lg font-bold text-foreground md:text-xl">{video.title}</h1>
@@ -301,11 +305,33 @@ const Watch = () => {
                   <ThumbsDown className={`h-4 w-4 ${userReaction === "dislike" ? "fill-current" : ""}`} />
                   {dislikeCount > 0 ? dislikeCount.toLocaleString() : ""}
                 </button>
-                <button className="hidden items-center gap-1.5 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted sm:flex">
-                  <Share2 className="h-4 w-4" /> Share
+                <button
+                  onClick={async () => {
+                    if (!user) { toast.error("লগইন করুন"); navigate("/login"); return; }
+                    if (inWatchLater) {
+                      await supabase.from("watch_later").delete().eq("user_id", user.id).eq("video_id", id);
+                      setInWatchLater(false);
+                      toast.success("Watch Later থেকে সরানো হয়েছে");
+                    } else {
+                      await supabase.from("watch_later").insert({ user_id: user.id, video_id: id });
+                      setInWatchLater(true);
+                      toast.success("Watch Later এ যোগ হয়েছে");
+                    }
+                  }}
+                  className={`hidden items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors sm:flex ${
+                    inWatchLater ? "bg-primary/20 text-primary" : "bg-secondary text-secondary-foreground hover:bg-muted"
+                  }`}
+                >
+                  <Clock className={`h-4 w-4 ${inWatchLater ? "fill-current" : ""}`} /> {inWatchLater ? "Saved" : "Watch Later"}
                 </button>
-                <button className="hidden items-center gap-1.5 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted sm:flex">
-                  <BookmarkPlus className="h-4 w-4" /> Save
+                <button
+                  onClick={() => {
+                    if (!user) { toast.error("লগইন করুন"); navigate("/login"); return; }
+                    setShowPlaylistModal(true);
+                  }}
+                  className="hidden items-center gap-1.5 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted sm:flex"
+                >
+                  <ListVideo className="h-4 w-4" /> Playlist
                 </button>
                 {user && (
                   <button onClick={() => setShowReport(!showReport)} className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-destructive/20 hover:text-destructive">
@@ -423,6 +449,7 @@ const Watch = () => {
           </div>
         </div>
       </div>
+      {id && <AddToPlaylistModal videoId={id} open={showPlaylistModal} onClose={() => setShowPlaylistModal(false)} />}
     </Layout>
   );
 };
