@@ -126,6 +126,13 @@ const adminLinks: NavItem[] = [
   { icon: Database, label: "Backup", href: "/admin/backup" },
   { icon: Brain, label: "AI Features", href: "/admin/ai-settings" },
   { icon: Zap, label: "Advanced Features", href: "/admin/advanced-features" },
+  {
+    icon: ShieldCheck, label: "Security", children: [
+      { label: "Security Settings", href: "/admin/security" },
+      { label: "Activity Logs", href: "/admin/security/activity-logs" },
+      { label: "Device Management", href: "/admin/security/devices" },
+    ]
+  },
 ];
 
 const AdminLayout = () => {
