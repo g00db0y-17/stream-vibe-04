@@ -109,7 +109,8 @@ const Upload = () => {
       // Get duration if not already calculated
       const duration = videoDuration || await getVideoDuration(videoFile);
 
-      const { error: dbError } = await supabase.from("videos").insert({
+      const tableName = uploadType === "short" ? "shorts" : "videos";
+      const { error: dbError } = await supabase.from(tableName).insert({
         user_id: user.id,
         title: title.trim(),
         description: description.trim() || null,
@@ -122,8 +123,8 @@ const Upload = () => {
       if (dbError) throw dbError;
 
       setProgress(100);
-      toast({ title: "Video uploaded successfully!" });
-      navigate("/");
+      toast({ title: uploadType === "short" ? "Short uploaded successfully!" : "Video uploaded successfully!" });
+      navigate(uploadType === "short" ? "/shorts" : "/");
     } catch (err: any) {
       toast({ title: "Upload failed", description: err.message, variant: "destructive" });
     } finally {
