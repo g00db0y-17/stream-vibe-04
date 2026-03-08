@@ -17,7 +17,7 @@ const Install = () => {
     const ua = navigator.userAgent;
     const isIOSDevice = /iPad|iPhone|iPod/.test(ua) && !(window as any).MSStream;
     setIsIOS(isIOSDevice);
-    if (isIOSDevice) setActiveTab("ios");
+    
 
     if (window.matchMedia("(display-mode: standalone)").matches) {
       setIsInstalled(true);
