@@ -181,6 +181,7 @@ const App = () => (
               <Route path="live-donations" element={<StudioLiveDonations />} />
               <Route path="leaderboard" element={<StudioLeaderboard />} />
               <Route path="fan-inbox" element={<StudioFanInbox />} />
+            </Route>
 
             {/* Admin */}
             <Route path="/admin" element={<AdminLayout />}>
