@@ -4,7 +4,7 @@ import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, MoreHorizontal, Send, Flag,
 import { motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
-import { mockVideos, type Video } from "@/data/mockVideos";
+import { type Video } from "@/data/mockVideos";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -40,15 +40,6 @@ const Watch = () => {
 
   useEffect(() => {
     if (!id) return;
-
-    // Check mock videos first
-    const mockVideo = mockVideos.find((v) => v.id === id);
-    if (mockVideo) {
-      setVideo(mockVideo);
-      setRelatedVideos(mockVideos.filter((v) => v.id !== id).slice(0, 4));
-      setLoading(false);
-      return;
-    }
 
     // Fetch from database
     const fetchVideo = async () => {
@@ -108,7 +99,7 @@ const Watch = () => {
         category: v.category || "Uncategorized",
         videoUrl: v.video_url,
       }));
-      setRelatedVideos([...dbRelated, ...mockVideos.filter((v) => v.id !== id).slice(0, 4 - dbRelated.length)]);
+      setRelatedVideos(dbRelated);
 
       setLoading(false);
     };

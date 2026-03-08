@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
 import CategoryPills from "@/components/CategoryPills";
-import { mockVideos, categories, type Video } from "@/data/mockVideos";
+import { categories, type Video } from "@/data/mockVideos";
 import { supabase } from "@/integrations/supabase/client";
 
 const Index = () => {
@@ -56,7 +56,7 @@ const Index = () => {
     fetchVideos();
   }, []);
 
-  const allVideos = useMemo(() => [...dbVideos, ...mockVideos], [dbVideos]);
+  const allVideos = useMemo(() => dbVideos, [dbVideos]);
 
   const filteredVideos = useMemo(() => {
     let videos = allVideos;
