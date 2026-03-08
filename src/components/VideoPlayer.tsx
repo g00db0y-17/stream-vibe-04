@@ -138,7 +138,10 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    const onTimeUpdate = () => setCurrent(v.currentTime);
+    const handleTimeUpdate = () => {
+      setCurrent(v.currentTime);
+      onTimeUpdate?.(v.currentTime, v.duration || 0);
+    };
     const onDurationChange = () => setDuration(v.duration);
     const onProgress = () => {
       if (v.buffered.length > 0) setBuffered(v.buffered.end(v.buffered.length - 1));
