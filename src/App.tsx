@@ -111,6 +111,7 @@ const App = () => (
             <Route path="/install" element={<Install />} />
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/channel/:userId" element={<Channel />} />
+            <Route path="/shorts" element={<Shorts />} />
 
             {/* Studio */}
             <Route path="/studio" element={<StudioLayout />}>
