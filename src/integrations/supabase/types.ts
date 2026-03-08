@@ -120,8 +120,10 @@ export type Database = {
           google_ads_enabled: boolean
           id: string
           is_monetized: boolean
+          is_suspended: boolean
           play_button_level: string
           subscriber_milestone: number
+          suspended_reason: string | null
           total_earnings: number
           updated_at: string
           user_id: string
@@ -136,8 +138,10 @@ export type Database = {
           google_ads_enabled?: boolean
           id?: string
           is_monetized?: boolean
+          is_suspended?: boolean
           play_button_level?: string
           subscriber_milestone?: number
+          suspended_reason?: string | null
           total_earnings?: number
           updated_at?: string
           user_id: string
@@ -152,10 +156,54 @@ export type Database = {
           google_ads_enabled?: boolean
           id?: string
           is_monetized?: boolean
+          is_suspended?: boolean
           play_button_level?: string
           subscriber_milestone?: number
+          suspended_reason?: string | null
           total_earnings?: number
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          method: string
+          note: string | null
+          paid_at: string | null
+          received_at: string | null
+          reference_number: string | null
+          sent_by: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          method?: string
+          note?: string | null
+          paid_at?: string | null
+          received_at?: string | null
+          reference_number?: string | null
+          sent_by?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: string
+          note?: string | null
+          paid_at?: string | null
+          received_at?: string | null
+          reference_number?: string | null
+          sent_by?: string | null
+          status?: string
           user_id?: string
         }
         Relationships: []
@@ -189,6 +237,7 @@ export type Database = {
           created_at: string
           display_name: string | null
           id: string
+          is_verified: boolean
           updated_at: string
           user_id: string
         }
@@ -199,6 +248,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          is_verified?: boolean
           updated_at?: string
           user_id: string
         }
@@ -209,6 +259,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          is_verified?: boolean
           updated_at?: string
           user_id?: string
         }

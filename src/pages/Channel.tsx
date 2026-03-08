@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Users, Video, Settings } from "lucide-react";
+import { Users, Video, Settings, BadgeCheck } from "lucide-react";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
 import { supabase } from "@/integrations/supabase/client";
@@ -132,6 +132,7 @@ const Channel = () => {
             <div className="flex-1">
               <h1 className="font-heading text-xl font-bold text-foreground md:text-2xl">
                 {profile.display_name || "Unknown Channel"}
+                {(profile as any).is_verified && <BadgeCheck className="ml-2 inline h-5 w-5 text-blue-400" />}
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
                 @{(profile.display_name || "user").toLowerCase().replace(/\s+/g, "_")} · {subscriberCount.toLocaleString()} subscribers · {videos.length} videos
