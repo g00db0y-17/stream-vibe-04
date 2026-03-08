@@ -351,6 +351,13 @@ const Watch = () => {
                     <Users className="h-4 w-4" /> Watch Party
                   </Link>
                 )}
+                {features.offline_download && video.videoUrl && (
+                  <a href={video.videoUrl} download={`${video.title}.mp4`} target="_blank" rel="noopener noreferrer"
+                    className="hidden items-center gap-1.5 rounded-full bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted sm:flex"
+                    onClick={() => toast.success("Download started!")}>
+                    <Download className="h-4 w-4" /> Download
+                  </a>
+                )}
                 {features.creator_crowdfunding && videoOwnerId && user?.id !== videoOwnerId && (
                   <button onClick={() => setShowDonate(true)} className="hidden items-center gap-1.5 rounded-full bg-pink-500/10 px-3 py-2 text-sm font-medium text-pink-500 transition-colors hover:bg-pink-500/20 sm:flex">
                     <Heart className="h-4 w-4" /> Support
