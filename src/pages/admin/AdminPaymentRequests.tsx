@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { Search, CheckCircle, XCircle, DollarSign } from "lucide-react";
+import { Search, CheckCircle, XCircle, DollarSign, Image, ExternalLink, Hash } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 
