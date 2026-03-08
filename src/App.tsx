@@ -205,6 +205,7 @@ const App = () => (
               <Route path="api/push-notifications" element={<AdminPushNotifications />} />
               <Route path="backup" element={<AdminBackup />} />
               <Route path="ai-settings" element={<AdminAISettings />} />
+              <Route path="advanced-features" element={<AdminAdvancedFeatures />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
