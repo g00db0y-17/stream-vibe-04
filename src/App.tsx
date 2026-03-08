@@ -106,10 +106,13 @@ import AdminAudioLibrary from "./pages/admin/AdminAudioLibrary";
 import WatchParty from "./pages/WatchParty";
 import CreateWatchParty from "./pages/CreateWatchParty";
 import AdminNextGenFeatures from "./pages/admin/AdminNextGenFeatures";
+import AdminCreatorFeatures from "./pages/admin/AdminCreatorFeatures";
 import MoodFeed from "./pages/MoodFeed";
 import Marketplace from "./pages/Marketplace";
 import InteractiveLearning from "./pages/InteractiveLearning";
 import CollaborationStudio from "./pages/CollaborationStudio";
+import FanMembership from "./pages/FanMembership";
+import StudioIdeas from "./pages/studio/StudioIdeas";
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
