@@ -65,20 +65,20 @@ import AdminUserActivity from "./pages/admin/AdminUserActivity";
 import AdminUserReports from "./pages/admin/AdminUserReports";
 import AdminVideoComments from "./pages/admin/AdminVideoComments";
 import AdminImportVideos from "./pages/admin/AdminImportVideos";
-const AdminMovies = () => <AdminPlaceholder title="Manage Movies" description="Add, edit and manage movie content library" />;
-const AdminMovieCategories = () => <AdminPlaceholder title="Manage Movie Categories" description="Create and organize movie genres and categories" />;
+import AdminMovies from "./pages/admin/AdminMovies";
+import AdminMovieCategories from "./pages/admin/AdminMovieCategories";
 import AdminShortsManage from "./pages/admin/AdminShortsManage";
 import AdminShortComments from "./pages/admin/AdminShortComments";
 import AdminShortSettings from "./pages/admin/AdminShortSettings";
-const AdminArticles = () => <AdminPlaceholder title="Manage Articles" description="View, edit and delete published articles" />;
-const AdminCreateArticle = () => <AdminPlaceholder title="Create New Article" description="Write and publish a new blog article" />;
+import AdminArticles from "./pages/admin/AdminArticles";
+import AdminCreateArticle from "./pages/admin/AdminCreateArticle";
 import AdminCategories from "./pages/admin/AdminCategories";
-const AdminSubCategories = () => <AdminPlaceholder title="Manage Sub Categories" description="Create and manage sub categories under parent categories" />;
-const AdminPro = () => <AdminPlaceholder title="Pro Plans" description="Configure premium subscription plans" />;
-const AdminProSubs = () => <AdminPlaceholder title="Pro Subscriptions" description="View active premium subscriptions" />;
+import AdminSubCategories from "./pages/admin/AdminSubCategories";
+import AdminProPlans from "./pages/admin/AdminProPlans";
+import AdminProSubscriptions from "./pages/admin/AdminProSubscriptions";
 import AdminThemes from "./pages/admin/AdminThemes";
-const AdminDesignUpdate = () => <AdminPlaceholder title="Update Website Design" description="Update colors, fonts, logos and overall website appearance" />;
-const AdminDesignCustom = () => <AdminPlaceholder title="Custom Design" description="Write custom CSS and advanced design customizations" />;
+import AdminDesignUpdate from "./pages/admin/AdminDesignUpdate";
+import AdminDesignCustom from "./pages/admin/AdminDesignCustom";
 import AdminAnnouncementsPage from "./pages/admin/tools/AdminAnnouncements";
 import AdminBanUsers from "./pages/admin/AdminBanUsers";
 import AdminActivitiesPage from "./pages/admin/tools/AdminActivities";
@@ -90,13 +90,13 @@ import AdminAutoDeletePage from "./pages/admin/tools/AdminAutoDelete";
 import AdminCleanDeadPage from "./pages/admin/tools/AdminCleanDead";
 import AdminNewsletterPage from "./pages/admin/tools/AdminNewsletter";
 import AdminMaintenancePage from "./pages/admin/tools/AdminMaintenance";
-const AdminReports = () => <AdminPlaceholder title="Reports" description="View platform analytics and reports" />;
-const AdminPages = () => <AdminPlaceholder title="Pages" description="Manage static pages (About, Terms, Privacy)" />;
-const AdminSitemap = () => <AdminPlaceholder title="Sitemap" description="Manage site navigation structure" />;
-const AdminAPI = () => <AdminPlaceholder title="Manage API Access Keys" description="Generate, manage and revoke API access keys for third-party integrations" />;
-const AdminPushNotifications = () => <AdminPlaceholder title="Push Notifications System" description="Configure push notification settings for mobile and web apps" />;
-const AdminBackup = () => <AdminPlaceholder title="Backup" description="Database backup and restore options" />;
-const AdminPlatformConfig = () => <AdminPlaceholder title="Platform Configuration" description="Advanced platform settings" />;
+import AdminReports from "./pages/admin/AdminReports";
+import AdminPages from "./pages/admin/AdminPages";
+import AdminSitemap from "./pages/admin/AdminSitemap";
+import AdminAPIKeys from "./pages/admin/AdminAPIKeys";
+import AdminPushNotifications from "./pages/admin/AdminPushNotifications";
+import AdminBackup from "./pages/admin/AdminBackup";
+import AdminPlatformConfig from "./pages/admin/AdminPlatformConfig";
 import AdminAISettings from "./pages/admin/AdminAISettings";
 import AdminAdvancedFeatures from "./pages/admin/AdminAdvancedFeatures";
 import WatchParty from "./pages/WatchParty";
@@ -182,8 +182,8 @@ const App = () => (
               <Route path="articles/create" element={<AdminCreateArticle />} />
               <Route path="categories" element={<AdminCategories />} />
               <Route path="categories/sub" element={<AdminSubCategories />} />
-              <Route path="pro" element={<AdminPro />} />
-              <Route path="pro/subscriptions" element={<AdminProSubs />} />
+              <Route path="pro" element={<AdminProPlans />} />
+              <Route path="pro/subscriptions" element={<AdminProSubscriptions />} />
               <Route path="design/themes" element={<AdminThemes />} />
               <Route path="design/update" element={<AdminDesignUpdate />} />
               <Route path="design/custom" element={<AdminDesignCustom />} />
@@ -201,7 +201,7 @@ const App = () => (
               <Route path="reports" element={<AdminReports />} />
               <Route path="pages" element={<AdminPages />} />
               <Route path="sitemap" element={<AdminSitemap />} />
-              <Route path="api" element={<AdminAPI />} />
+              <Route path="api" element={<AdminAPIKeys />} />
               <Route path="api/push-notifications" element={<AdminPushNotifications />} />
               <Route path="backup" element={<AdminBackup />} />
               <Route path="ai-settings" element={<AdminAISettings />} />
