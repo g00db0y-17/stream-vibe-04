@@ -18,6 +18,7 @@ const AMOUNTS = [1, 5, 10, 25, 50, 100];
 const DonateModal = ({ creatorId, creatorName, isOpen, onClose }: DonateModalProps) => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { format: formatCurrency } = useCurrency();
   const [amount, setAmount] = useState(5);
   const [customAmount, setCustomAmount] = useState("");
   const [message, setMessage] = useState("");
