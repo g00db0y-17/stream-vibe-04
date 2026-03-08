@@ -68,6 +68,8 @@ const Channel = () => {
     }
   };
 
+  const popularVideos = [...videos].sort((a, b) => (b.views || 0) - (a.views || 0));
+
   const formatVideoForCard = (v: any) => ({
     id: v.id,
     title: v.title,
