@@ -226,6 +226,7 @@ const App = () => (
               <Route path="ai-enhancer" element={<StudioAIEnhancer />} />
               <Route path="clip-generator" element={<StudioClipGenerator />} />
               <Route path="viewer-loyalty" element={<StudioViewerLoyalty />} />
+              <Route path="wallet" element={<StudioWallet />} />
             </Route>
 
             {/* Admin */}
