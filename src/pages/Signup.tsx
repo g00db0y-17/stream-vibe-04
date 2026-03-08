@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const Signup = () => {
   const [displayName, setDisplayName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -13,19 +14,56 @@ const Signup = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  const reservedUsernames = [
+    "admin", "administrator", "moderator", "support", "system", "root",
+    "superadmin", "super_admin", "helpdesk", "help", "official",
+    "streamvault", "stream_vault", "staff", "owner", "bot", "null", "undefined",
+  ];
+
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedUsername = username.trim().toLowerCase();
+
+    if (!trimmedUsername) {
+      toast({ title: "Username দিন", description: "Username ফিল্ড খালি রাখা যাবে না", variant: "destructive" });
+      return;
+    }
+    if (trimmedUsername.length < 3) {
+      toast({ title: "Username খুব ছোট", description: "কমপক্ষে ৩ অক্ষর দিন", variant: "destructive" });
+      return;
+    }
+    if (!/^[a-z0-9_]+$/.test(trimmedUsername)) {
+      toast({ title: "Invalid username", description: "শুধু a-z, 0-9 এবং _ ব্যবহার করুন", variant: "destructive" });
+      return;
+    }
+    if (reservedUsernames.includes(trimmedUsername)) {
+      toast({ title: "এই username ব্যবহার করা যাবে না", description: "অন্য একটি username বেছে নিন", variant: "destructive" });
+      return;
+    }
     if (password.length < 6) {
       toast({ title: "Password too short", description: "Use at least 6 characters", variant: "destructive" });
       return;
     }
+
+    // Check if username already taken
+    const { data: existing } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("username", trimmedUsername)
+      .maybeSingle();
+
+    if (existing) {
+      toast({ title: "Username নেওয়া হয়ে গেছে", description: "অন্য একটি username দিন", variant: "destructive" });
+      return;
+    }
+
     setLoading(true);
 
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        data: { display_name: displayName },
+        data: { display_name: displayName, username: trimmedUsername },
         emailRedirectTo: window.location.origin,
       },
     });
@@ -67,6 +105,18 @@ const Signup = () => {
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Your name"
+              className="w-full rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-foreground">Username</label>
+            <input
+              type="text"
+              required
+              value={username}
+              onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
+              placeholder="your_username"
+              maxLength={30}
               className="w-full rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
