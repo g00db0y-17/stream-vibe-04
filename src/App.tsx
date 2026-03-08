@@ -158,6 +158,7 @@ const App = () => (
               <Route path="support" element={<StudioSupport />} />
               <Route path="settings" element={<StudioSettings />} />
               <Route path="verification" element={<StudioVerification />} />
+              <Route path="ideas" element={<StudioIdeas />} />
             </Route>
 
             {/* Admin */}
