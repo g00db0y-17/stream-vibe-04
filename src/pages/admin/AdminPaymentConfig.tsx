@@ -22,7 +22,7 @@ const AdminPaymentConfig = () => {
     bankName: "",
     bankAccountNumber: "",
     bankRoutingNumber: "",
-    paypalClientId: "",
+    paypalEmail: "freelancerrafi44@gmail.com",
     binancePayId: "",
   });
 
@@ -144,7 +144,7 @@ const AdminPaymentConfig = () => {
               { label: "Bank Name", key: "bankName" },
               { label: "Bank Account Number", key: "bankAccountNumber" },
               { label: "Bank Routing Number", key: "bankRoutingNumber" },
-              { label: "PayPal Client ID", key: "paypalClientId" },
+              { label: "PayPal Email", key: "paypalEmail" },
               { label: "Binance Pay ID", key: "binancePayId" },
             ].map((f) => (
               <div key={f.key}>
