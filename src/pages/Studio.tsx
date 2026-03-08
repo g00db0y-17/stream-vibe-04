@@ -19,6 +19,17 @@ const studioLinks = [
   { icon: Paintbrush, label: "Customization", href: "/studio/customization" },
   { icon: Music, label: "Audio library", href: "/studio/audio" },
   { icon: Lightbulb, label: "Content Ideas", href: "/studio/ideas" },
+  { icon: FlaskConical, label: "A/B Testing", href: "/studio/ab-testing" },
+  { icon: Handshake, label: "Brand Collabs", href: "/studio/brand-collab" },
+  { icon: ShieldAlert, label: "Copyright", href: "/studio/copyright-protection" },
+  { icon: Users, label: "Creator Collab", href: "/studio/creator-collab" },
+  { icon: Sparkles, label: "AI Optimization", href: "/studio/ai-optimization" },
+  { icon: Languages, label: "Multi-Lang Subs", href: "/studio/multi-lang-subs" },
+  { icon: BookOpen, label: "Chapter Editor", href: "/studio/chapter-editor" },
+  { icon: Scissors, label: "Auto Shorts", href: "/studio/auto-shorts" },
+  { icon: Heart, label: "Live Donations", href: "/studio/live-donations" },
+  { icon: Trophy, label: "Leaderboard", href: "/studio/leaderboard" },
+  { icon: Mail, label: "Fan Inbox", href: "/studio/fan-inbox" },
 ];
 
 const bottomLinks = [
