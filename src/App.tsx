@@ -310,7 +310,7 @@ const App = () => (
                   <Route path="health-dashboard" element={<AdminHealthDashboard />} />
                   <Route path="growth-features" element={<AdminGrowthFeatures />} />
                   <Route path="engagement-systems" element={<AdminEngagementSystems />} />
-                  <Route path="placeholder" element={<AdminPlaceholder />} />
+                  
                 </Route>
 
                 <Route path="*" element={<NotFound />} />
