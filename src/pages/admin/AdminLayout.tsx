@@ -145,6 +145,31 @@ const AdminLayout = () => {
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [expanded, setExpanded] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // Flatten all nav items for search
+  const allLinks = useMemo(() => {
+    const links: { label: string; href: string; parent?: string; icon: any }[] = [];
+    adminLinks.forEach((item) => {
+      if (item.children) {
+        item.children.forEach((child) => {
+          links.push({ label: child.label, href: child.href, parent: item.label, icon: item.icon });
+        });
+      } else if (item.href) {
+        links.push({ label: item.label, href: item.href, icon: item.icon });
+      }
+    });
+    return links;
+  }, []);
+
+  const searchResults = useMemo(() => {
+    if (!searchQuery.trim()) return [];
+    const q = searchQuery.toLowerCase();
+    return allLinks.filter(
+      (l) => l.label.toLowerCase().includes(q) || (l.parent && l.parent.toLowerCase().includes(q))
+    );
+  }, [searchQuery, allLinks]);
 
   useEffect(() => {
     if (authLoading) return;
