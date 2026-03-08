@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Search, Menu, Upload, Bell, User, X } from "lucide-react";
+import { Search, Menu, Upload, Bell, User, X, LogIn, LogOut } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface HeaderProps {
   onMenuToggle: () => void;
@@ -11,12 +12,18 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const navigate = useNavigate();
+  const { user, signOut } = useAuth();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       navigate(`/?search=${encodeURIComponent(searchQuery.trim())}`);
     }
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/");
   };
 
   return (
@@ -72,15 +79,35 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
 
       {/* Right */}
       <div className="flex items-center gap-1">
-        <button className="hidden rounded-full p-2 transition-colors hover:bg-secondary sm:flex">
-          <Upload className="h-5 w-5 text-foreground" />
-        </button>
-        <button className="rounded-full p-2 transition-colors hover:bg-secondary">
-          <Bell className="h-5 w-5 text-foreground" />
-        </button>
-        <button className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-primary transition-opacity hover:opacity-90">
-          <User className="h-4 w-4 text-primary-foreground" />
-        </button>
+        {user ? (
+          <>
+            <Link
+              to="/upload"
+              className="hidden items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover sm:flex"
+            >
+              <Upload className="h-4 w-4" />
+              Upload
+            </Link>
+            <button className="rounded-full p-2 transition-colors hover:bg-secondary">
+              <Bell className="h-5 w-5 text-foreground" />
+            </button>
+            <button
+              onClick={handleSignOut}
+              className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-primary transition-opacity hover:opacity-90"
+              title="Sign out"
+            >
+              <LogOut className="h-4 w-4 text-primary-foreground" />
+            </button>
+          </>
+        ) : (
+          <Link
+            to="/login"
+            className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            <LogIn className="h-4 w-4" />
+            Sign In
+          </Link>
+        )}
       </div>
 
       {/* Mobile search bar */}
