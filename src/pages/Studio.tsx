@@ -33,6 +33,14 @@ const studioLinks = [
   { icon: Trophy, label: "Leaderboard", href: "/studio/leaderboard" },
   { icon: Mail, label: "Fan Inbox", href: "/studio/fan-inbox" },
   { icon: Rocket, label: "Boost Campaigns", href: "/studio/boost" },
+  { icon: Store, label: "Sponsorships", href: "/studio/sponsor-marketplace" },
+  { icon: Video, label: "Video Editor", href: "/studio/video-editor" },
+  { icon: Crown, label: "Fan Club", href: "/studio/fan-club" },
+  { icon: Bell, label: "Notifications", href: "/studio/notifications" },
+  { icon: Medal, label: "Talent Ranking", href: "/studio/talent-ranking" },
+  { icon: Compass, label: "VR & 360°", href: "/studio/vr-video" },
+  { icon: Briefcase, label: "Job Board", href: "/studio/job-board" },
+  { icon: Brain, label: "Sentiment AI", href: "/studio/sentiment-ai" },
 ];
 
 const bottomLinks = [
