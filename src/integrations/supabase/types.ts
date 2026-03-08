@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      banned_entries: {
+        Row: {
+          banned_by: string | null
+          created_at: string
+          id: string
+          reason: string | null
+          type: string
+          value: string
+        }
+        Insert: {
+          banned_by?: string | null
+          created_at?: string
+          id?: string
+          reason?: string | null
+          type?: string
+          value: string
+        }
+        Update: {
+          banned_by?: string | null
+          created_at?: string
+          id?: string
+          reason?: string | null
+          type?: string
+          value?: string
+        }
+        Relationships: []
+      }
       channel_bans: {
         Row: {
           created_at: string
