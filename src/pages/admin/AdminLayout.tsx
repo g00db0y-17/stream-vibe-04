@@ -41,10 +41,15 @@ const adminLinks: NavItem[] = [
   { icon: Globe, label: "Languages", href: "/admin/languages" },
   {
     icon: Users, label: "Users", children: [
-      { label: "All Users", href: "/admin/users" },
+      { label: "Manage Users", href: "/admin/users" },
+      { label: "Affiliates Settings", href: "/admin/users/affiliates" },
+      { label: "Manage Custom Profile Fields", href: "/admin/users/profile-fields" },
+      { label: "Manage Verification Requests", href: "/admin/users/verification" },
+      { label: "Manage Monetization Requests", href: "/admin/users/monetization-requests" },
       { label: "Banned Users", href: "/admin/users/banned" },
-      { label: "Verified Users", href: "/admin/users/verified" },
-      { label: "Roles", href: "/admin/users/roles" },
+      { label: "User Roles & Permissions", href: "/admin/users/roles" },
+      { label: "User Activity Logs", href: "/admin/users/activity" },
+      { label: "User Reports", href: "/admin/users/reports" },
     ]
   },
   {
