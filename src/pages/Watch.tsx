@@ -61,6 +61,14 @@ const Watch = () => {
   const { generateSubtitles, generating: subGenerating, enabled: subEnabled } = useAISubtitles();
   const { features } = useAdvancedFeatures();
 
+  // Close more menu on outside click
+  useEffect(() => {
+    if (!showMoreMenu) return;
+    const handler = () => setShowMoreMenu(false);
+    document.addEventListener("click", handler);
+    return () => document.removeEventListener("click", handler);
+  }, [showMoreMenu]);
+
   // Fetch video, reactions, comments
   useEffect(() => {
     if (!id) return;
