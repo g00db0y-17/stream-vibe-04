@@ -72,7 +72,12 @@ const adminLinks: NavItem[] = [
       { label: "Shorts Settings", href: "/admin/shorts/settings" },
     ]
   },
-  { icon: FileText, label: "Articles", href: "/admin/articles" },
+  {
+    icon: FileText, label: "Articles", children: [
+      { label: "Create New Article", href: "/admin/articles/create" },
+      { label: "Manage Articles", href: "/admin/articles" },
+    ]
+  },
   { icon: Grid3x3, label: "Categories", href: "/admin/categories" },
   {
     icon: Star, label: "Pro System", children: [

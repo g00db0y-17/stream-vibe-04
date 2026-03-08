@@ -61,7 +61,8 @@ const AdminMovieCategories = () => <AdminPlaceholder title="Manage Movie Categor
 const AdminShorts = () => <AdminPlaceholder title="Manage Shorts / Reels" description="View, moderate and manage short-form video content" />;
 const AdminShortComments = () => <AdminPlaceholder title="Manage Short Comments" description="Review and moderate comments on shorts/reels" />;
 const AdminShortSettings = () => <AdminPlaceholder title="Shorts Settings" description="Configure max duration, upload limits and shorts feed algorithm" />;
-const AdminArticles = () => <AdminPlaceholder title="Articles" description="Manage blog posts and articles" />;
+const AdminArticles = () => <AdminPlaceholder title="Manage Articles" description="View, edit and delete published articles" />;
+const AdminCreateArticle = () => <AdminPlaceholder title="Create New Article" description="Write and publish a new blog article" />;
 const AdminCategories = () => <AdminPlaceholder title="Categories" description="Manage content categories" />;
 const AdminPro = () => <AdminPlaceholder title="Pro Plans" description="Configure premium subscription plans" />;
 const AdminProSubs = () => <AdminPlaceholder title="Pro Subscriptions" description="View active premium subscriptions" />;
@@ -152,6 +153,7 @@ const App = () => (
               <Route path="shorts/comments" element={<AdminShortComments />} />
               <Route path="shorts/settings" element={<AdminShortSettings />} />
               <Route path="articles" element={<AdminArticles />} />
+              <Route path="articles/create" element={<AdminCreateArticle />} />
               <Route path="categories" element={<AdminCategories />} />
               <Route path="pro" element={<AdminPro />} />
               <Route path="pro/subscriptions" element={<AdminProSubs />} />
