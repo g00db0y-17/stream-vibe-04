@@ -127,6 +127,15 @@ import StudioFanInbox from "./pages/studio/StudioFanInbox";
 import AdminStudioManagement from "./pages/admin/AdminStudioManagement";
 import AdminBoostCampaigns from "./pages/admin/AdminBoostCampaigns";
 import StudioBoostDashboard from "./pages/studio/StudioBoostDashboard";
+import StudioSponsorMarketplace from "./pages/studio/StudioSponsorMarketplace";
+import StudioVideoEditor from "./pages/studio/StudioVideoEditor";
+import StudioFanClub from "./pages/studio/StudioFanClub";
+import StudioNotifications from "./pages/studio/StudioNotifications";
+import StudioTalentRanking from "./pages/studio/StudioTalentRanking";
+import StudioVRVideo from "./pages/studio/StudioVRVideo";
+import StudioJobBoard from "./pages/studio/StudioJobBoard";
+import StudioSentimentAI from "./pages/studio/StudioSentimentAI";
+import AdminEcosystemFeatures from "./pages/admin/AdminEcosystemFeatures";
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
