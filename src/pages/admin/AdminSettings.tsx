@@ -109,8 +109,16 @@ const AdminSettings = () => {
     googleAnalyticsCode: "",
     googleVignetteCode: "",
     extremeIpLookupKey: "",
-    // Point System
+    // Point System Settings
     pointSystem: true,
+    pointWithdrawal: false,
+    dollarToPoint: "100",
+    pointsCommenting: "10",
+    pointsLiking: "5",
+    pointsDisliking: "2",
+    pointsWatching: "2",
+    pointsUploading: "20",
+    freeUsersDailyLimit: "1000",
   });
 
   useEffect(() => {
