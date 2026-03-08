@@ -107,9 +107,14 @@ const App = () => (
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminDashboard />} />
               <Route path="users" element={<AdminUsers />} />
+              <Route path="users/affiliates" element={<AdminAffiliates />} />
+              <Route path="users/profile-fields" element={<AdminProfileFields />} />
+              <Route path="users/verification" element={<AdminVerificationReqs />} />
+              <Route path="users/monetization-requests" element={<AdminMonetizationReqs />} />
               <Route path="users/banned" element={<AdminBannedUsers />} />
-              <Route path="users/verified" element={<AdminVerifiedUsers />} />
               <Route path="users/roles" element={<AdminRoles />} />
+              <Route path="users/activity" element={<AdminUserActivity />} />
+              <Route path="users/reports" element={<AdminUserReports />} />
               <Route path="videos" element={<AdminVideos />} />
               <Route path="videos/reported" element={<AdminReportedVideos />} />
               <Route path="videos/pending" element={<AdminPendingVideos />} />
