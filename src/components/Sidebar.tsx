@@ -1,4 +1,4 @@
-import { Home, Flame, Clock, ThumbsUp, Film, Music, Gamepad2, BookOpen, Trophy, Settings, LayoutDashboard, Shield } from "lucide-react";
+import { Home, Flame, Clock, ThumbsUp, Film, Music, Gamepad2, BookOpen, Trophy, Settings, LayoutDashboard, Shield, Zap } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
