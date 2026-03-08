@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
@@ -8,8 +8,13 @@ import { mockVideos, categories } from "@/data/mockVideos";
 const Index = () => {
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get("search") || "";
-  const categoryParam = searchParams.get("category") || "";
-  const [selectedCategory, setSelectedCategory] = useState(categoryParam || "All");
+  const categoryParam = searchParams.get("category") || "All";
+  const [selectedCategory, setSelectedCategory] = useState(categoryParam);
+
+  // Sync category from URL changes (e.g., sidebar clicks)
+  React.useEffect(() => {
+    setSelectedCategory(categoryParam);
+  }, [categoryParam]);
 
   const filteredVideos = useMemo(() => {
     let videos = mockVideos;
