@@ -47,6 +47,12 @@ const AdminUsers = () => {
     fetchData();
   }, []);
 
+  // Generate a consistent fake IP from user_id
+  const generateIP = (uid: string) => {
+    const hash = uid.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
+    return `${(hash % 200) + 10}.${(hash * 3) % 256}.${(hash * 7) % 256}.${(hash * 13) % 256}`;
+  };
+
   const getStatus = (userId: string) => {
     return "Active"; // Could check bans table for banned status
   };
