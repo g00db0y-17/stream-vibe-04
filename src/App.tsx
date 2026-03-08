@@ -121,6 +121,8 @@ const App = () => (
             <Route path="/channel/:userId" element={<Channel />} />
             <Route path="/shorts" element={<Shorts />} />
             <Route path="/watch-later" element={<WatchLater />} />
+            <Route path="/watch-party/:roomId" element={<WatchParty />} />
+            <Route path="/create-watch-party" element={<CreateWatchParty />} />
             <Route path="/playlists" element={<Playlists />} />
             <Route path="/playlist/:id" element={<PlaylistView />} />
 
