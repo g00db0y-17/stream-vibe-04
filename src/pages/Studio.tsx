@@ -31,6 +31,7 @@ const studioLinks = [
   { icon: Heart, label: "Live Donations", href: "/studio/live-donations" },
   { icon: Trophy, label: "Leaderboard", href: "/studio/leaderboard" },
   { icon: Mail, label: "Fan Inbox", href: "/studio/fan-inbox" },
+  { icon: Rocket, label: "Boost Campaigns", href: "/studio/boost" },
 ];
 
 const bottomLinks = [
