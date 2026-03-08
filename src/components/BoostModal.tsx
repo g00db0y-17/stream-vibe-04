@@ -265,7 +265,7 @@ const BoostModal = ({ open, onClose, contentType, contentId, contentTitle }: Boo
                         duration === d.days ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
                       }`}>
                       <p className="text-sm font-bold text-foreground">{d.label}</p>
-                      <p className="text-xs text-muted-foreground">~${d.price}</p>
+                      <p className="text-xs text-muted-foreground">~{formatCurrency(d.price)}</p>
                     </button>
                   ))}
                 </div>
