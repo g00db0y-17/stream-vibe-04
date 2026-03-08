@@ -99,6 +99,9 @@ import AdminBackup from "./pages/admin/AdminBackup";
 import AdminPlatformConfig from "./pages/admin/AdminPlatformConfig";
 import AdminAISettings from "./pages/admin/AdminAISettings";
 import AdminAdvancedFeatures from "./pages/admin/AdminAdvancedFeatures";
+import AdminSecuritySettings from "./pages/admin/AdminSecuritySettings";
+import AdminActivityDashboard from "./pages/admin/AdminActivityDashboard";
+import AdminDeviceManagement from "./pages/admin/AdminDeviceManagement";
 import WatchParty from "./pages/WatchParty";
 import CreateWatchParty from "./pages/CreateWatchParty";
 
