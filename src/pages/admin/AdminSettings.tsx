@@ -72,6 +72,12 @@ const AdminSettings = () => {
     languageModal: false,
     defaultLanguage: "English",
     reportCopyright: true,
+    playlistSubscription: true,
+    createPostSystem: true,
+    favouriteCategory: "",
+    videoPaginationLimit: "20",
+    censoredWords: "spam,abuse",
+    dateFormat: "dd mmmm yyyy",
     // Login & Registration
     userRegistration: true,
     accountValidation: false,
@@ -84,6 +90,16 @@ const AdminSettings = () => {
     preventBadLogin: false,
     loginLimit: "4",
     lockoutTime: "10",
+    // User Configuration
+    deleteUserAccount: true,
+    userVerificationBadge: true,
+    userBlockSystem: true,
+    paidSubscribers: true,
+    paidSubscribersCommission: "2",
+    donationSystem: true,
+    userInviteSystem: false,
+    inviteLinksLimit: "10",
+    inviteLinksWithin: "1 Month",
   });
 
   useEffect(() => {
