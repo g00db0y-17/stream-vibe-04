@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
@@ -12,7 +12,7 @@ const Index = () => {
   const [selectedCategory, setSelectedCategory] = useState(categoryParam);
 
   // Sync category from URL changes (e.g., sidebar clicks)
-  React.useEffect(() => {
+  useEffect(() => {
     setSelectedCategory(categoryParam);
   }, [categoryParam]);
 
