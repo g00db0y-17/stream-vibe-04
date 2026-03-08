@@ -28,18 +28,62 @@ const AdminPaymentRequests = () => {
   const getProfile = (userId: string) => profiles.find((p) => p.user_id === userId);
 
   const processPayment = async (id: string, status: "approved" | "rejected") => {
+    const payment = payments.find(p => p.id === id);
     const updates: any = {
       status,
       ...(status === "approved" ? { paid_at: new Date().toISOString(), received_at: new Date().toISOString() } : {}),
     };
 
     const { error } = await supabase.from("payments").update(updates).eq("id", id);
-    if (!error) {
-      setPayments((prev) => prev.map((p) => (p.id === id ? { ...p, ...updates } : p)));
-      toast.success(status === "approved" ? "Payment approved" : "Payment rejected");
-    } else {
+    if (error) {
       toast.error(error.message || "Failed to update payment status");
+      return;
     }
+
+    setPayments((prev) => prev.map((p) => (p.id === id ? { ...p, ...updates } : p)));
+
+    // If it's a course purchase approval, auto-enroll buyer and credit creator
+    if (status === "approved" && payment?.note?.includes("Course Purchase")) {
+      try {
+        const noteParts = payment.note.split(" | ");
+        const courseIdPart = noteParts.find((p: string) => p.startsWith("CourseID:"));
+        const creatorIdPart = noteParts.find((p: string) => p.startsWith("CreatorID:"));
+        const courseId = courseIdPart?.replace("CourseID: ", "").trim();
+        const creatorId = creatorIdPart?.replace("CreatorID: ", "").trim();
+
+        if (courseId && payment.user_id) {
+          // Enroll the buyer
+          await supabase.from("course_enrollments").insert({
+            course_id: courseId,
+            user_id: payment.user_id,
+          });
+        }
+
+        if (creatorId && courseId) {
+          // Credit creator earnings (20% commission)
+          const amount = Number(payment.amount);
+          const commissionRate = 20;
+          const commissionAmount = amount * (commissionRate / 100);
+          const netAmount = amount - commissionAmount;
+
+          await supabase.from("creator_earnings").insert({
+            creator_id: creatorId,
+            buyer_id: payment.user_id,
+            course_id: courseId,
+            amount,
+            commission_rate: commissionRate,
+            commission_amount: commissionAmount,
+            net_amount: netAmount,
+            source: "course",
+          });
+        }
+      } catch (e) {
+        console.error("Auto-enroll/credit failed:", e);
+      }
+    }
+
+    toast.success(status === "approved" ? "Payment approved!" : "Payment rejected");
+  };
   };
 
   const filtered = payments
