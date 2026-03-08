@@ -18,6 +18,11 @@ import StudioMonetization from "./pages/studio/StudioMonetization";
 import StudioCopyright from "./pages/studio/StudioCopyright";
 import StudioSupport from "./pages/studio/StudioSupport";
 import StudioSettings from "./pages/studio/StudioSettings";
+import StudioCommunity from "./pages/studio/StudioCommunity";
+import StudioSubtitles from "./pages/studio/StudioSubtitles";
+import StudioDetection from "./pages/studio/StudioDetection";
+import StudioCustomization from "./pages/studio/StudioCustomization";
+import StudioAudio from "./pages/studio/StudioAudio";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
@@ -50,7 +55,12 @@ const App = () => (
               <Route index element={<StudioDashboard />} />
               <Route path="content" element={<StudioContent />} />
               <Route path="analytics" element={<StudioAnalytics />} />
+              <Route path="community" element={<StudioCommunity />} />
+              <Route path="subtitles" element={<StudioSubtitles />} />
+              <Route path="detection" element={<StudioDetection />} />
               <Route path="monetization" element={<StudioMonetization />} />
+              <Route path="customization" element={<StudioCustomization />} />
+              <Route path="audio" element={<StudioAudio />} />
               <Route path="copyright" element={<StudioCopyright />} />
               <Route path="support" element={<StudioSupport />} />
               <Route path="settings" element={<StudioSettings />} />

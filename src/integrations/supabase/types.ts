@@ -111,6 +111,11 @@ export type Database = {
       }
       monetization: {
         Row: {
+          application_date: string | null
+          application_status: string
+          channel_description: string | null
+          channel_name: string | null
+          content_type: string | null
           created_at: string
           google_ads_enabled: boolean
           id: string
@@ -122,6 +127,11 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          application_date?: string | null
+          application_status?: string
+          channel_description?: string | null
+          channel_name?: string | null
+          content_type?: string | null
           created_at?: string
           google_ads_enabled?: boolean
           id?: string
@@ -133,6 +143,11 @@ export type Database = {
           user_id: string
         }
         Update: {
+          application_date?: string | null
+          application_status?: string
+          channel_description?: string | null
+          channel_name?: string | null
+          content_type?: string | null
           created_at?: string
           google_ads_enabled?: boolean
           id?: string
@@ -142,6 +157,27 @@ export type Database = {
           total_earnings?: number
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      platform_settings: {
+        Row: {
+          id: string
+          key: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          id?: string
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          id?: string
+          key?: string
+          updated_at?: string
+          value?: string
         }
         Relationships: []
       }
