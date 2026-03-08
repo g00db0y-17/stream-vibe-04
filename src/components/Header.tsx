@@ -16,6 +16,7 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [voiceSearchOpen, setVoiceSearchOpen] = useState(false);
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { features } = useAdvancedFeatures();
