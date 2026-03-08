@@ -68,7 +68,7 @@ import AdminShortComments from "./pages/admin/AdminShortComments";
 import AdminShortSettings from "./pages/admin/AdminShortSettings";
 const AdminArticles = () => <AdminPlaceholder title="Manage Articles" description="View, edit and delete published articles" />;
 const AdminCreateArticle = () => <AdminPlaceholder title="Create New Article" description="Write and publish a new blog article" />;
-const AdminCategories = () => <AdminPlaceholder title="Manage Categories" description="Create and manage content categories" />;
+import AdminCategories from "./pages/admin/AdminCategories";
 const AdminSubCategories = () => <AdminPlaceholder title="Manage Sub Categories" description="Create and manage sub categories under parent categories" />;
 const AdminPro = () => <AdminPlaceholder title="Pro Plans" description="Configure premium subscription plans" />;
 const AdminProSubs = () => <AdminPlaceholder title="Pro Subscriptions" description="View active premium subscriptions" />;
