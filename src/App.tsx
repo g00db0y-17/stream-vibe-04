@@ -27,6 +27,7 @@ import StudioAudio from "./pages/studio/StudioAudio";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
+import AdminUserEdit from "./pages/admin/AdminUserEdit";
 import AdminVideos from "./pages/admin/AdminVideos";
 import AdminMonetization from "./pages/admin/AdminMonetization";
 import AdminCopyright from "./pages/admin/AdminCopyright";
