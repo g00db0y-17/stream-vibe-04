@@ -143,6 +143,14 @@ import AdminCategoryTags from "./pages/admin/AdminCategoryTags";
 import AdminReportModeration from "./pages/admin/AdminReportModeration";
 import AdminHealthDashboard from "./pages/admin/AdminHealthDashboard";
 import AdvancedSearch from "./pages/AdvancedSearch";
+import StudioCreatorAcademy from "./pages/studio/StudioCreatorAcademy";
+import StudioContentScheduler from "./pages/studio/StudioContentScheduler";
+import StudioCommunityPosts from "./pages/studio/StudioCommunityPosts";
+import StudioPremiere from "./pages/studio/StudioPremiere";
+import StudioAIEnhancer from "./pages/studio/StudioAIEnhancer";
+import StudioClipGenerator from "./pages/studio/StudioClipGenerator";
+import StudioViewerLoyalty from "./pages/studio/StudioViewerLoyalty";
+import AdminGrowthFeatures from "./pages/admin/AdminGrowthFeatures";
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
