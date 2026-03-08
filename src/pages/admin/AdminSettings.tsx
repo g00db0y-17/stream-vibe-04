@@ -159,6 +159,30 @@ const AdminSettings = () => {
     await saveSetting("monetization_secret_code", secretCode);
   };
 
+  const saveModerationSettings = async () => {
+    const strikes = Number(config.copyrightStrikesBeforeBan);
+    if (!Number.isFinite(strikes) || strikes < 1 || strikes > 10) {
+      toast.error("Strikes count 1 থেকে 10 এর মধ্যে দিন");
+      return;
+    }
+
+    setSaving(true);
+    const { error } = await supabase.from("platform_settings").upsert([
+      { key: "copyright_strikes_before_ban", value: String(strikes), updated_at: new Date().toISOString() },
+      { key: "auto_detect_copyright", value: String(config.autoDetectCopyright), updated_at: new Date().toISOString() },
+      { key: "content_moderation_ai", value: String(config.contentModerationAI), updated_at: new Date().toISOString() },
+      { key: "comment_moderation", value: String(config.commentModeration), updated_at: new Date().toISOString() },
+    ] as any, { onConflict: "key" });
+    setSaving(false);
+
+    if (error) {
+      toast.error("Save failed");
+      return;
+    }
+
+    toast.success("Moderation settings saved!");
+  };
+
   const InputField = ({ label, value, onChange, type = "text", placeholder = "", description = "" }: any) => (
     <div>
       <label className="text-sm font-medium text-foreground">{label}</label>
