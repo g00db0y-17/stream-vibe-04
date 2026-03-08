@@ -113,12 +113,13 @@ const Shorts = () => {
 };
 
 const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(short.likes);
+  const [isLiking, setIsLiking] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [comments, setComments] = useState<Comment[]>([]);
   const [commentText, setCommentText] = useState("");
@@ -126,21 +127,34 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
   const [loadingComments, setLoadingComments] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
-  // Check if user already liked this short
+  const loadReactionState = async () => {
+    const { count } = await supabase
+      .from("video_reactions")
+      .select("id", { count: "exact", head: true })
+      .eq("video_id", short.id)
+      .eq("reaction", "like");
+
+    setLikeCount(count ?? 0);
+
+    if (!user) {
+      setLiked(false);
+      return;
+    }
+
+    const { count: myLikeCount } = await supabase
+      .from("video_reactions")
+      .select("id", { count: "exact", head: true })
+      .eq("video_id", short.id)
+      .eq("user_id", user.id)
+      .eq("reaction", "like");
+
+    setLiked((myLikeCount ?? 0) > 0);
+  };
+
   useEffect(() => {
-    if (!user) return;
-    const checkLike = async () => {
-      const { data } = await supabase
-        .from("video_reactions")
-        .select("id")
-        .eq("video_id", short.id)
-        .eq("user_id", user.id)
-        .eq("reaction", "like")
-        .maybeSingle();
-      if (data) setLiked(true);
-    };
-    checkLike();
-  }, [user, short.id]);
+    if (authLoading) return;
+    void loadReactionState();
+  }, [authLoading, user?.id, short.id]);
 
   // Fetch comment count
   useEffect(() => {
@@ -186,35 +200,56 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
   };
 
   const handleLike = async () => {
+    if (authLoading) return;
     if (!user) { toast.error("Please login first!"); return; }
+    if (isLiking) return;
+
+    setIsLiking(true);
+
+    const prevLiked = liked;
+    const prevCount = likeCount;
 
     if (liked) {
-      // Unlike
       setLiked(false);
-      setLikeCount((prev) => prev - 1);
+      setLikeCount((prev) => Math.max(0, prev - 1));
+
+      const { error } = await supabase
+        .from("video_reactions")
+        .delete()
+        .eq("video_id", short.id)
+        .eq("user_id", user.id)
+        .eq("reaction", "like");
+
+      if (error) {
+        setLiked(prevLiked);
+        setLikeCount(prevCount);
+        toast.error("Unlike failed");
+      }
+    } else {
+      setLiked(true);
+      setLikeCount((prev) => prev + 1);
+
+      // Keep exactly one like row per user per short
       await supabase
         .from("video_reactions")
         .delete()
         .eq("video_id", short.id)
         .eq("user_id", user.id)
         .eq("reaction", "like");
-      // Update shorts table likes count
-      await supabase
-        .from("shorts")
-        .update({ likes: Math.max(0, likeCount - 1) })
-        .eq("id", short.id);
-    } else {
-      // Like
-      setLiked(true);
-      setLikeCount((prev) => prev + 1);
-      await supabase
+
+      const { error } = await supabase
         .from("video_reactions")
         .insert({ video_id: short.id, user_id: user.id, reaction: "like" });
-      await supabase
-        .from("shorts")
-        .update({ likes: likeCount + 1 })
-        .eq("id", short.id);
+
+      if (error) {
+        setLiked(prevLiked);
+        setLikeCount(prevCount);
+        toast.error("Like failed");
+      }
     }
+
+    await loadReactionState();
+    setIsLiking(false);
   };
 
   const handleShare = async () => {
@@ -336,7 +371,7 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
         </Link>
 
         {/* Like */}
-        <button onClick={handleLike} className="flex flex-col items-center">
+        <button onClick={handleLike} disabled={isLiking || authLoading} className="flex flex-col items-center disabled:opacity-60">
           <Heart className={`h-7 w-7 transition-all ${liked ? "text-red-500 fill-red-500 scale-110" : "text-white"}`} />
           <span className="text-white text-xs mt-1">{likeCount}</span>
         </button>
