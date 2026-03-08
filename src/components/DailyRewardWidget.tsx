@@ -146,7 +146,7 @@ const DailyRewardWidget = () => {
             initial={{ opacity: 0, y: -8, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.95 }}
-            className="absolute top-full mt-2 right-0 w-80 rounded-xl border border-border bg-card shadow-xl z-50 overflow-hidden"
+            className="fixed sm:absolute top-16 sm:top-full sm:mt-2 left-2 right-2 sm:left-auto sm:right-0 sm:w-80 rounded-xl border border-border bg-card shadow-xl z-50 overflow-hidden max-h-[80vh] overflow-y-auto"
           >
             {/* Header */}
             <div className="bg-gradient-to-r from-orange-500/10 to-red-500/10 p-4 text-center">
