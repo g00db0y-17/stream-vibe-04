@@ -137,6 +137,10 @@ const AdminSettings = () => {
         if (map.platform_name) setConfig((prev) => ({ ...prev, platformName: map.platform_name }));
         if (map.platform_description) setConfig((prev) => ({ ...prev, platformDescription: map.platform_description }));
         if (map.max_upload_size) setConfig((prev) => ({ ...prev, maxUploadSize: map.max_upload_size }));
+        if (map.copyright_strikes_before_ban) setConfig((prev) => ({ ...prev, copyrightStrikesBeforeBan: map.copyright_strikes_before_ban }));
+        if (map.auto_detect_copyright) setConfig((prev) => ({ ...prev, autoDetectCopyright: map.auto_detect_copyright === "true" }));
+        if (map.content_moderation_ai) setConfig((prev) => ({ ...prev, contentModerationAI: map.content_moderation_ai === "true" }));
+        if (map.comment_moderation) setConfig((prev) => ({ ...prev, commentModeration: map.comment_moderation === "true" }));
       }
       setLoading(false);
     };
