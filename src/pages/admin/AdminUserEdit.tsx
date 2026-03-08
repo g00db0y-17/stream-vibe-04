@@ -232,7 +232,7 @@ const AdminUserEdit = () => {
 
           {/* Monetization */}
           {activeTab === "monetization" && (
-            <TabPlaceholder title="Monetization Settings" description="Manage user's monetization status, earnings and payout configuration." />
+            <MonetizationTab userId={userId} />
           )}
 
           {/* Password */}
