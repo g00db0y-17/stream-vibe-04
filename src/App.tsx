@@ -151,6 +151,8 @@ import StudioAIEnhancer from "./pages/studio/StudioAIEnhancer";
 import StudioClipGenerator from "./pages/studio/StudioClipGenerator";
 import StudioViewerLoyalty from "./pages/studio/StudioViewerLoyalty";
 import AdminGrowthFeatures from "./pages/admin/AdminGrowthFeatures";
+import StudioWallet from "./pages/studio/StudioWallet";
+import AdminWithdrawals from "./pages/admin/AdminWithdrawals";
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
