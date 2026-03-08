@@ -1,18 +1,77 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Users, Film, DollarSign, Shield, HeadphonesIcon, Menu, Settings } from "lucide-react";
+import {
+  LayoutDashboard, Users, Film, DollarSign, Shield, HeadphonesIcon, Menu, Settings,
+  CreditCard, Globe, Video, Clapperboard, FileText, Grid3x3, Star, Palette,
+  Wrench, BarChart3, FileStack, Map, Smartphone, Database, ChevronDown, ChevronRight,
+  X, Home, Bell, BadgeCheck
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 
-const adminLinks = [
+interface NavItem {
+  icon: any;
+  label: string;
+  href?: string;
+  children?: { label: string; href: string }[];
+}
+
+const adminLinks: NavItem[] = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/admin" },
-  { icon: Users, label: "Users", href: "/admin/users" },
-  { icon: Film, label: "Videos", href: "/admin/videos" },
-  { icon: DollarSign, label: "Monetization", href: "/admin/monetization" },
+  {
+    icon: Settings, label: "Settings", children: [
+      { label: "General Settings", href: "/admin/settings" },
+      { label: "Platform Config", href: "/admin/settings/platform" },
+    ]
+  },
+  {
+    icon: CreditCard, label: "Payments & Ads", children: [
+      { label: "Monetization", href: "/admin/monetization" },
+      { label: "Payment History", href: "/admin/payments" },
+      { label: "Ad Settings", href: "/admin/ads" },
+    ]
+  },
+  { icon: Globe, label: "Languages", href: "/admin/languages" },
+  {
+    icon: Users, label: "Users", children: [
+      { label: "All Users", href: "/admin/users" },
+      { label: "Banned Users", href: "/admin/users/banned" },
+      { label: "Verified Users", href: "/admin/users/verified" },
+      { label: "Roles", href: "/admin/users/roles" },
+    ]
+  },
+  {
+    icon: Film, label: "Videos", children: [
+      { label: "All Videos", href: "/admin/videos" },
+      { label: "Reported Videos", href: "/admin/videos/reported" },
+      { label: "Pending Review", href: "/admin/videos/pending" },
+    ]
+  },
+  { icon: Clapperboard, label: "Movies", href: "/admin/movies" },
+  { icon: FileText, label: "Articles", href: "/admin/articles" },
+  { icon: Grid3x3, label: "Categories", href: "/admin/categories" },
+  {
+    icon: Star, label: "Pro System", children: [
+      { label: "Pro Plans", href: "/admin/pro" },
+      { label: "Subscriptions", href: "/admin/pro/subscriptions" },
+    ]
+  },
+  { icon: Palette, label: "Design", href: "/admin/design" },
+  {
+    icon: Wrench, label: "Tools", children: [
+      { label: "Announcements", href: "/admin/tools/announcements" },
+      { label: "Mass Notifications", href: "/admin/tools/notifications" },
+      { label: "Maintenance Mode", href: "/admin/tools/maintenance" },
+    ]
+  },
+  { icon: BarChart3, label: "Reports", href: "/admin/reports" },
   { icon: Shield, label: "Copyright", href: "/admin/copyright" },
   { icon: HeadphonesIcon, label: "Support", href: "/admin/support" },
-  { icon: Settings, label: "Settings", href: "/admin/settings" },
+  { icon: FileStack, label: "Pages", href: "/admin/pages" },
+  { icon: Map, label: "Sitemap", href: "/admin/sitemap" },
+  { icon: Smartphone, label: "Mobile & API", href: "/admin/api" },
+  { icon: Database, label: "Backup", href: "/admin/backup" },
 ];
 
 const AdminLayout = () => {
@@ -22,22 +81,35 @@ const AdminLayout = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [expanded, setExpanded] = useState<string[]>([]);
 
   useEffect(() => {
     if (authLoading) return;
     if (!user) { navigate("/login"); return; }
-
     const checkAdmin = async () => {
       const { data } = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" });
-      if (data) {
-        setIsAdmin(true);
-      } else {
-        navigate("/");
-      }
+      if (data) setIsAdmin(true);
+      else navigate("/");
       setLoading(false);
     };
     checkAdmin();
   }, [user, authLoading, navigate]);
+
+  // Auto-expand parent if child is active
+  useEffect(() => {
+    adminLinks.forEach((link) => {
+      if (link.children?.some((c) => location.pathname === c.href)) {
+        setExpanded((prev) => prev.includes(link.label) ? prev : [...prev, link.label]);
+      }
+    });
+  }, [location.pathname]);
+
+  const toggleExpand = (label: string) => {
+    setExpanded((prev) => prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label]);
+  };
+
+  const isActive = (href?: string) => href && location.pathname === href;
+  const isChildActive = (item: NavItem) => item.children?.some((c) => location.pathname === c.href);
 
   if (loading || authLoading) {
     return (
@@ -51,51 +123,114 @@ const AdminLayout = () => {
 
   return (
     <div className="flex h-screen bg-background">
+      {/* Sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-border bg-background transition-transform lg:static lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-card transition-transform lg:static lg:translate-x-0",
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="flex h-14 items-center gap-2 border-b border-border px-4">
+        <div className="flex h-14 items-center justify-between border-b border-border px-4">
           <Link to="/" className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-destructive">
-              <span className="font-heading text-sm font-extrabold text-destructive-foreground">A</span>
+              <span className="font-heading text-sm font-extrabold text-destructive-foreground">SV</span>
             </div>
-            <span className="font-heading text-lg font-bold text-foreground">Admin</span>
+            <span className="font-heading text-base font-bold text-foreground">Admin Panel</span>
           </Link>
+          <button onClick={() => setSidebarOpen(false)} className="lg:hidden">
+            <X className="h-5 w-5 text-muted-foreground" />
+          </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-2 py-3">
+        <nav className="flex-1 overflow-y-auto px-2 py-3 scrollbar-thin">
           {adminLinks.map((link) => (
-            <Link
-              key={link.href}
-              to={link.href}
-              onClick={() => setSidebarOpen(false)}
-              className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                location.pathname === link.href
-                  ? "bg-secondary text-foreground"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+            <div key={link.label}>
+              {link.children ? (
+                <>
+                  <button
+                    onClick={() => toggleExpand(link.label)}
+                    className={cn(
+                      "flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                      isChildActive(link)
+                        ? "bg-primary/10 text-primary"
+                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    )}
+                  >
+                    <span className="flex items-center gap-3">
+                      <link.icon className="h-4.5 w-4.5 shrink-0" />
+                      {link.label}
+                    </span>
+                    {expanded.includes(link.label)
+                      ? <ChevronDown className="h-4 w-4" />
+                      : <ChevronRight className="h-4 w-4" />}
+                  </button>
+                  {expanded.includes(link.label) && (
+                    <div className="ml-7 mt-1 space-y-0.5 border-l border-border pl-3">
+                      {link.children.map((child) => (
+                        <Link
+                          key={child.href}
+                          to={child.href}
+                          onClick={() => setSidebarOpen(false)}
+                          className={cn(
+                            "block rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                            location.pathname === child.href
+                              ? "bg-primary/10 text-primary"
+                              : "text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          {child.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <Link
+                  to={link.href!}
+                  onClick={() => setSidebarOpen(false)}
+                  className={cn(
+                    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    isActive(link.href)
+                      ? "bg-primary/10 text-primary"
+                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  )}
+                >
+                  <link.icon className="h-4.5 w-4.5 shrink-0" />
+                  {link.label}
+                </Link>
               )}
-            >
-              <link.icon className="h-5 w-5 shrink-0" />
-              {link.label}
-            </Link>
+            </div>
           ))}
         </nav>
+
+        {/* Footer */}
+        <div className="border-t border-border p-3">
+          <Link to="/" className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-muted-foreground hover:text-foreground">
+            <Home className="h-4 w-4" /> Back to Site
+          </Link>
+        </div>
       </aside>
 
       {sidebarOpen && <div className="fixed inset-0 z-40 bg-background/60 lg:hidden" onClick={() => setSidebarOpen(false)} />}
 
+      {/* Main */}
       <div className="flex flex-1 flex-col overflow-hidden">
         <header className="flex h-14 items-center gap-3 border-b border-border px-4">
           <button onClick={() => setSidebarOpen(!sidebarOpen)} className="rounded-full p-2 hover:bg-secondary lg:hidden">
             <Menu className="h-5 w-5 text-foreground" />
           </button>
-          <span className="text-sm font-medium text-destructive">Admin Panel</span>
-          <div className="flex-1" />
-          <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">Back to Site</Link>
+          <div className="flex-1">
+            <span className="text-sm font-semibold text-foreground">
+              Welcome back, <span className="text-primary">{user?.email?.split("@")[0]}</span>
+            </span>
+          </div>
+          <button className="relative rounded-full p-2 hover:bg-secondary">
+            <Bell className="h-5 w-5 text-muted-foreground" />
+            <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive" />
+          </button>
+          <Link to="/admin/settings" className="rounded-full p-2 hover:bg-secondary">
+            <Settings className="h-5 w-5 text-muted-foreground" />
+          </Link>
         </header>
         <main className="flex-1 overflow-y-auto p-4 md:p-6">
           <Outlet />
