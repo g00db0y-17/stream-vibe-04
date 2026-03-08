@@ -361,10 +361,6 @@ const InteractiveLearning = () => {
   // Certificate download
   const downloadCertificate = () => {
     if (!certRef.current) return;
-    import("html2canvas" as any).catch(() => {
-      toast.error("Screenshot not available, please take a screenshot manually");
-    });
-    // Simple approach: copy content and open print dialog
     const printWindow = window.open("", "_blank");
     if (printWindow && certRef.current) {
       printWindow.document.write(`
