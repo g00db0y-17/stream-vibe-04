@@ -62,7 +62,9 @@ const AdminArticles = () => <AdminPlaceholder title="Articles" description="Mana
 const AdminCategories = () => <AdminPlaceholder title="Categories" description="Manage content categories" />;
 const AdminPro = () => <AdminPlaceholder title="Pro Plans" description="Configure premium subscription plans" />;
 const AdminProSubs = () => <AdminPlaceholder title="Pro Subscriptions" description="View active premium subscriptions" />;
-const AdminDesign = () => <AdminPlaceholder title="Design" description="Customize platform appearance and branding" />;
+const AdminDesign = () => <AdminPlaceholder title="Themes" description="Choose and customize platform themes" />;
+const AdminDesignUpdate = () => <AdminPlaceholder title="Update Website Design" description="Update colors, fonts, logos and overall website appearance" />;
+const AdminDesignCustom = () => <AdminPlaceholder title="Custom Design" description="Write custom CSS and advanced design customizations" />;
 const AdminAnnouncements = () => <AdminPlaceholder title="Announcements" description="Create platform-wide announcements" />;
 const AdminNotifications = () => <AdminPlaceholder title="Mass Notifications" description="Send notifications to all users" />;
 const AdminMaintenance = () => <AdminPlaceholder title="Maintenance Mode" description="Enable/disable maintenance mode" />;
