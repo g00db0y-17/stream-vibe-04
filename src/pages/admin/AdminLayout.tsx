@@ -82,8 +82,16 @@ const adminLinks: NavItem[] = [
   },
   {
     icon: Wrench, label: "Tools", children: [
-      { label: "Announcements", href: "/admin/tools/announcements" },
+      { label: "Manage Announcements", href: "/admin/tools/announcements" },
+      { label: "Ban Users", href: "/admin/tools/ban-users" },
+      { label: "Manage Activities", href: "/admin/tools/activities" },
       { label: "Mass Notifications", href: "/admin/tools/notifications" },
+      { label: "Manage Invitation Keys", href: "/admin/tools/invitation-keys" },
+      { label: "Users Invitation", href: "/admin/tools/users-invitation" },
+      { label: "Auto Subscribe", href: "/admin/tools/auto-subscribe" },
+      { label: "Auto Delete Videos", href: "/admin/tools/auto-delete" },
+      { label: "Clean Dead Videos", href: "/admin/tools/clean-dead" },
+      { label: "Newsletter", href: "/admin/tools/newsletter" },
       { label: "Maintenance Mode", href: "/admin/tools/maintenance" },
     ]
   },
