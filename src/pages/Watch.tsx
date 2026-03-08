@@ -374,9 +374,83 @@ const Watch = () => {
                     <Heart className="h-4 w-4" /> Support
                   </button>
                 )}
-                <button className="flex items-center justify-center rounded-full bg-secondary p-2 text-secondary-foreground transition-colors hover:bg-muted">
-                  <MoreHorizontal className="h-4 w-4" />
-                </button>
+                <div className="relative">
+                  <button
+                    onClick={() => setShowMoreMenu(!showMoreMenu)}
+                    className="flex items-center justify-center rounded-full bg-secondary p-2 text-secondary-foreground transition-colors hover:bg-muted"
+                  >
+                    <MoreHorizontal className="h-4 w-4" />
+                  </button>
+                  {showMoreMenu && (
+                    <div className="absolute right-0 top-full mt-1 w-48 rounded-xl border border-border bg-card p-1.5 shadow-xl z-50">
+                      <button
+                        onClick={() => {
+                          navigator.clipboard.writeText(window.location.href);
+                          toast.success("Link copied!");
+                          setShowMoreMenu(false);
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary transition-colors"
+                      >
+                        <Copy className="h-4 w-4" /> Copy Link
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (navigator.share) {
+                            navigator.share({ title: video.title, url: window.location.href });
+                          } else {
+                            navigator.clipboard.writeText(window.location.href);
+                            toast.success("Link copied!");
+                          }
+                          setShowMoreMenu(false);
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary transition-colors"
+                      >
+                        <Share2 className="h-4 w-4" /> Share
+                      </button>
+                      {/* Mobile-only: Watch Later & Playlist */}
+                      <button
+                        onClick={async () => {
+                          if (!user) { toast.error("লগইন করুন"); navigate("/login"); return; }
+                          if (inWatchLater) {
+                            await supabase.from("watch_later").delete().eq("user_id", user.id).eq("video_id", id);
+                            setInWatchLater(false);
+                            toast.success("Watch Later থেকে সরানো হয়েছে");
+                          } else {
+                            await supabase.from("watch_later").insert({ user_id: user.id, video_id: id });
+                            setInWatchLater(true);
+                            toast.success("Watch Later এ যোগ হয়েছে");
+                          }
+                          setShowMoreMenu(false);
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary transition-colors sm:hidden"
+                      >
+                        <Clock className="h-4 w-4" /> {inWatchLater ? "Remove from Watch Later" : "Watch Later"}
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (!user) { toast.error("লগইন করুন"); navigate("/login"); return; }
+                          setShowPlaylistModal(true);
+                          setShowMoreMenu(false);
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary transition-colors sm:hidden"
+                      >
+                        <ListVideo className="h-4 w-4" /> Add to Playlist
+                      </button>
+                      {features.offline_download && video.videoUrl && (
+                        <a
+                          href={video.videoUrl}
+                          download={`${video.title}.mp4`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => { toast.success("Download started!"); setShowMoreMenu(false); }}
+                          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-secondary transition-colors sm:hidden"
+                        >
+                          <Download className="h-4 w-4" /> Download
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
