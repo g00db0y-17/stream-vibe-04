@@ -124,6 +124,7 @@ const adminLinks: NavItem[] = [
     ]
   },
   { icon: Database, label: "Backup", href: "/admin/backup" },
+  { icon: Brain, label: "AI Features", href: "/admin/ai-settings" },
 ];
 
 const AdminLayout = () => {
