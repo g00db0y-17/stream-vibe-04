@@ -34,14 +34,16 @@ const StudioMonetization = () => {
   useEffect(() => {
     if (!user) return;
     const fetch = async () => {
-      const [monRes, subRes, payRes] = await Promise.all([
+      const [monRes, subRes, payRes, vidRes] = await Promise.all([
         supabase.from("monetization").select("*").eq("user_id", user.id).maybeSingle(),
         supabase.rpc("get_subscriber_count", { _user_id: user.id }),
         supabase.from("payments").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
+        supabase.from("videos").select("views").eq("user_id", user.id),
       ]);
       setMonetization(monRes.data);
       setSubscribers(subRes.data || 0);
       setPayments(payRes.data || []);
+      setTotalViews((vidRes.data || []).reduce((s: number, v: any) => s + (v.views || 0), 0));
       setLoading(false);
     };
     fetch();
