@@ -109,6 +109,17 @@ const Signup = () => {
             />
           </div>
           <div>
+            <label className="mb-1.5 block text-sm font-medium text-foreground">Username</label>
+            <input
+              type="text"
+              required
+              value={username}
+              onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
+              placeholder="your_username"
+              maxLength={30}
+              className="w-full rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+          <div>
             <label className="mb-1.5 block text-sm font-medium text-foreground">Email</label>
             <input
               type="email"
