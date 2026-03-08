@@ -284,6 +284,11 @@ const App = () => (
               <Route path="studio-management" element={<AdminStudioManagement />} />
               <Route path="boost-campaigns" element={<AdminBoostCampaigns />} />
               <Route path="ecosystem-features" element={<AdminEcosystemFeatures />} />
+              <Route path="platform-management" element={<AdminPlatformManagement />} />
+              <Route path="mobile-api" element={<AdminMobileAPI />} />
+              <Route path="category-tags" element={<AdminCategoryTags />} />
+              <Route path="report-moderation" element={<AdminReportModeration />} />
+              <Route path="health-dashboard" element={<AdminHealthDashboard />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
