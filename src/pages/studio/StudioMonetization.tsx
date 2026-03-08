@@ -62,31 +62,46 @@ const StudioMonetization = () => {
   };
 
   const handleApply = async () => {
-    if (!user || !applyForm.channel_name.trim() || !applyForm.secret_code.trim()) {
-      toast.error("সব ফিল্ড পূরণ করুন");
+    if (!user || !applyForm.channel_name.trim()) {
+      toast.error("Channel name দিন");
       return;
     }
     setSubmitting(true);
-    
-    // Check per-user monetization code
-    const { data: monData } = await supabase
-      .from("monetization").select("*").eq("user_id", user.id).maybeSingle();
-    
-    if (!monData || !monData.monetization_code || (monData as any).monetization_code !== applyForm.secret_code) {
-      toast.error("Invalid secret code! আপনার জন্য পাঠানো সঠিক কোডটি দিন।");
-      setSubmitting(false);
-      return;
-    }
 
-    const { error } = await supabase.from("monetization").update({
-      is_monetized: true, application_status: "approved", application_date: new Date().toISOString(),
-      channel_name: applyForm.channel_name, channel_description: applyForm.channel_description, content_type: applyForm.content_type,
-      code_verified: true,
-    } as any).eq("user_id", user.id);
-    if (!error) {
-      setMonetization({ ...monetization, is_monetized: true, application_status: "approved", code_verified: true });
-      setShowApplyForm(false);
-      toast.success("🎉 Monetization activated successfully!");
+    // If user has a code (approved), verify it
+    if (monetization?.application_status === "approved" && monetization?.monetization_code) {
+      if (applyForm.secret_code !== monetization.monetization_code) {
+        toast.error("Invalid code! সঠিক কোডটি দিন।");
+        setSubmitting(false);
+        return;
+      }
+      // Code matches - activate monetization
+      const { error } = await supabase.from("monetization").update({
+        is_monetized: true,
+        code_verified: true,
+        channel_name: applyForm.channel_name,
+        channel_description: applyForm.channel_description,
+        content_type: applyForm.content_type,
+      } as any).eq("user_id", user.id);
+      if (!error) {
+        setMonetization({ ...monetization, is_monetized: true, code_verified: true });
+        setShowApplyForm(false);
+        toast.success("🎉 Monetization activated!");
+      }
+    } else {
+      // Submit application as pending
+      const { error } = await supabase.from("monetization").update({
+        application_status: "pending",
+        application_date: new Date().toISOString(),
+        channel_name: applyForm.channel_name,
+        channel_description: applyForm.channel_description,
+        content_type: applyForm.content_type,
+      } as any).eq("user_id", user.id);
+      if (!error) {
+        setMonetization({ ...monetization, application_status: "pending" });
+        setShowApplyForm(false);
+        toast.success("আবেদন জমা হয়েছে! Admin review করবে।");
+      }
     }
     setSubmitting(false);
   };
@@ -155,12 +170,27 @@ const StudioMonetization = () => {
                     </div>
                   </div>
 
-                  {monetization?.application_status === "pending" ? (
+                  {monetization?.application_status === "approved" && !monetization?.code_verified ? (
+                    <div className="mt-4">
+                      <div className="flex items-center gap-2 rounded-lg bg-green-500/10 px-4 py-3 mb-3">
+                        <CheckCircle className="h-5 w-5 text-green-500" />
+                        <div>
+                          <p className="text-sm font-semibold text-foreground">আবেদন Approved! 🎉</p>
+                          <p className="text-xs text-muted-foreground">Admin আপনাকে একটি unique code পাঠিয়েছে। সেটি নিচে দিন।</p>
+                        </div>
+                      </div>
+                      {!showApplyForm && (
+                        <button onClick={() => setShowApplyForm(true)} className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
+                          Enter Monetization Code
+                        </button>
+                      )}
+                    </div>
+                  ) : monetization?.application_status === "pending" ? (
                     <div className="mt-4 flex items-center gap-2 rounded-lg bg-yellow-500/10 px-4 py-3">
                       <Clock className="h-5 w-5 text-yellow-500" />
                       <div>
                         <p className="text-sm font-semibold text-foreground">আবেদন Review হচ্ছে...</p>
-                        <p className="text-xs text-muted-foreground">Admin আপনার আবেদন দেখছে। অনুগ্রহ করে অপেক্ষা করুন।</p>
+                        <p className="text-xs text-muted-foreground">Admin আপনার আবেদন দেখছে। Approve হলে unique code পাবেন।</p>
                       </div>
                     </div>
                   ) : (
@@ -175,36 +205,48 @@ const StudioMonetization = () => {
 
               {showApplyForm && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-6 border-t border-border pt-6">
-                  <h3 className="font-heading text-base font-bold text-foreground"><FileText className="mr-2 inline h-5 w-5" />Monetization Application</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">সব তথ্য সঠিকভাবে পূরণ করুন এবং সিক্রেট কোড দিন।</p>
+                  <h3 className="font-heading text-base font-bold text-foreground"><FileText className="mr-2 inline h-5 w-5" />
+                    {monetization?.application_status === "approved" ? "Enter Monetization Code" : "Monetization Application"}
+                  </h3>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {monetization?.application_status === "approved" 
+                      ? "Admin এর পাঠানো unique code দিন monetization activate করতে।" 
+                      : "সব তথ্য সঠিকভাবে পূরণ করুন।"}
+                  </p>
                   <div className="mt-4 space-y-4">
                     <div>
                       <label className="text-sm font-medium text-foreground">Channel Name *</label>
                       <input value={applyForm.channel_name} onChange={(e) => setApplyForm({ ...applyForm, channel_name: e.target.value })} placeholder="আপনার চ্যানেলের নাম"
                         className="mt-1 w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
                     </div>
-                    <div>
-                      <label className="text-sm font-medium text-foreground">Channel Description</label>
-                      <textarea value={applyForm.channel_description} onChange={(e) => setApplyForm({ ...applyForm, channel_description: e.target.value })} placeholder="আপনার চ্যানেল সম্পর্কে..." rows={3}
-                        className="mt-1 w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-foreground">Content Type *</label>
-                      <select value={applyForm.content_type} onChange={(e) => setApplyForm({ ...applyForm, content_type: e.target.value })}
-                        className="mt-1 w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary">
-                        {contentTypes.map((ct) => <option key={ct} value={ct}>{ct}</option>)}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-foreground">Secret Code * (পোস্ট অফিসে পাঠানো কোড)</label>
-                      <p className="text-xs text-muted-foreground">আপনার জন্য Admin থেকে পোস্ট অফিসে পাঠানো কোডটি এখানে দিন</p>
-                      <input type="password" value={applyForm.secret_code} onChange={(e) => setApplyForm({ ...applyForm, secret_code: e.target.value })} placeholder="Enter secret code"
-                        className="mt-1 w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
-                    </div>
+                    {monetization?.application_status !== "approved" && (
+                      <>
+                        <div>
+                          <label className="text-sm font-medium text-foreground">Channel Description</label>
+                          <textarea value={applyForm.channel_description} onChange={(e) => setApplyForm({ ...applyForm, channel_description: e.target.value })} placeholder="আপনার চ্যানেল সম্পর্কে..." rows={3}
+                            className="mt-1 w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-foreground">Content Type *</label>
+                          <select value={applyForm.content_type} onChange={(e) => setApplyForm({ ...applyForm, content_type: e.target.value })}
+                            className="mt-1 w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary">
+                            {contentTypes.map((ct) => <option key={ct} value={ct}>{ct}</option>)}
+                          </select>
+                        </div>
+                      </>
+                    )}
+                    {monetization?.application_status === "approved" && (
+                      <div>
+                        <label className="text-sm font-medium text-foreground">Monetization Code * (Admin এর পাঠানো কোড)</label>
+                        <p className="text-xs text-muted-foreground">আপনার জন্য Admin এর পাঠানো unique কোডটি এখানে দিন</p>
+                        <input type="password" value={applyForm.secret_code} onChange={(e) => setApplyForm({ ...applyForm, secret_code: e.target.value })} placeholder="SV-XXXXXXXX"
+                          className="mt-1 w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                      </div>
+                    )}
                     <div className="flex gap-3 pt-2">
                       <button onClick={handleApply} disabled={submitting}
                         className="flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50">
-                        {submitting ? "Verifying..." : "Submit Application"}
+                        {submitting ? "Processing..." : monetization?.application_status === "approved" ? "Activate Monetization" : "Submit Application"}
                       </button>
                       <button onClick={() => setShowApplyForm(false)} className="rounded-full bg-secondary px-6 py-2.5 text-sm font-medium text-foreground hover:bg-muted">Cancel</button>
                     </div>

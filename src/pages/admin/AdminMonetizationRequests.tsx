@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { DollarSign, CheckCircle, XCircle, Search, Clock, Eye } from "lucide-react";
+import { DollarSign, CheckCircle, XCircle, Search, Clock, Eye, Key } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -30,16 +30,25 @@ const AdminMonetizationRequests = () => {
 
   const getProfile = (userId: string) => profiles.find((p) => p.user_id === userId);
 
+  const generateCode = () => {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    let code = "SV-";
+    for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+  };
+
   const handleApprove = async (userId: string) => {
+    const uniqueCode = generateCode();
     const { error } = await supabase.from("monetization").update({
       application_status: "approved",
-      is_monetized: true,
+      monetization_code: uniqueCode,
+      code_sent_at: new Date().toISOString(),
     } as any).eq("user_id", userId);
     if (!error) {
       setRequests((prev) => prev.map((r) =>
-        r.user_id === userId ? { ...r, application_status: "approved", is_monetized: true } : r
+        r.user_id === userId ? { ...r, application_status: "approved", monetization_code: uniqueCode } : r
       ));
-      toast.success("✅ Monetization request approved!");
+      toast.success(`✅ Approved! Code: ${uniqueCode} — এই কোডটি user কে পাঠান।`);
     } else {
       toast.error("Failed to approve");
     }
@@ -193,6 +202,24 @@ const AdminMonetizationRequests = () => {
                 </p>
               )}
 
+              {/* Show unique code for approved users */}
+              {r.application_status === "approved" && r.monetization_code && (
+                <div className="mt-3 flex items-center gap-3 rounded-lg bg-green-500/10 px-4 py-3 border border-green-500/20">
+                  <Key className="h-4 w-4 text-green-500 shrink-0" />
+                  <div>
+                    <p className="text-xs text-muted-foreground">Unique Monetization Code</p>
+                    <p className="font-mono text-sm font-bold text-green-400 select-all">{r.monetization_code}</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">এই কোডটি user কে পোস্ট/মেসেজ এ পাঠান</p>
+                  </div>
+                  <button
+                    onClick={() => { navigator.clipboard.writeText(r.monetization_code); toast.success("Code copied!"); }}
+                    className="ml-auto rounded-full bg-green-500/20 px-3 py-1 text-xs text-green-500 hover:bg-green-500/30"
+                  >
+                    Copy
+                  </button>
+                </div>
+              )}
+
               {/* Actions */}
               {r.application_status === "pending" && (
                 <div className="mt-3 flex gap-2 border-t border-border pt-3">
@@ -200,7 +227,7 @@ const AdminMonetizationRequests = () => {
                     onClick={() => handleApprove(r.user_id)}
                     className="flex items-center gap-1.5 rounded-full bg-green-500/20 px-4 py-2 text-xs font-medium text-green-500 hover:bg-green-500/30"
                   >
-                    <CheckCircle className="h-3.5 w-3.5" /> Approve
+                    <CheckCircle className="h-3.5 w-3.5" /> Approve & Generate Code
                   </button>
                   <button
                     onClick={() => handleReject(r.user_id)}
