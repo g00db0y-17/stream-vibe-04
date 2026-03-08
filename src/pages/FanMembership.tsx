@@ -5,6 +5,7 @@ import Layout from "@/components/Layout";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 const TIERS = [
   {
@@ -52,6 +53,7 @@ const PLATFORM_PAYMENT_INFO: Record<string, string> = {
 type PaymentStep = "select" | "details" | "confirm";
 
 const FanMembership = () => {
+  const { format: formatCurrency } = useCurrency();
   const [selectedTier, setSelectedTier] = useState<string | null>(null);
   const [showPayment, setShowPayment] = useState(false);
   const [selectedMethod, setSelectedMethod] = useState<string | null>(null);
@@ -266,7 +268,7 @@ const FanMembership = () => {
           <div className="rounded-xl border border-border bg-card p-4 text-center">
             <DollarSign className="mx-auto h-6 w-6 text-violet-500" />
             <p className="mt-1 text-xl font-bold text-foreground">
-              ${myPayments.filter((p: any) => p.status === "approved").reduce((s: number, p: any) => s + Number(p.amount), 0).toFixed(2)}
+              {formatCurrency(myPayments.filter((p: any) => p.status === "approved").reduce((s: number, p: any) => s + Number(p.amount), 0))}
             </p>
             <p className="text-xs text-muted-foreground">Total Spent</p>
           </div>
@@ -289,7 +291,7 @@ const FanMembership = () => {
                 <div className="text-center">
                   <span className="text-4xl">{tier.badge}</span>
                   <h3 className="mt-2 text-lg font-bold text-foreground">{tier.name}</h3>
-                  <p className="text-2xl font-extrabold text-primary mt-1">{tier.price}</p>
+                  <p className="text-2xl font-extrabold text-primary mt-1">{formatCurrency(tier.priceNum)}/mo</p>
                 </div>
                 <ul className="mt-4 space-y-2">
                   {tier.perks.map((perk) => (

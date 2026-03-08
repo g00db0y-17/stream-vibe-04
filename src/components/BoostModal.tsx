@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface BoostModalProps {
   open: boolean;
@@ -56,6 +57,7 @@ type PaymentStep = "select" | "details" | "confirm";
 
 const BoostModal = ({ open, onClose, contentType, contentId, contentTitle }: BoostModalProps) => {
   const { user } = useAuth();
+  const { format: formatCurrency } = useCurrency();
   const [step, setStep] = useState(1);
   const [goal, setGoal] = useState("views");
   const [duration, setDuration] = useState(3);
@@ -263,7 +265,7 @@ const BoostModal = ({ open, onClose, contentType, contentId, contentTitle }: Boo
                         duration === d.days ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
                       }`}>
                       <p className="text-sm font-bold text-foreground">{d.label}</p>
-                      <p className="text-xs text-muted-foreground">~${d.price}</p>
+                      <p className="text-xs text-muted-foreground">~{formatCurrency(d.price)}</p>
                     </button>
                   ))}
                 </div>
