@@ -182,17 +182,17 @@ const App = () => (
               <Route path="design/themes" element={<AdminThemes />} />
               <Route path="design/update" element={<AdminDesignUpdate />} />
               <Route path="design/custom" element={<AdminDesignCustom />} />
-              <Route path="tools/announcements" element={<AdminAnnouncements />} />
+              <Route path="tools/announcements" element={<AdminAnnouncementsPage />} />
               <Route path="tools/ban-users" element={<AdminBanUsers />} />
-              <Route path="tools/activities" element={<AdminActivities />} />
-              <Route path="tools/notifications" element={<AdminNotifications />} />
-              <Route path="tools/invitation-keys" element={<AdminInvitationKeys />} />
-              <Route path="tools/users-invitation" element={<AdminUsersInvitation />} />
-              <Route path="tools/auto-subscribe" element={<AdminAutoSubscribe />} />
-              <Route path="tools/auto-delete" element={<AdminAutoDelete />} />
-              <Route path="tools/clean-dead" element={<AdminCleanDead />} />
-              <Route path="tools/newsletter" element={<AdminNewsletter />} />
-              <Route path="tools/maintenance" element={<AdminMaintenance />} />
+              <Route path="tools/activities" element={<AdminActivitiesPage />} />
+              <Route path="tools/notifications" element={<AdminMassNotificationsPage />} />
+              <Route path="tools/invitation-keys" element={<AdminInvitationKeysPage />} />
+              <Route path="tools/users-invitation" element={<AdminUsersInvitationPage />} />
+              <Route path="tools/auto-subscribe" element={<AdminAutoSubscribePage />} />
+              <Route path="tools/auto-delete" element={<AdminAutoDeletePage />} />
+              <Route path="tools/clean-dead" element={<AdminCleanDeadPage />} />
+              <Route path="tools/newsletter" element={<AdminNewsletterPage />} />
+              <Route path="tools/maintenance" element={<AdminMaintenancePage />} />
               <Route path="reports" element={<AdminReports />} />
               <Route path="pages" element={<AdminPages />} />
               <Route path="sitemap" element={<AdminSitemap />} />
