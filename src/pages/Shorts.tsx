@@ -113,12 +113,13 @@ const Shorts = () => {
 };
 
 const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(short.likes);
+  const [isLiking, setIsLiking] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [comments, setComments] = useState<Comment[]>([]);
   const [commentText, setCommentText] = useState("");
@@ -126,21 +127,34 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
   const [loadingComments, setLoadingComments] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
-  // Check if user already liked this short
+  const loadReactionState = async () => {
+    const { count } = await supabase
+      .from("video_reactions")
+      .select("id", { count: "exact", head: true })
+      .eq("video_id", short.id)
+      .eq("reaction", "like");
+
+    setLikeCount(count ?? 0);
+
+    if (!user) {
+      setLiked(false);
+      return;
+    }
+
+    const { count: myLikeCount } = await supabase
+      .from("video_reactions")
+      .select("id", { count: "exact", head: true })
+      .eq("video_id", short.id)
+      .eq("user_id", user.id)
+      .eq("reaction", "like");
+
+    setLiked((myLikeCount ?? 0) > 0);
+  };
+
   useEffect(() => {
-    if (!user) return;
-    const checkLike = async () => {
-      const { data } = await supabase
-        .from("video_reactions")
-        .select("id")
-        .eq("video_id", short.id)
-        .eq("user_id", user.id)
-        .eq("reaction", "like")
-        .maybeSingle();
-      if (data) setLiked(true);
-    };
-    checkLike();
-  }, [user, short.id]);
+    if (authLoading) return;
+    void loadReactionState();
+  }, [authLoading, user?.id, short.id]);
 
   // Fetch comment count
   useEffect(() => {
