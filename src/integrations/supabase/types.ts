@@ -585,6 +585,33 @@ export type Database = {
           },
         ]
       }
+      daily_logins: {
+        Row: {
+          created_at: string
+          id: string
+          login_date: string
+          points_earned: number
+          streak_day: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          login_date?: string
+          points_earned?: number
+          streak_day?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          login_date?: string
+          points_earned?: number
+          streak_day?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       invitation_keys: {
         Row: {
           code: string
