@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from "react";
-import { Heart, MessageCircle, Share2, Volume2, VolumeX, Play, Pause, User } from "lucide-react";
+import { Heart, MessageCircle, Share2, Volume2, VolumeX, Play, Pause, User, Send, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
+import { toast } from "sonner";
 
 interface Short {
   id: string;
@@ -22,6 +23,15 @@ interface Short {
   };
 }
 
+interface Comment {
+  id: string;
+  text: string;
+  user_id: string;
+  created_at: string;
+  display_name?: string;
+  avatar_url?: string | null;
+}
+
 const Shorts = () => {
   const [shorts, setShorts] = useState<Short[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -38,7 +48,6 @@ const Shorts = () => {
         .limit(50);
 
       if (data && data.length > 0) {
-        // Fetch profiles
         const userIds = [...new Set(data.map((s: any) => s.user_id))];
         const { data: profiles } = await supabase
           .from("profiles")
@@ -81,7 +90,6 @@ const Shorts = () => {
 
   return (
     <div className="min-h-screen bg-black">
-      {/* Header overlay */}
       <div className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-b from-black/60 to-transparent px-4 py-3">
         <div className="flex items-center justify-between max-w-lg mx-auto">
           <Link to="/" className="text-white font-heading font-bold text-lg">
@@ -91,7 +99,6 @@ const Shorts = () => {
         </div>
       </div>
 
-      {/* Shorts container - vertical scroll snap */}
       <div
         ref={containerRef}
         className="h-screen w-full overflow-y-scroll snap-y snap-mandatory"
@@ -112,7 +119,40 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
   const [isMuted, setIsMuted] = useState(true);
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(short.likes);
+  const [showComments, setShowComments] = useState(false);
+  const [comments, setComments] = useState<Comment[]>([]);
+  const [commentText, setCommentText] = useState("");
+  const [commentCount, setCommentCount] = useState(0);
+  const [loadingComments, setLoadingComments] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+
+  // Check if user already liked this short
+  useEffect(() => {
+    if (!user) return;
+    const checkLike = async () => {
+      const { data } = await supabase
+        .from("video_reactions")
+        .select("id")
+        .eq("video_id", short.id)
+        .eq("user_id", user.id)
+        .eq("reaction", "like")
+        .maybeSingle();
+      if (data) setLiked(true);
+    };
+    checkLike();
+  }, [user, short.id]);
+
+  // Fetch comment count
+  useEffect(() => {
+    const fetchCount = async () => {
+      const { count } = await supabase
+        .from("video_comments")
+        .select("id", { count: "exact", head: true })
+        .eq("video_id", short.id);
+      setCommentCount(count || 0);
+    };
+    fetchCount();
+  }, [short.id]);
 
   // Intersection observer for auto-play
   useEffect(() => {
@@ -135,13 +175,8 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
 
   const togglePlay = () => {
     if (!videoRef.current) return;
-    if (isPlaying) {
-      videoRef.current.pause();
-      setIsPlaying(false);
-    } else {
-      videoRef.current.play();
-      setIsPlaying(true);
-    }
+    if (isPlaying) { videoRef.current.pause(); setIsPlaying(false); }
+    else { videoRef.current.play(); setIsPlaying(true); }
   };
 
   const toggleMute = () => {
@@ -151,9 +186,115 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
   };
 
   const handleLike = async () => {
-    if (!user) return;
-    setLiked(!liked);
-    setLikeCount((prev) => liked ? prev - 1 : prev + 1);
+    if (!user) { toast.error("Please login first!"); return; }
+
+    if (liked) {
+      // Unlike
+      setLiked(false);
+      setLikeCount((prev) => prev - 1);
+      await supabase
+        .from("video_reactions")
+        .delete()
+        .eq("video_id", short.id)
+        .eq("user_id", user.id)
+        .eq("reaction", "like");
+      // Update shorts table likes count
+      await supabase
+        .from("shorts")
+        .update({ likes: Math.max(0, likeCount - 1) })
+        .eq("id", short.id);
+    } else {
+      // Like
+      setLiked(true);
+      setLikeCount((prev) => prev + 1);
+      await supabase
+        .from("video_reactions")
+        .insert({ video_id: short.id, user_id: user.id, reaction: "like" });
+      await supabase
+        .from("shorts")
+        .update({ likes: likeCount + 1 })
+        .eq("id", short.id);
+    }
+  };
+
+  const handleShare = async () => {
+    const shareUrl = `${window.location.origin}/shorts?v=${short.id}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: short.title, text: short.description || short.title, url: shareUrl });
+      } catch {
+        // User cancelled share
+      }
+    } else {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success("Link copied to clipboard!");
+    }
+  };
+
+  const fetchComments = async () => {
+    setLoadingComments(true);
+    const { data } = await supabase
+      .from("video_comments")
+      .select("*")
+      .eq("video_id", short.id)
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (data && data.length > 0) {
+      const userIds = [...new Set(data.map((c: any) => c.user_id))];
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("user_id, display_name, avatar_url")
+        .in("user_id", userIds);
+      const profileMap: Record<string, any> = {};
+      profiles?.forEach((p) => { profileMap[p.user_id] = p; });
+
+      setComments(
+        data.map((c: any) => ({
+          ...c,
+          display_name: profileMap[c.user_id]?.display_name || "User",
+          avatar_url: profileMap[c.user_id]?.avatar_url,
+        }))
+      );
+    } else {
+      setComments([]);
+    }
+    setLoadingComments(false);
+  };
+
+  const openComments = () => {
+    setShowComments(true);
+    fetchComments();
+  };
+
+  const submitComment = async () => {
+    if (!user) { toast.error("Please login first!"); return; }
+    if (!commentText.trim()) return;
+
+    const { data, error } = await supabase
+      .from("video_comments")
+      .insert({ video_id: short.id, user_id: user.id, text: commentText.trim() })
+      .select()
+      .single();
+
+    if (error) { toast.error("Comment failed"); return; }
+
+    setComments((prev) => [
+      { ...data, display_name: user.email || "You", avatar_url: null },
+      ...prev,
+    ]);
+    setCommentCount((prev) => prev + 1);
+    setCommentText("");
+    toast.success("Comment added!");
+  };
+
+  const timeAgo = (dateStr: string) => {
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h ago`;
+    return `${Math.floor(hrs / 24)}d ago`;
   };
 
   return (
@@ -161,7 +302,6 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
       ref={cardRef}
       className="relative h-screen w-full snap-start flex items-center justify-center bg-black"
     >
-      {/* Video */}
       <video
         ref={videoRef}
         src={short.video_url}
@@ -173,7 +313,6 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
         onClick={togglePlay}
       />
 
-      {/* Play/Pause overlay */}
       {!isPlaying && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="rounded-full bg-black/40 p-4">
@@ -184,7 +323,6 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
 
       {/* Right side actions */}
       <div className="absolute right-3 bottom-32 flex flex-col items-center gap-5">
-        {/* Profile */}
         <Link to={`/channel/${short.user_id}`} className="flex flex-col items-center">
           <div className="h-10 w-10 rounded-full bg-primary/30 border-2 border-white overflow-hidden">
             {short.profile?.avatar_url ? (
@@ -199,29 +337,25 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
 
         {/* Like */}
         <button onClick={handleLike} className="flex flex-col items-center">
-          <Heart className={`h-7 w-7 ${liked ? "text-red-500 fill-red-500" : "text-white"}`} />
+          <Heart className={`h-7 w-7 transition-all ${liked ? "text-red-500 fill-red-500 scale-110" : "text-white"}`} />
           <span className="text-white text-xs mt-1">{likeCount}</span>
         </button>
 
         {/* Comment */}
-        <button className="flex flex-col items-center">
+        <button onClick={openComments} className="flex flex-col items-center">
           <MessageCircle className="h-7 w-7 text-white" />
-          <span className="text-white text-xs mt-1">0</span>
+          <span className="text-white text-xs mt-1">{commentCount}</span>
         </button>
 
         {/* Share */}
-        <button className="flex flex-col items-center">
+        <button onClick={handleShare} className="flex flex-col items-center">
           <Share2 className="h-7 w-7 text-white" />
           <span className="text-white text-xs mt-1">Share</span>
         </button>
 
-        {/* Mute/Unmute */}
+        {/* Mute */}
         <button onClick={toggleMute} className="flex flex-col items-center">
-          {isMuted ? (
-            <VolumeX className="h-6 w-6 text-white" />
-          ) : (
-            <Volume2 className="h-6 w-6 text-white" />
-          )}
+          {isMuted ? <VolumeX className="h-6 w-6 text-white" /> : <Volume2 className="h-6 w-6 text-white" />}
         </button>
       </div>
 
@@ -235,6 +369,66 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
           <p className="text-white/70 text-xs mt-1 line-clamp-2">{short.description}</p>
         )}
       </div>
+
+      {/* Comments drawer */}
+      {showComments && (
+        <div className="absolute inset-0 z-50 flex flex-col justify-end" onClick={(e) => { if (e.target === e.currentTarget) setShowComments(false); }}>
+          <div className="bg-card rounded-t-2xl max-h-[60vh] flex flex-col border-t border-border">
+            <div className="flex items-center justify-between p-4 border-b border-border">
+              <h3 className="font-bold text-foreground">Comments ({commentCount})</h3>
+              <button onClick={() => setShowComments(false)} className="p-1 hover:bg-secondary rounded-full">
+                <X className="h-5 w-5 text-muted-foreground" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              {loadingComments ? (
+                <div className="text-center py-8 text-muted-foreground text-sm">Loading...</div>
+              ) : comments.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground text-sm">No comments yet. Be the first!</div>
+              ) : (
+                comments.map((c) => (
+                  <div key={c.id} className="flex gap-3">
+                    <div className="h-8 w-8 rounded-full bg-secondary shrink-0 flex items-center justify-center overflow-hidden">
+                      {c.avatar_url ? (
+                        <img src={c.avatar_url} className="h-full w-full object-cover" alt="" />
+                      ) : (
+                        <User className="h-4 w-4 text-muted-foreground" />
+                      )}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-medium text-foreground">{c.display_name}</span>
+                        <span className="text-xs text-muted-foreground">{timeAgo(c.created_at)}</span>
+                      </div>
+                      <p className="text-sm text-foreground mt-0.5">{c.text}</p>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Comment input */}
+            <div className="p-3 border-t border-border flex gap-2">
+              <input
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && submitComment()}
+                placeholder={user ? "Add a comment..." : "Login to comment"}
+                disabled={!user}
+                className="flex-1 rounded-full bg-secondary px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none"
+              />
+              <button
+                onClick={submitComment}
+                disabled={!user || !commentText.trim()}
+                className="rounded-full bg-primary p-2 text-primary-foreground disabled:opacity-50"
+              >
+                <Send className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
