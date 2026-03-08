@@ -43,6 +43,13 @@ const studioLinks = [
   { icon: Compass, label: "VR & 360°", href: "/studio/vr-video" },
   { icon: Briefcase, label: "Job Board", href: "/studio/job-board" },
   { icon: Brain, label: "Sentiment AI", href: "/studio/sentiment-ai" },
+  { icon: GraduationCap, label: "Creator Academy", href: "/studio/creator-academy" },
+  { icon: CalendarClock, label: "Content Scheduler", href: "/studio/content-scheduler" },
+  { icon: Megaphone, label: "Community Posts", href: "/studio/community-posts" },
+  { icon: Clapperboard, label: "Premiere", href: "/studio/premiere" },
+  { icon: Wand2, label: "AI Enhancer", href: "/studio/ai-enhancer" },
+  { icon: ScissorsIcon, label: "Clip Generator", href: "/studio/clip-generator" },
+  { icon: Gift, label: "Viewer Loyalty", href: "/studio/viewer-loyalty" },
 ];
 
 const bottomLinks = [

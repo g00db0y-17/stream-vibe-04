@@ -303,6 +303,7 @@ const App = () => (
               <Route path="category-tags" element={<AdminCategoryTags />} />
               <Route path="report-moderation" element={<AdminReportModeration />} />
               <Route path="health-dashboard" element={<AdminHealthDashboard />} />
+              <Route path="growth-features" element={<AdminGrowthFeatures />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

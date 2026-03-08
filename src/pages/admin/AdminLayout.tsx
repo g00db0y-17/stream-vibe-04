@@ -148,6 +148,7 @@ const adminLinks: NavItem[] = [
       { label: "Platform Health", href: "/admin/health-dashboard" },
     ]
   },
+  { icon: TrendingUp, label: "Growth Features", href: "/admin/growth-features" },
 ];
 
 const AdminLayout = () => {
