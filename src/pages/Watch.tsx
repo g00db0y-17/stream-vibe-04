@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, MoreHorizontal, Send, Flag, Shield, BadgeCheck } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, MoreHorizontal, Send, Flag, Shield, BadgeCheck, Trash2 } from "lucide-react";
 import { motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
@@ -21,90 +21,180 @@ const formatTimeAgo = (dateStr: string) => {
   return `${months} months ago`;
 };
 
+interface DBComment {
+  id: string;
+  user_id: string;
+  text: string;
+  created_at: string;
+  display_name?: string;
+  avatar_url?: string;
+}
+
 const Watch = () => {
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [video, setVideo] = useState<Video | null>(null);
+  const [videoOwnerId, setVideoOwnerId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [liked, setLiked] = useState(false);
+  const [userReaction, setUserReaction] = useState<"like" | "dislike" | null>(null);
+  const [likeCount, setLikeCount] = useState(0);
+  const [dislikeCount, setDislikeCount] = useState(0);
   const [comment, setComment] = useState("");
+  const [comments, setComments] = useState<DBComment[]>([]);
   const [showReport, setShowReport] = useState(false);
   const [reportReason, setReportReason] = useState("");
   const [relatedVideos, setRelatedVideos] = useState<Video[]>([]);
-  const [comments, setComments] = useState([
-    { id: "c1", user: "Alex K.", text: "This is absolutely incredible! 🔥", time: "2 hours ago" },
-    { id: "c2", user: "Maria S.", text: "Best content on this platform, keep it up!", time: "5 hours ago" },
-    { id: "c3", user: "James P.", text: "The production quality is next level", time: "1 day ago" },
-  ]);
 
+  // Fetch video, reactions, comments
   useEffect(() => {
     if (!id) return;
 
-    // Fetch from database
-    const fetchVideo = async () => {
-      const { data } = await supabase
-        .from("videos")
-        .select("*")
-        .eq("id", id)
-        .maybeSingle();
+    const fetchAll = async () => {
+      // Video
+      const { data } = await supabase.from("videos").select("*").eq("id", id).maybeSingle();
+      if (!data) { setLoading(false); return; }
 
-      if (data) {
-        const { data: profile } = await supabase.from("profiles").select("*").eq("user_id", data.user_id).maybeSingle();
-        setVideo({
-          id: data.id,
-          title: data.title,
-          thumbnail: data.thumbnail_url || "/placeholder.svg",
-          duration: data.duration || "0:00",
-          views: `${data.views} views`,
-          uploadedAt: formatTimeAgo(data.created_at),
-          channel: profile?.display_name || "Unknown",
-          channelAvatar: profile?.avatar_url || "/placeholder.svg",
-          likes: data.likes,
-          description: data.description || "",
-          category: data.category || "Uncategorized",
-          videoUrl: data.video_url,
-          isVerified: profile?.is_verified || false,
-        });
+      setVideoOwnerId(data.user_id);
+      const { data: profile } = await supabase.from("profiles").select("*").eq("user_id", data.user_id).maybeSingle();
+      setVideo({
+        id: data.id,
+        title: data.title,
+        thumbnail: data.thumbnail_url || "/placeholder.svg",
+        duration: data.duration || "0:00",
+        views: `${data.views} views`,
+        uploadedAt: formatTimeAgo(data.created_at),
+        channel: profile?.display_name || "Unknown",
+        channelAvatar: profile?.avatar_url || "/placeholder.svg",
+        likes: data.likes,
+        description: data.description || "",
+        category: data.category || "Uncategorized",
+        videoUrl: data.video_url,
+        isVerified: profile?.is_verified || false,
+      });
 
-        // Increment views
-        await supabase.from("videos").update({ views: data.views + 1 }).eq("id", id);
+      // Increment views
+      await supabase.from("videos").update({ views: data.views + 1 }).eq("id", id);
+
+      // Reactions count
+      const { data: reactions } = await supabase.from("video_reactions").select("reaction").eq("video_id", id);
+      const likes = (reactions || []).filter((r: any) => r.reaction === "like").length;
+      const dislikes = (reactions || []).filter((r: any) => r.reaction === "dislike").length;
+      setLikeCount(likes);
+      setDislikeCount(dislikes);
+
+      // Current user's reaction
+      if (user) {
+        const { data: myReaction } = await supabase
+          .from("video_reactions")
+          .select("reaction")
+          .eq("video_id", id)
+          .eq("user_id", user.id)
+          .maybeSingle();
+        setUserReaction(myReaction?.reaction as any || null);
       }
 
-      // Get related videos from DB
-      const { data: related } = await supabase
-        .from("videos")
-        .select("*")
-        .neq("id", id)
-        .eq("status", "published")
-        .limit(4);
+      // Comments
+      await fetchComments();
 
+      // Related videos
+      const { data: related } = await supabase.from("videos").select("*").neq("id", id).eq("status", "published").limit(4);
       const relUserIds = [...new Set((related || []).map((v) => v.user_id))];
       const { data: relProfiles } = relUserIds.length > 0
         ? await supabase.from("profiles").select("*").in("user_id", relUserIds)
         : { data: [] };
       const profMap = Object.fromEntries((relProfiles || []).map((p) => [p.user_id, p]));
-
-      const dbRelated: Video[] = (related || []).map((v) => ({
-        id: v.id,
-        title: v.title,
+      setRelatedVideos((related || []).map((v) => ({
+        id: v.id, title: v.title,
         thumbnail: v.thumbnail_url || "/placeholder.svg",
         duration: v.duration || "0:00",
         views: `${v.views} views`,
         uploadedAt: formatTimeAgo(v.created_at),
         channel: profMap[v.user_id]?.display_name || "Unknown",
         channelAvatar: profMap[v.user_id]?.avatar_url || "/placeholder.svg",
-        likes: v.likes,
-        description: v.description || "",
-        category: v.category || "Uncategorized",
-        videoUrl: v.video_url,
-      }));
-      setRelatedVideos(dbRelated);
+        likes: v.likes, description: v.description || "",
+        category: v.category || "Uncategorized", videoUrl: v.video_url,
+      })));
 
       setLoading(false);
     };
-    fetchVideo();
+    fetchAll();
+  }, [id, user]);
+
+  const fetchComments = useCallback(async () => {
+    if (!id) return;
+    const { data: cmts } = await supabase
+      .from("video_comments")
+      .select("*")
+      .eq("video_id", id)
+      .order("created_at", { ascending: false });
+
+    if (cmts && cmts.length > 0) {
+      const userIds = [...new Set(cmts.map((c: any) => c.user_id))];
+      const { data: profiles } = await supabase.from("profiles").select("user_id, display_name, avatar_url").in("user_id", userIds);
+      const pMap = Object.fromEntries((profiles || []).map((p) => [p.user_id, p]));
+      setComments(cmts.map((c: any) => ({
+        ...c,
+        display_name: pMap[c.user_id]?.display_name || "User",
+        avatar_url: pMap[c.user_id]?.avatar_url,
+      })));
+    } else {
+      setComments([]);
+    }
   }, [id]);
+
+  const handleReaction = async (type: "like" | "dislike") => {
+    if (!user) { toast.error("লাইক/ডিসলাইক করতে লগইন করুন"); navigate("/login"); return; }
+    if (!id) return;
+
+    if (userReaction === type) {
+      // Remove reaction
+      await supabase.from("video_reactions").delete().eq("video_id", id).eq("user_id", user.id);
+      if (type === "like") setLikeCount((c) => c - 1);
+      else setDislikeCount((c) => c - 1);
+      setUserReaction(null);
+    } else if (userReaction) {
+      // Switch reaction
+      await supabase.from("video_reactions").update({ reaction: type } as any).eq("video_id", id).eq("user_id", user.id);
+      if (type === "like") { setLikeCount((c) => c + 1); setDislikeCount((c) => c - 1); }
+      else { setDislikeCount((c) => c + 1); setLikeCount((c) => c - 1); }
+      setUserReaction(type);
+    } else {
+      // New reaction
+      await supabase.from("video_reactions").insert({ video_id: id, user_id: user.id, reaction: type } as any);
+      if (type === "like") setLikeCount((c) => c + 1);
+      else setDislikeCount((c) => c + 1);
+      setUserReaction(type);
+    }
+  };
+
+  const handleComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!comment.trim()) return;
+    if (!user) { toast.error("কমেন্ট করতে লগইন করুন"); navigate("/login"); return; }
+    if (comment.trim().length > 1000) { toast.error("কমেন্ট ১০০০ অক্ষরের বেশি হতে পারবে না"); return; }
+
+    const { error } = await supabase.from("video_comments").insert({
+      video_id: id, user_id: user.id, text: comment.trim(),
+    } as any);
+
+    if (error) { toast.error("কমেন্ট করতে সমস্যা হয়েছে"); return; }
+    setComment("");
+    await fetchComments();
+  };
+
+  const handleDeleteComment = async (commentId: string) => {
+    await supabase.from("video_comments").delete().eq("id", commentId);
+    setComments((prev) => prev.filter((c) => c.id !== commentId));
+    toast.success("কমেন্ট ডিলিট হয়েছে");
+  };
+
+  const handleCopyrightReport = async () => {
+    if (!user || !reportReason.trim()) return;
+    toast.success("Copyright report submitted! Our team will review it.");
+    setShowReport(false);
+    setReportReason("");
+  };
 
   if (loading) {
     return (
@@ -126,53 +216,27 @@ const Watch = () => {
     );
   }
 
-  const handleComment = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!comment.trim()) return;
-    setComments((prev) => [
-      { id: `c${Date.now()}`, user: "You", text: comment.trim(), time: "Just now" },
-      ...prev,
-    ]);
-    setComment("");
-  };
-
-  const handleCopyrightReport = async () => {
-    if (!user || !reportReason.trim()) return;
-    toast.success("Copyright report submitted! Our team will review it.");
-    setShowReport(false);
-    setReportReason("");
-  };
-
   return (
     <Layout fullWidth>
       <div className="mx-auto max-w-[1800px] px-4 py-4 lg:flex lg:gap-6 lg:px-6">
-        {/* Main column */}
         <div className="flex-1 min-w-0">
           {/* Video Player */}
           <div className="relative aspect-video overflow-hidden rounded-xl bg-secondary">
-            <video
-              src={video.videoUrl}
-              controls
-              autoPlay
-              muted
-              playsInline
-              className="h-full w-full object-contain bg-background"
-              poster={video.thumbnail}
-            />
+            <video src={video.videoUrl} controls autoPlay muted playsInline className="h-full w-full object-contain bg-background" poster={video.thumbnail} />
           </div>
 
-          {/* Title & actions */}
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
             <h1 className="font-heading text-lg font-bold text-foreground md:text-xl">{video.title}</h1>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              {/* Channel info */}
               <div className="flex items-center gap-3">
-                <img src={video.channelAvatar} alt={video.channel} className="h-10 w-10 rounded-full bg-secondary object-cover" />
+                <Link to={`/channel/${videoOwnerId}`}>
+                  <img src={video.channelAvatar} alt={video.channel} className="h-10 w-10 rounded-full bg-secondary object-cover" />
+                </Link>
                 <div>
                   <div className="flex items-center gap-1">
-                    <p className="text-sm font-semibold text-foreground">{video.channel}</p>
-                    {(video as any).isVerified && <BadgeCheck className="h-4 w-4 text-blue-400" />}
+                    <Link to={`/channel/${videoOwnerId}`} className="text-sm font-semibold text-foreground hover:text-primary">{video.channel}</Link>
+                    {video.isVerified && <BadgeCheck className="h-4 w-4 text-blue-400" />}
                   </div>
                   <p className="text-xs text-muted-foreground">128K subscribers</p>
                 </div>
@@ -184,16 +248,22 @@ const Watch = () => {
               {/* Action buttons */}
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => setLiked(!liked)}
+                  onClick={() => handleReaction("like")}
                   className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                    liked ? "bg-primary/20 text-primary" : "bg-secondary text-secondary-foreground hover:bg-muted"
+                    userReaction === "like" ? "bg-primary/20 text-primary" : "bg-secondary text-secondary-foreground hover:bg-muted"
                   }`}
                 >
-                  <ThumbsUp className="h-4 w-4" />
-                  {(video.likes + (liked ? 1 : 0)).toLocaleString()}
+                  <ThumbsUp className={`h-4 w-4 ${userReaction === "like" ? "fill-current" : ""}`} />
+                  {likeCount.toLocaleString()}
                 </button>
-                <button className="flex items-center gap-1.5 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted">
-                  <ThumbsDown className="h-4 w-4" />
+                <button
+                  onClick={() => handleReaction("dislike")}
+                  className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                    userReaction === "dislike" ? "bg-destructive/20 text-destructive" : "bg-secondary text-secondary-foreground hover:bg-muted"
+                  }`}
+                >
+                  <ThumbsDown className={`h-4 w-4 ${userReaction === "dislike" ? "fill-current" : ""}`} />
+                  {dislikeCount > 0 ? dislikeCount.toLocaleString() : ""}
                 </button>
                 <button className="hidden items-center gap-1.5 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted sm:flex">
                   <Share2 className="h-4 w-4" /> Share
@@ -202,10 +272,7 @@ const Watch = () => {
                   <BookmarkPlus className="h-4 w-4" /> Save
                 </button>
                 {user && (
-                  <button
-                    onClick={() => setShowReport(!showReport)}
-                    className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-destructive/20 hover:text-destructive"
-                  >
+                  <button onClick={() => setShowReport(!showReport)} className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-destructive/20 hover:text-destructive">
                     <Flag className="h-4 w-4" />
                   </button>
                 )}
@@ -215,40 +282,18 @@ const Watch = () => {
               </div>
             </div>
 
-            {/* Copyright report form */}
+            {/* Copyright report */}
             {showReport && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                className="mt-3 rounded-xl border border-destructive/50 bg-destructive/10 p-4"
-              >
+              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="mt-3 rounded-xl border border-destructive/50 bg-destructive/10 p-4">
                 <div className="flex items-center gap-2">
                   <Shield className="h-5 w-5 text-destructive" />
                   <h3 className="text-sm font-bold text-foreground">Report Copyright Violation</h3>
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  3 confirmed copyright strikes will result in a channel ban.
-                </p>
-                <textarea
-                  value={reportReason}
-                  onChange={(e) => setReportReason(e.target.value)}
-                  placeholder="Describe the copyright violation..."
-                  className="mt-3 w-full rounded-lg border border-border bg-secondary p-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                  rows={3}
-                />
+                <p className="mt-1 text-xs text-muted-foreground">3 confirmed copyright strikes will result in a channel ban.</p>
+                <textarea value={reportReason} onChange={(e) => setReportReason(e.target.value)} placeholder="Describe the copyright violation..." className="mt-3 w-full rounded-lg border border-border bg-secondary p-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary" rows={3} maxLength={1000} />
                 <div className="mt-2 flex gap-2">
-                  <button
-                    onClick={handleCopyrightReport}
-                    className="rounded-full bg-destructive px-4 py-1.5 text-sm font-medium text-destructive-foreground hover:opacity-90"
-                  >
-                    Submit Report
-                  </button>
-                  <button
-                    onClick={() => { setShowReport(false); setReportReason(""); }}
-                    className="rounded-full bg-secondary px-4 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
-                  >
-                    Cancel
-                  </button>
+                  <button onClick={handleCopyrightReport} className="rounded-full bg-destructive px-4 py-1.5 text-sm font-medium text-destructive-foreground hover:opacity-90">Submit Report</button>
+                  <button onClick={() => { setShowReport(false); setReportReason(""); }} className="rounded-full bg-secondary px-4 py-1.5 text-sm font-medium text-foreground hover:bg-muted">Cancel</button>
                 </div>
               </motion.div>
             )}
@@ -256,9 +301,7 @@ const Watch = () => {
             {/* Description */}
             <div className="mt-4 rounded-xl bg-secondary p-4">
               <div className="flex gap-2 text-sm text-muted-foreground">
-                <span>{video.views}</span>
-                <span>·</span>
-                <span>{video.uploadedAt}</span>
+                <span>{video.views}</span><span>·</span><span>{video.uploadedAt}</span>
               </div>
               <p className="mt-2 text-sm text-foreground leading-relaxed">{video.description}</p>
             </div>
@@ -274,10 +317,12 @@ const Watch = () => {
                 <div className="flex flex-1 items-center gap-2 border-b border-border pb-1">
                   <input
                     type="text"
-                    placeholder="Add a comment..."
+                    placeholder={user ? "Add a comment..." : "কমেন্ট করতে লগইন করুন..."}
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+                    maxLength={1000}
+                    disabled={!user}
                   />
                   {comment && (
                     <button type="submit" className="rounded-full bg-primary p-1.5 text-primary-foreground transition-opacity hover:opacity-90">
@@ -289,25 +334,40 @@ const Watch = () => {
 
               <div className="mt-4 flex flex-col gap-4 pb-8">
                 {comments.map((c) => (
-                  <div key={c.id} className="flex gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
-                      {c.user[0]}
+                  <div key={c.id} className="group flex gap-3">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground overflow-hidden">
+                      {c.avatar_url ? (
+                        <img src={c.avatar_url} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        (c.display_name || "U")[0].toUpperCase()
+                      )}
                     </div>
-                    <div>
+                    <div className="flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-foreground">{c.user}</span>
-                        <span className="text-xs text-muted-foreground">{c.time}</span>
+                        <span className="text-sm font-semibold text-foreground">{c.display_name || "User"}</span>
+                        <span className="text-xs text-muted-foreground">{formatTimeAgo(c.created_at)}</span>
+                        {user && c.user_id === user.id && (
+                          <button
+                            onClick={() => handleDeleteComment(c.id)}
+                            className="ml-auto opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
                       </div>
                       <p className="mt-0.5 text-sm text-foreground">{c.text}</p>
                     </div>
                   </div>
                 ))}
+                {comments.length === 0 && (
+                  <p className="text-sm text-muted-foreground py-4 text-center">এখনো কোনো কমেন্ট নেই। প্রথম কমেন্ট করুন!</p>
+                )}
               </div>
             </div>
           </motion.div>
         </div>
 
-        {/* Sidebar – Related Videos */}
+        {/* Sidebar */}
         <div className="mt-6 w-full shrink-0 lg:mt-0 lg:w-[380px]">
           <h2 className="mb-4 font-heading text-base font-bold text-foreground">Up Next</h2>
           <div className="flex flex-col gap-3">
