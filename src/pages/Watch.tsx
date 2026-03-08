@@ -48,6 +48,8 @@ const Watch = () => {
   const [relatedVideos, setRelatedVideos] = useState<Video[]>([]);
   const [subscriberCount, setSubscriberCount] = useState(0);
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const [inWatchLater, setInWatchLater] = useState(false);
+  const [showPlaylistModal, setShowPlaylistModal] = useState(false);
 
   // Fetch video, reactions, comments
   useEffect(() => {
