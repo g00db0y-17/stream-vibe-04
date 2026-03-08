@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, Outlet, useLocation } from "react-router-dom";
-import { LayoutDashboard, Film, BarChart3, DollarSign, Shield, HeadphonesIcon, Settings, Menu, Upload } from "lucide-react";
+import { 
+  LayoutDashboard, Film, BarChart3, DollarSign, Users, Subtitles, 
+  ShieldCheck, Paintbrush, Music, Settings, MessageSquare, Menu, Upload, ChevronLeft 
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -8,17 +11,24 @@ const studioLinks = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/studio" },
   { icon: Film, label: "Content", href: "/studio/content" },
   { icon: BarChart3, label: "Analytics", href: "/studio/analytics" },
-  { icon: DollarSign, label: "Monetization", href: "/studio/monetization" },
-  { icon: Shield, label: "Copyright", href: "/studio/copyright" },
-  { icon: HeadphonesIcon, label: "Support", href: "/studio/support" },
+  { icon: Users, label: "Community", href: "/studio/community" },
+  { icon: Subtitles, label: "Subtitles", href: "/studio/subtitles" },
+  { icon: ShieldCheck, label: "Content detection", href: "/studio/detection" },
+  { icon: DollarSign, label: "Earn", href: "/studio/monetization" },
+  { icon: Paintbrush, label: "Customization", href: "/studio/customization" },
+  { icon: Music, label: "Audio library", href: "/studio/audio" },
+];
+
+const bottomLinks = [
   { icon: Settings, label: "Settings", href: "/studio/settings" },
+  { icon: MessageSquare, label: "Send feedback", href: "/studio/support" },
 ];
 
 const StudioLayout = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   useEffect(() => {
     if (!loading && !user) navigate("/login");
@@ -37,52 +47,82 @@ const StudioLayout = () => {
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-border bg-background transition-transform lg:static lg:translate-x-0",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          "fixed inset-y-0 left-0 z-50 flex flex-col border-r border-border bg-background transition-all duration-300 lg:static",
+          sidebarOpen ? "w-60" : "w-[72px]",
+          !sidebarOpen && "max-lg:-translate-x-full"
         )}
       >
         {/* Logo */}
-        <div className="flex h-14 items-center gap-2 border-b border-border px-4">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-              <span className="font-heading text-sm font-extrabold text-primary-foreground">S</span>
-            </div>
-            <span className="font-heading text-lg font-bold text-foreground">
-              Studio
-            </span>
-          </Link>
+        <div className="flex h-14 items-center gap-2 border-b border-border px-3">
+          <button onClick={() => setSidebarOpen(!sidebarOpen)} className="rounded-full p-2 hover:bg-secondary">
+            <Menu className="h-5 w-5 text-foreground" />
+          </button>
+          {sidebarOpen && (
+            <Link to="/" className="flex items-center gap-2">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary">
+                <span className="text-xs font-extrabold text-primary-foreground">▶</span>
+              </div>
+              <span className="font-heading text-base font-bold text-foreground">Studio</span>
+            </Link>
+          )}
         </div>
 
-        {/* Channel */}
-        <div className="flex items-center gap-3 border-b border-border px-4 py-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+        {/* Channel info */}
+        <div className={cn(
+          "flex items-center gap-3 border-b border-border px-3 py-3",
+          !sidebarOpen && "justify-center"
+        )}>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
             {(user?.email || "U")[0].toUpperCase()}
           </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-foreground">Your channel</p>
-            <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
-          </div>
+          {sidebarOpen && (
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-foreground">Your channel</p>
+              <p className="truncate text-xs text-muted-foreground">{user?.user_metadata?.display_name || user?.email?.split("@")[0]}</p>
+            </div>
+          )}
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 overflow-y-auto px-2 py-3">
+        <nav className="flex-1 overflow-y-auto px-2 py-2 scrollbar-hide">
           {studioLinks.map((link) => (
             <Link
               key={link.href}
               to={link.href}
-              onClick={() => setSidebarOpen(false)}
+              onClick={() => window.innerWidth < 1024 && setSidebarOpen(false)}
+              title={!sidebarOpen ? link.label : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                 location.pathname === link.href
                   ? "bg-secondary text-foreground"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                !sidebarOpen && "justify-center px-2"
               )}
             >
               <link.icon className="h-5 w-5 shrink-0" />
-              {link.label}
+              {sidebarOpen && <span className="truncate">{link.label}</span>}
             </Link>
           ))}
         </nav>
+
+        {/* Bottom links */}
+        <div className="border-t border-border px-2 py-2">
+          {bottomLinks.map((link) => (
+            <Link
+              key={link.href}
+              to={link.href}
+              title={!sidebarOpen ? link.label : undefined}
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+                location.pathname === link.href && "bg-secondary text-foreground",
+                !sidebarOpen && "justify-center px-2"
+              )}
+            >
+              <link.icon className="h-5 w-5 shrink-0" />
+              {sidebarOpen && <span className="truncate">{link.label}</span>}
+            </Link>
+          ))}
+        </div>
       </aside>
 
       {/* Mobile overlay */}
@@ -98,10 +138,12 @@ const StudioLayout = () => {
             <Menu className="h-5 w-5 text-foreground" />
           </button>
           <div className="flex-1" />
-          <Link to="/upload" className="flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
-            <Upload className="h-4 w-4" />
-            Upload
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link to="/upload" className="flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
+              <Upload className="h-4 w-4" />
+              <span className="hidden sm:inline">Upload</span>
+            </Link>
+          </div>
         </header>
 
         {/* Content */}
