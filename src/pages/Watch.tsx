@@ -57,6 +57,7 @@ const Watch = () => {
   const [subtitleVtt, setSubtitleVtt] = useState<string | null>(null);
   const [subtitleLang, setSubtitleLang] = useState("en");
   const [showDonate, setShowDonate] = useState(false);
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
   const { generateSubtitles, generating: subGenerating, enabled: subEnabled } = useAISubtitles();
   const { features } = useAdvancedFeatures();
 
