@@ -71,7 +71,7 @@ const AdminCategories = () => <AdminPlaceholder title="Manage Categories" descri
 const AdminSubCategories = () => <AdminPlaceholder title="Manage Sub Categories" description="Create and manage sub categories under parent categories" />;
 const AdminPro = () => <AdminPlaceholder title="Pro Plans" description="Configure premium subscription plans" />;
 const AdminProSubs = () => <AdminPlaceholder title="Pro Subscriptions" description="View active premium subscriptions" />;
-const AdminDesign = () => <AdminPlaceholder title="Themes" description="Choose and customize platform themes" />;
+import AdminThemes from "./pages/admin/AdminThemes";
 const AdminDesignUpdate = () => <AdminPlaceholder title="Update Website Design" description="Update colors, fonts, logos and overall website appearance" />;
 const AdminDesignCustom = () => <AdminPlaceholder title="Custom Design" description="Write custom CSS and advanced design customizations" />;
 const AdminAnnouncements = () => <AdminPlaceholder title="Manage Announcements" description="Create and manage platform-wide announcements" />;
