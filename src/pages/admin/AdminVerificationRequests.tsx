@@ -206,11 +206,26 @@ const AdminVerificationRequests = () => {
                   </div>
                 </div>
 
+                {/* Stats & Document info */}
+                <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                  {(r as any).document_type && (
+                    <span className="rounded bg-secondary px-2 py-1 font-medium">
+                      📄 {(r as any).document_type === "nid" ? "NID" : "Passport"}
+                    </span>
+                  )}
+                  {(r as any).total_subscribers > 0 && (
+                    <span>👥 {(r as any).total_subscribers} subscribers</span>
+                  )}
+                  {(r as any).total_views > 0 && (
+                    <span>👁️ {(r as any).total_views?.toLocaleString()} views</span>
+                  )}
+                </div>
+
                 {r.document_url && (
                   <div className="flex items-center gap-2">
                     <Eye className="h-4 w-4 text-muted-foreground" />
                     <a href={r.document_url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline">
-                      View Document
+                      View Document ({(r as any).document_type === "passport" ? "Passport" : "NID"})
                     </a>
                   </div>
                 )}

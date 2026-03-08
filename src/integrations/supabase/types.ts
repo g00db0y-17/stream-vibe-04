@@ -478,33 +478,42 @@ export type Database = {
         Row: {
           admin_note: string | null
           created_at: string
+          document_type: string | null
           document_url: string | null
           id: string
           reason: string
           reviewed_by: string | null
           status: string
+          total_subscribers: number | null
+          total_views: number | null
           updated_at: string
           user_id: string
         }
         Insert: {
           admin_note?: string | null
           created_at?: string
+          document_type?: string | null
           document_url?: string | null
           id?: string
           reason?: string
           reviewed_by?: string | null
           status?: string
+          total_subscribers?: number | null
+          total_views?: number | null
           updated_at?: string
           user_id: string
         }
         Update: {
           admin_note?: string | null
           created_at?: string
+          document_type?: string | null
           document_url?: string | null
           id?: string
           reason?: string
           reviewed_by?: string | null
           status?: string
+          total_subscribers?: number | null
+          total_views?: number | null
           updated_at?: string
           user_id?: string
         }

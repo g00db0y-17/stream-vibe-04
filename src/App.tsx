@@ -27,6 +27,7 @@ import StudioSubtitles from "./pages/studio/StudioSubtitles";
 import StudioDetection from "./pages/studio/StudioDetection";
 import StudioCustomization from "./pages/studio/StudioCustomization";
 import StudioAudio from "./pages/studio/StudioAudio";
+import StudioVerification from "./pages/studio/StudioVerification";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
@@ -127,6 +128,7 @@ const App = () => (
               <Route path="copyright" element={<StudioCopyright />} />
               <Route path="support" element={<StudioSupport />} />
               <Route path="settings" element={<StudioSettings />} />
+              <Route path="verification" element={<StudioVerification />} />
             </Route>
 
             {/* Admin */}

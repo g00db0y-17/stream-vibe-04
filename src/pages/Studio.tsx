@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate, Outlet, useLocation } from "react-router-dom";
 import { 
   LayoutDashboard, Film, BarChart3, DollarSign, Users, Subtitles, 
-  ShieldCheck, Paintbrush, Music, Settings, MessageSquare, Menu, Upload, ChevronLeft 
+  ShieldCheck, Paintbrush, Music, Settings, MessageSquare, Menu, Upload, ChevronLeft, BadgeCheck 
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -15,6 +15,7 @@ const studioLinks = [
   { icon: Subtitles, label: "Subtitles", href: "/studio/subtitles" },
   { icon: ShieldCheck, label: "Content detection", href: "/studio/detection" },
   { icon: DollarSign, label: "Earn", href: "/studio/monetization" },
+  { icon: BadgeCheck, label: "Verification", href: "/studio/verification" },
   { icon: Paintbrush, label: "Customization", href: "/studio/customization" },
   { icon: Music, label: "Audio library", href: "/studio/audio" },
 ];
