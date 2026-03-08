@@ -1,31 +1,104 @@
-import { useState } from "react";
-import { Music, Play, Star, Download } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Music, Play, Pause, Star, Download, Search, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
-const mockTracks = [
-  { title: "Neon Dreams", genre: "Dance & Electronic", mood: "Inspirational", artist: "Alex Jones", duration: "2:44" },
-  { title: "Ancient Civilisations", genre: "Dance & Electronic", mood: "Dramatic", artist: "Alex Jones", duration: "3:22" },
-  { title: "Majestic-12", genre: "Dance & Electronic", mood: "Dramatic", artist: "Alex Jones", duration: "3:17" },
-  { title: "After Sunset", genre: "Dance & Electronic", mood: "Happy", artist: "Alex Jones", duration: "2:40" },
-  { title: "The Light", genre: "Dance & Electronic", mood: "Inspirational", artist: "Alex Jones", duration: "3:33" },
-  { title: "Fire In The Sky", genre: "Dance & Electronic", mood: "Dramatic", artist: "Alex Jones", duration: "4:31" },
-  { title: "The Theme", genre: "Dance & Electronic", mood: "Bright", artist: "Alex Jones", duration: "2:57" },
-  { title: "Death Duel", genre: "Dance & Electronic", mood: "Angry", artist: "Alex Jones", duration: "3:07" },
-  { title: "Horizons", genre: "Dance & Electronic", mood: "Dramatic", artist: "Alex Jones", duration: "2:43" },
-  { title: "On The Flip", genre: "Hip-Hop & Rap", mood: "Calm", artist: "The Grey Room", duration: "3:02" },
-  { title: "By Myself", genre: "R&B & Soul", mood: "Sad", artist: "Clark Sims", duration: "2:54" },
-];
+interface AudioTrack {
+  id: string;
+  title: string;
+  artist: string;
+  genre: string;
+  mood: string;
+  type: string;
+  duration: string | null;
+  audio_url: string;
+}
 
 const StudioAudio = () => {
   const [activeTab, setActiveTab] = useState<"music" | "effects" | "starred">("music");
-  const [playing, setPlaying] = useState<number | null>(null);
+  const [tracks, setTracks] = useState<AudioTrack[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [playing, setPlaying] = useState<string | null>(null);
+  const [starred, setStarred] = useState<Set<string>>(new Set());
+  const [search, setSearch] = useState("");
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    const fetchTracks = async () => {
+      const { data } = await supabase
+        .from("audio_library")
+        .select("*")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false });
+      setTracks((data as AudioTrack[]) || []);
+      setLoading(false);
+    };
+    fetchTracks();
+
+    // Load starred from localStorage
+    const saved = localStorage.getItem("starred_audio");
+    if (saved) setStarred(new Set(JSON.parse(saved)));
+  }, []);
+
+  const playTrack = (track: AudioTrack) => {
+    if (playing === track.id) {
+      audioRef.current?.pause();
+      setPlaying(null);
+      return;
+    }
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+    const audio = new Audio();
+    audio.play().catch(() => {});
+    audio.src = track.audio_url;
+    audio.play().catch(() => toast.error("Could not play audio"));
+    audio.onended = () => setPlaying(null);
+    audioRef.current = audio;
+    setPlaying(track.id);
+  };
+
+  const toggleStar = (id: string) => {
+    setStarred((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      localStorage.setItem("starred_audio", JSON.stringify([...next]));
+      return next;
+    });
+  };
+
+  const downloadTrack = (track: AudioTrack) => {
+    const a = document.createElement("a");
+    a.href = track.audio_url;
+    a.download = `${track.title}.mp3`;
+    a.target = "_blank";
+    a.click();
+    toast.success("Download started!");
+  };
+
+  const filteredByTab = tracks.filter((t) => {
+    if (activeTab === "music") return t.type === "music";
+    if (activeTab === "effects") return t.type === "sfx";
+    if (activeTab === "starred") return starred.has(t.id);
+    return true;
+  });
+
+  const filtered = filteredByTab.filter((t) =>
+    !search ||
+    t.title.toLowerCase().includes(search.toLowerCase()) ||
+    t.artist.toLowerCase().includes(search.toLowerCase()) ||
+    t.genre.toLowerCase().includes(search.toLowerCase()) ||
+    t.mood.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <div>
       <h1 className="font-heading text-2xl font-bold text-foreground">Audio Library</h1>
       <div className="mt-2 rounded-lg border border-border bg-card p-3">
         <p className="text-xs text-muted-foreground">
-          ℹ️ By using this audio library, you agree to the Audio Library terms and conditions. 
-          You can use these audio tracks in any of your videos.
+          ℹ️ By using this audio library, you agree to the Audio Library terms and conditions.
+          You can use these audio tracks in any of your videos — they are copyright-free.
         </p>
       </div>
 
@@ -41,14 +114,40 @@ const StudioAudio = () => {
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {tab === "starred" ? "Starred" : tab === "effects" ? "Sound effects" : "Music"}
+            {tab === "starred" ? "Starred" : tab === "effects" ? "Sound Effects" : "Music"}
           </button>
         ))}
       </div>
 
+      {/* Search */}
+      <div className="mt-4 relative">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by title, artist, genre, mood..."
+          className="w-full rounded-lg border border-border bg-background pl-10 pr-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+        />
+      </div>
+
       {/* Track list */}
-      {activeTab === "music" && (
-        <div className="mt-4 overflow-x-auto">
+      {loading ? (
+        <div className="flex h-40 items-center justify-center">
+          <Loader2 className="h-5 w-5 animate-spin text-primary" />
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="flex flex-col items-center py-16">
+          <Music className="h-12 w-12 text-muted-foreground" />
+          <p className="mt-3 text-muted-foreground">
+            {activeTab === "starred"
+              ? "No starred tracks yet. Star tracks to save them here."
+              : activeTab === "effects"
+                ? "No sound effects available yet."
+                : "No music tracks available yet."}
+          </p>
+        </div>
+      ) : (
+        <div className="mt-2 overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border text-left text-muted-foreground">
@@ -62,18 +161,23 @@ const StudioAudio = () => {
               </tr>
             </thead>
             <tbody>
-              {mockTracks.map((track, i) => (
-                <tr key={i} className="border-b border-border/50 hover:bg-secondary/50">
+              {filtered.map((track) => (
+                <tr key={track.id} className="border-b border-border/50 hover:bg-secondary/50 transition-colors">
                   <td className="py-3 pr-4">
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => setPlaying(playing === i ? null : i)}
+                        onClick={() => playTrack(track)}
                         className="rounded-full p-1.5 hover:bg-secondary"
                       >
-                        <Play className={`h-4 w-4 ${playing === i ? "text-primary" : "text-muted-foreground"}`} />
+                        {playing === track.id
+                          ? <Pause className="h-4 w-4 text-primary" />
+                          : <Play className="h-4 w-4 text-muted-foreground" />}
                       </button>
-                      <button className="rounded-full p-1.5 hover:bg-secondary">
-                        <Star className="h-4 w-4 text-muted-foreground" />
+                      <button
+                        onClick={() => toggleStar(track.id)}
+                        className="rounded-full p-1.5 hover:bg-secondary"
+                      >
+                        <Star className={`h-4 w-4 ${starred.has(track.id) ? "fill-amber-400 text-amber-400" : "text-muted-foreground"}`} />
                       </button>
                     </div>
                   </td>
@@ -81,9 +185,12 @@ const StudioAudio = () => {
                   <td className="hidden py-3 pr-4 text-muted-foreground md:table-cell">{track.genre}</td>
                   <td className="hidden py-3 pr-4 text-muted-foreground lg:table-cell">{track.mood}</td>
                   <td className="hidden py-3 pr-4 text-muted-foreground sm:table-cell">{track.artist}</td>
-                  <td className="py-3 pr-4 text-right text-muted-foreground">{track.duration}</td>
+                  <td className="py-3 pr-4 text-right text-muted-foreground">{track.duration || "—"}</td>
                   <td className="py-3">
-                    <button className="rounded-full p-1.5 hover:bg-secondary">
+                    <button
+                      onClick={() => downloadTrack(track)}
+                      className="rounded-full p-1.5 hover:bg-secondary"
+                    >
                       <Download className="h-4 w-4 text-muted-foreground" />
                     </button>
                   </td>
@@ -94,18 +201,23 @@ const StudioAudio = () => {
         </div>
       )}
 
-      {activeTab === "effects" && (
-        <div className="flex flex-col items-center py-16">
-          <Music className="h-12 w-12 text-muted-foreground" />
-          <p className="mt-3 text-muted-foreground">Sound effects coming soon</p>
-        </div>
-      )}
-
-      {activeTab === "starred" && (
-        <div className="flex flex-col items-center py-16">
-          <Star className="h-12 w-12 text-muted-foreground" />
-          <p className="mt-3 text-muted-foreground">No starred tracks yet</p>
-          <p className="mt-1 text-xs text-muted-foreground">Star tracks from the Music tab to save them here</p>
+      {/* Now playing bar */}
+      {playing && (
+        <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card px-4 py-3 lg:left-64">
+          <div className="flex items-center gap-3 max-w-4xl mx-auto">
+            <button onClick={() => { audioRef.current?.pause(); setPlaying(null); }} className="rounded-full bg-primary p-2 text-primary-foreground">
+              <Pause className="h-4 w-4" />
+            </button>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-foreground truncate">
+                {tracks.find((t) => t.id === playing)?.title}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {tracks.find((t) => t.id === playing)?.artist}
+              </p>
+            </div>
+            <Music className="h-4 w-4 text-primary animate-pulse" />
+          </div>
         </div>
       )}
     </div>
