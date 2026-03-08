@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Search, CheckCircle, XCircle, DollarSign } from "lucide-react";
+import { Search, CheckCircle, XCircle, DollarSign, Image, ExternalLink, Hash } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -110,6 +110,12 @@ const AdminPaymentRequests = () => {
             : p.status === "rejected"
             ? "bg-destructive/20 text-destructive"
             : "bg-blue-500/20 text-blue-500";
+
+          // Parse note to extract tier info and screenshot URL
+          const noteParts = p.note?.split(" | ") || [];
+          const tierInfo = noteParts[0] || "";
+          const screenshotUrl = noteParts[1]?.replace("Screenshot: ", "").trim() || "";
+
           return (
             <div key={p.id} className="rounded-xl border border-border bg-card p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -119,7 +125,7 @@ const AdminPaymentRequests = () => {
                   </div>
                   <div>
                     <p className="font-medium text-foreground">{profile?.display_name || "Unknown"}</p>
-                    <p className="text-xs text-muted-foreground">Method: {p.method?.replace("_", " ")} • Ref: {p.reference_number || "N/A"}</p>
+                    <p className="text-xs text-muted-foreground">Method: {p.method?.replace("_", " ")}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -128,8 +134,37 @@ const AdminPaymentRequests = () => {
                 </div>
               </div>
 
-              {p.note && <p className="mt-2 text-xs text-muted-foreground">Note: {p.note}</p>}
+              {/* Tier info */}
+              {tierInfo && <p className="mt-2 text-xs text-muted-foreground">Plan: {tierInfo}</p>}
               <p className="mt-1 text-xs text-muted-foreground">Requested: {new Date(p.created_at).toLocaleDateString("en-GB")}</p>
+
+              {/* Transaction ID */}
+              {p.reference_number && (
+                <div className="mt-2 flex items-center gap-2 rounded-lg bg-secondary px-3 py-2">
+                  <Hash className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                  <p className="text-xs font-mono text-foreground">Transaction ID: <span className="font-bold">{p.reference_number}</span></p>
+                </div>
+              )}
+
+              {/* Screenshot preview */}
+              {screenshotUrl && (
+                <div className="mt-2 rounded-lg border border-border overflow-hidden">
+                  <img
+                    src={screenshotUrl}
+                    alt="Payment screenshot"
+                    className="w-full max-h-64 object-contain bg-secondary"
+                    onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                  />
+                  <a
+                    href={screenshotUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 px-3 py-2 text-xs text-primary hover:underline"
+                  >
+                    <ExternalLink className="h-3 w-3" /> Open full screenshot
+                  </a>
+                </div>
+              )}
 
               {p.status === "pending" && (
                 <div className="mt-3 flex gap-2 border-t border-border pt-3">
