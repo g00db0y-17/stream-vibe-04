@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Menu, Upload, Bell, User, X, LogIn, LogOut, LayoutDashboard, Shield } from "lucide-react";
+import { Search, Menu, Upload, Bell, User, X, LogIn, LogOut, LayoutDashboard, Shield, Download } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
