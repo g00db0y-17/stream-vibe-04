@@ -232,7 +232,7 @@ const AdminUserEdit = () => {
 
           {/* Monetization */}
           {activeTab === "monetization" && (
-            <TabPlaceholder title="Monetization Settings" description="Manage user's monetization status, earnings and payout configuration." />
+            <MonetizationTab userId={userId} />
           )}
 
           {/* Password */}
@@ -355,6 +355,146 @@ const SelectField = ({ label, value, onChange, options }: { label: string; value
     >
       {options.map(o => <option key={o} value={o}>{o}</option>)}
     </select>
+  </div>
+);
+
+const MonetizationTab = ({ userId }: { userId: string | undefined }) => {
+  const [payoutInfo, setPayoutInfo] = useState<any>({});
+  const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [monetization, setMonetization] = useState<any>(null);
+  const [isMonetized, setIsMonetized] = useState(false);
+  const [isSuspended, setIsSuspended] = useState(false);
+  const [suspendedReason, setSuspendedReason] = useState("");
+  const [googleAdsEnabled, setGoogleAdsEnabled] = useState(false);
+  const [totalEarnings, setTotalEarnings] = useState("0");
+  const [playButtonLevel, setPlayButtonLevel] = useState("none");
+  const [subscriberMilestone, setSubscriberMilestone] = useState("0");
+  const [applicationStatus, setApplicationStatus] = useState("none");
+
+  useEffect(() => {
+    const fetch = async () => {
+      if (!userId) return;
+      const { data } = await supabase.from("monetization").select("*").eq("user_id", userId).single();
+      const { data: prof } = await supabase.from("profiles").select("bkash_number,nagad_number,paypal_email,binance_id,bank_name,bank_account_number").eq("user_id", userId).single();
+      if (prof) setPayoutInfo(prof);
+      if (data) {
+        setMonetization(data);
+        setIsMonetized(data.is_monetized);
+        setIsSuspended(data.is_suspended);
+        setSuspendedReason(data.suspended_reason || "");
+        setGoogleAdsEnabled(data.google_ads_enabled);
+        setTotalEarnings(String(data.total_earnings));
+        setPlayButtonLevel(data.play_button_level);
+        setSubscriberMilestone(String(data.subscriber_milestone));
+        setApplicationStatus(data.application_status);
+      }
+      setLoading(false);
+    };
+    fetch();
+  }, [userId]);
+
+  const handleSave = async () => {
+    if (!userId) return;
+    setSaving(true);
+    const { error } = await supabase.from("monetization").update({
+      is_monetized: isMonetized,
+      is_suspended: isSuspended,
+      suspended_reason: isSuspended ? suspendedReason : null,
+      google_ads_enabled: googleAdsEnabled,
+      total_earnings: parseFloat(totalEarnings) || 0,
+      play_button_level: playButtonLevel,
+      subscriber_milestone: parseInt(subscriberMilestone) || 0,
+      application_status: applicationStatus,
+      updated_at: new Date().toISOString(),
+    }).eq("user_id", userId);
+    if (!error) toast.success("Monetization updated");
+    else toast.error("Failed to update monetization");
+    setSaving(false);
+  };
+
+  if (loading) return <div className="flex justify-center py-12"><div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" /></div>;
+
+  if (!monetization) return (
+    <div>
+      <h2 className="font-heading text-xl font-bold text-foreground mb-4">Monetization Settings</h2>
+      <div className="rounded-lg border border-dashed border-border bg-secondary/50 p-8 text-center">
+        <p className="text-muted-foreground text-sm">This user has not applied for monetization yet.</p>
+      </div>
+    </div>
+  );
+
+  const Toggle = ({ label, desc, checked, onChange }: { label: string; desc: string; checked: boolean; onChange: (v: boolean) => void }) => (
+    <div className="flex items-center gap-4 rounded-lg border border-border bg-secondary p-4">
+      <div className="flex-1">
+        <p className="font-medium text-foreground text-sm">{label}</p>
+        <p className="text-xs text-muted-foreground">{desc}</p>
+      </div>
+      <button onClick={() => onChange(!checked)} className={`relative h-6 w-11 rounded-full transition-colors ${checked ? "bg-primary" : "bg-muted"}`}>
+        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-foreground transition-transform ${checked ? "left-[22px]" : "left-0.5"}`} />
+      </button>
+    </div>
+  );
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="font-heading text-xl font-bold text-foreground">Monetization Settings</h2>
+        <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
+          <Save className="h-4 w-4" />{saving ? "Saving..." : "Save"}
+        </button>
+      </div>
+
+      <div className="space-y-4">
+        {/* Status badge */}
+        <div className="flex items-center gap-3 rounded-lg border border-border bg-secondary/50 p-4">
+          <DollarSign className={`h-6 w-6 ${isMonetized ? "text-green-400" : "text-muted-foreground"}`} />
+          <div>
+            <p className="text-sm font-semibold text-foreground">Application Status: <span className="capitalize text-primary">{applicationStatus}</span></p>
+            <p className="text-xs text-muted-foreground">Channel: {monetization.channel_name || "—"}</p>
+          </div>
+        </div>
+
+        <SelectField label="Application Status" value={applicationStatus} onChange={setApplicationStatus} options={["none", "pending", "approved", "rejected"]} />
+
+        <Toggle label="Monetization Active" desc="Enable or disable monetization for this user" checked={isMonetized} onChange={setIsMonetized} />
+        <Toggle label="Google Ads Enabled" desc="Allow Google Ads on this user's content" checked={googleAdsEnabled} onChange={setGoogleAdsEnabled} />
+        <Toggle label="Suspended" desc="Suspend this user's monetization" checked={isSuspended} onChange={setIsSuspended} />
+
+        {isSuspended && (
+          <div>
+            <label className="text-sm font-semibold text-foreground mb-1.5 block">Suspension Reason</label>
+            <textarea value={suspendedReason} onChange={(e) => setSuspendedReason(e.target.value)} rows={2} className="w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Field label="Total Earnings ($)" value={totalEarnings} onChange={setTotalEarnings} />
+          <Field label="Subscriber Milestone" value={subscriberMilestone} onChange={setSubscriberMilestone} />
+        </div>
+
+        <SelectField label="Play Button Level" value={playButtonLevel} onChange={setPlayButtonLevel} options={["none", "silver", "gold", "diamond"]} />
+
+        {/* Payout Info */}
+        <div className="mt-4 border-t border-border pt-4">
+          <p className="text-sm font-semibold text-foreground mb-3">Payout Information</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+            <InfoRow label="bKash" value={payoutInfo.bkash_number || "—"} />
+            <InfoRow label="Nagad" value={payoutInfo.nagad_number || "—"} />
+            <InfoRow label="PayPal" value={payoutInfo.paypal_email || "—"} />
+            <InfoRow label="Binance" value={payoutInfo.binance_id || "—"} />
+            <InfoRow label="Bank" value={payoutInfo.bank_name ? `${payoutInfo.bank_name} - ${payoutInfo.bank_account_number || ""}` : "—"} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const InfoRow = ({ label, value }: { label: string; value: string }) => (
+  <div className="flex justify-between rounded-lg border border-border bg-secondary/30 px-3 py-2">
+    <span className="text-muted-foreground">{label}</span>
+    <span className="text-foreground font-mono text-xs">{value}</span>
   </div>
 );
 
