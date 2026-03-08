@@ -13,6 +13,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Upload from "./pages/Upload";
 import Channel from "./pages/Channel";
+import Shorts from "./pages/Shorts";
 import StudioLayout from "./pages/Studio";
 import StudioDashboard from "./pages/studio/StudioDashboard";
 import StudioContent from "./pages/studio/StudioContent";
