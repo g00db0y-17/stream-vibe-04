@@ -612,6 +612,134 @@ export type Database = {
         }
         Relationships: []
       }
+      fan_club_chat_rooms: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          owner_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          owner_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
+      fan_club_members: {
+        Row: {
+          club_owner_id: string
+          id: string
+          joined_at: string
+          member_id: string
+          messages_count: number
+          tier: string
+        }
+        Insert: {
+          club_owner_id: string
+          id?: string
+          joined_at?: string
+          member_id: string
+          messages_count?: number
+          tier?: string
+        }
+        Update: {
+          club_owner_id?: string
+          id?: string
+          joined_at?: string
+          member_id?: string
+          messages_count?: number
+          tier?: string
+        }
+        Relationships: []
+      }
+      fan_club_messages: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          room_id: string
+          sender_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          room_id: string
+          sender_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          room_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fan_club_messages_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "fan_club_chat_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fan_club_posts: {
+        Row: {
+          comments_count: number
+          content: string
+          created_at: string
+          creator_id: string
+          id: string
+          is_pinned: boolean
+          likes: number
+          media_type: string | null
+          media_url: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          comments_count?: number
+          content?: string
+          created_at?: string
+          creator_id: string
+          id?: string
+          is_pinned?: boolean
+          likes?: number
+          media_type?: string | null
+          media_url?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          comments_count?: number
+          content?: string
+          created_at?: string
+          creator_id?: string
+          id?: string
+          is_pinned?: boolean
+          likes?: number
+          media_type?: string | null
+          media_url?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       invitation_keys: {
         Row: {
           code: string
