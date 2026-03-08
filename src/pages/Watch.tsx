@@ -45,6 +45,8 @@ const Watch = () => {
   const [showReport, setShowReport] = useState(false);
   const [reportReason, setReportReason] = useState("");
   const [relatedVideos, setRelatedVideos] = useState<Video[]>([]);
+  const [subscriberCount, setSubscriberCount] = useState(0);
+  const [isSubscribed, setIsSubscribed] = useState(false);
 
   // Fetch video, reactions, comments
   useEffect(() => {
