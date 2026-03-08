@@ -1,72 +1,78 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 
 interface DynamicWatermarkProps {
   enabled: boolean;
 }
 
+interface LogoOverlaySettings {
+  enabled: boolean;
+  logoUrl: string;
+  position: "top-left" | "top-right" | "bottom-left" | "bottom-right";
+  size: number; // px
+  opacity: number; // 0-100
+}
+
+const POSITION_CLASSES: Record<string, string> = {
+  "top-left": "top-3 left-3",
+  "top-right": "top-3 right-3",
+  "bottom-left": "bottom-14 left-3",
+  "bottom-right": "bottom-14 right-3",
+};
+
 const DynamicWatermark = ({ enabled }: DynamicWatermarkProps) => {
-  const { user } = useAuth();
-  const [position, setPosition] = useState({ x: 20, y: 20 });
+  const [settings, setSettings] = useState<LogoOverlaySettings>({
+    enabled: false,
+    logoUrl: "",
+    position: "bottom-right",
+    size: 48,
+    opacity: 60,
+  });
 
   useEffect(() => {
     if (!enabled) return;
-    const interval = setInterval(() => {
-      setPosition({
-        x: 10 + Math.random() * 70,
-        y: 10 + Math.random() * 70,
+    const fetchSettings = async () => {
+      const { data } = await supabase
+        .from("platform_settings")
+        .select("key, value")
+        .in("key", [
+          "logo_overlay_enabled",
+          "logo_overlay_url",
+          "logo_overlay_position",
+          "logo_overlay_size",
+          "logo_overlay_opacity",
+        ]);
+      if (!data) return;
+      const map: Record<string, string> = {};
+      data.forEach((d) => { map[d.key] = d.value; });
+      setSettings({
+        enabled: map.logo_overlay_enabled === "true",
+        logoUrl: map.logo_overlay_url || "",
+        position: (map.logo_overlay_position as any) || "bottom-right",
+        size: Number(map.logo_overlay_size) || 48,
+        opacity: Number(map.logo_overlay_opacity) || 60,
       });
-    }, 8000);
-    return () => clearInterval(interval);
+    };
+    fetchSettings();
   }, [enabled]);
 
-  useEffect(() => {
-    if (!enabled) return;
-    // Screen recording detection
-    const handleVisibility = () => {
-      if (document.visibilityState === "hidden") {
-        // Could pause video or show warning
-      }
-    };
-    document.addEventListener("visibilitychange", handleVisibility);
-
-    // Detect screen capture API
-    const detectCapture = async () => {
-      try {
-        if ('getDisplayMedia' in navigator.mediaDevices) {
-          // Monitor for screen capture - passive detection
-        }
-      } catch {}
-    };
-    detectCapture();
-
-    // Disable right-click on video
-    const handler = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (target.tagName === "VIDEO") {
-        e.preventDefault();
-      }
-    };
-    document.addEventListener("contextmenu", handler);
-
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibility);
-      document.removeEventListener("contextmenu", handler);
-    };
-  }, [enabled]);
-
-  if (!enabled) return null;
-
-  const identifier = user?.email?.split("@")[0] || user?.id?.slice(0, 8) || "viewer";
+  if (!enabled || !settings.enabled || !settings.logoUrl) return null;
 
   return (
     <div
-      className="absolute pointer-events-none z-20 select-none transition-all duration-[3000ms] ease-in-out"
-      style={{ left: `${position.x}%`, top: `${position.y}%` }}
+      className={`absolute pointer-events-none z-20 select-none ${POSITION_CLASSES[settings.position] || POSITION_CLASSES["bottom-right"]}`}
     >
-      <span className="text-[10px] font-mono text-foreground/10 rotate-[-15deg] block whitespace-nowrap">
-        {identifier} • StreamVault
-      </span>
+      <img
+        src={settings.logoUrl}
+        alt="Site Logo"
+        style={{
+          width: `${settings.size}px`,
+          height: "auto",
+          opacity: settings.opacity / 100,
+        }}
+        className="drop-shadow-sm"
+        draggable={false}
+      />
     </div>
   );
 };

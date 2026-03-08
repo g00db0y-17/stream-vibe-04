@@ -662,7 +662,71 @@ const AdminSettings = () => {
             <ToggleField label="Show Related Videos" description="Display related videos sidebar"
               checked={config.showRelatedVideos}
               onChange={() => setConfig({ ...config, showRelatedVideos: !config.showRelatedVideos })} />
-            <button className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
+
+            {/* Logo Overlay Section */}
+            <div className="rounded-xl border border-border bg-secondary/30 p-5 mt-6">
+              <h4 className="font-heading text-base font-bold text-foreground mb-3">🎬 Video Logo Overlay</h4>
+              <p className="text-xs text-muted-foreground mb-4">Display your site logo as a subtle overlay on the video player during playback.</p>
+
+              <ToggleField label="Logo Overlay Enabled" description="Show the site logo on the video player"
+                checked={config.logoOverlayEnabled}
+                onChange={() => setConfig({ ...config, logoOverlayEnabled: !config.logoOverlayEnabled })} />
+
+              {config.logoOverlayEnabled && (
+                <div className="space-y-4 mt-2">
+                  <div>
+                    <label className="text-sm font-medium text-foreground">Logo URL</label>
+                    <p className="text-xs text-muted-foreground">Enter the URL of your site logo image (PNG recommended for transparency)</p>
+                    <input type="text" value={config.logoOverlayUrl}
+                      onChange={(e) => setConfig({ ...config, logoOverlayUrl: e.target.value })}
+                      placeholder="https://example.com/logo.png"
+                      className="mt-1.5 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                    {config.logoOverlayUrl && (
+                      <div className="mt-2 flex items-center gap-3 rounded-lg bg-secondary p-3">
+                        <img src={config.logoOverlayUrl} alt="Logo preview" className="h-10 w-auto max-w-[120px] object-contain" 
+                          onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                        <span className="text-xs text-muted-foreground">Logo Preview</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-medium text-foreground">Logo Position</label>
+                    <select value={config.logoOverlayPosition}
+                      onChange={(e) => setConfig({ ...config, logoOverlayPosition: e.target.value })}
+                      className="mt-1.5 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary">
+                      <option value="top-left">Top Left</option>
+                      <option value="top-right">Top Right</option>
+                      <option value="bottom-left">Bottom Left</option>
+                      <option value="bottom-right">Bottom Right</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-medium text-foreground">Logo Size ({config.logoOverlaySize}px)</label>
+                    <input type="range" min={24} max={120} step={4} value={config.logoOverlaySize}
+                      onChange={(e) => setConfig({ ...config, logoOverlaySize: e.target.value })}
+                      className="mt-1.5 w-full accent-primary" />
+                    <div className="flex justify-between text-[10px] text-muted-foreground">
+                      <span>24px</span><span>120px</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-medium text-foreground">Logo Opacity ({config.logoOverlayOpacity}%)</label>
+                    <input type="range" min={10} max={100} step={5} value={config.logoOverlayOpacity}
+                      onChange={(e) => setConfig({ ...config, logoOverlayOpacity: e.target.value })}
+                      className="mt-1.5 w-full accent-primary" />
+                    <div className="flex justify-between text-[10px] text-muted-foreground">
+                      <span>10%</span><span>100%</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <button onClick={savePlayerSettings}
+              className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
               <Save className="h-4 w-4" /> Save Changes
             </button>
           </div>
