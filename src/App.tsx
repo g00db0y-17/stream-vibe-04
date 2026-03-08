@@ -40,7 +40,7 @@ import AdminMonetization from "./pages/admin/AdminMonetization";
 import AdminCopyright from "./pages/admin/AdminCopyright";
 import AdminSupport from "./pages/admin/AdminSupport";
 import AdminSettings from "./pages/admin/AdminSettings";
-import AdminPlaceholder from "./pages/admin/AdminPlaceholder";
+
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
