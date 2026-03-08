@@ -245,7 +245,53 @@ const Upload = () => {
             )}
           </div>
 
-          {/* Title */}
+          {/* AI Thumbnail Suggestions */}
+          {thumbEnabled && title.trim() && (
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <Sparkles className="h-4 w-4 text-primary" />
+                <label className="text-sm font-medium text-foreground">AI Thumbnail Suggestions</label>
+                <button
+                  type="button"
+                  disabled={thumbGenerating}
+                  onClick={async () => {
+                    const suggestions = await generateSuggestions(title, description, category);
+                    setThumbnailSuggestions(suggestions);
+                  }}
+                  className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/20 disabled:opacity-50"
+                >
+                  {thumbGenerating ? <Loader2 className="h-3 w-3 animate-spin" /> : "Generate Ideas"}
+                </button>
+              </div>
+              {thumbnailSuggestions.length > 0 && (
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {thumbnailSuggestions.map((s: any, i: number) => (
+                    <div key={i} className="rounded-lg border border-border bg-secondary/50 p-3">
+                      <p className="text-xs font-semibold text-foreground">{s.label}</p>
+                      <p className="mt-1 text-[10px] text-muted-foreground line-clamp-2">{s.prompt}</p>
+                      <p className="mt-1 text-[10px] text-primary">Colors: {s.colors}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* AI Moderation Warning */}
+          {moderationResult?.flagged && (
+            <div className="flex items-start gap-3 rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-4">
+              <Shield className="h-5 w-5 text-yellow-500 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-sm font-semibold text-foreground">AI Content Warning</p>
+                <p className="text-xs text-muted-foreground">
+                  Severity: {moderationResult.severity} — {moderationResult.reasons?.join(", ")}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {moderationResult.recommendation === "review" ? "This content will be sent for admin review after upload." : ""}
+                </p>
+              </div>
+            </div>
+          )}
           <div>
             <label className="mb-1.5 block text-sm font-medium text-foreground">Title *</label>
             <input
