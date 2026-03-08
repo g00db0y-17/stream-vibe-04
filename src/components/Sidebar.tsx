@@ -18,6 +18,7 @@ const mainLinks = [
   { icon: ShoppingCart, label: "Marketplace", href: "/marketplace" },
   { icon: GraduationCap, label: "Learning", href: "/learning" },
   { icon: Users, label: "Collaborate", href: "/collaboration" },
+  { icon: Crown, label: "Membership", href: "/membership" },
 ];
 
 const categoryLinks = [
