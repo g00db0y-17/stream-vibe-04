@@ -127,6 +127,7 @@ const App = () => (
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminDashboard />} />
               <Route path="users" element={<AdminUsers />} />
+              <Route path="users/edit/:userId" element={<AdminUserEdit />} />
               <Route path="users/affiliates" element={<AdminAffiliates />} />
               <Route path="users/profile-fields" element={<AdminProfileFields />} />
               <Route path="users/verification" element={<AdminVerificationReqs />} />
