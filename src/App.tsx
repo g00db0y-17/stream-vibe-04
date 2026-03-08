@@ -249,6 +249,7 @@ const App = () => (
               <Route path="payments/config" element={<AdminPaymentConfig />} />
               <Route path="payments/receipts" element={<AdminBankReceipts />} />
               <Route path="payments/requests" element={<AdminPaymentRequests />} />
+              <Route path="payments/withdrawals" element={<AdminWithdrawals />} />
               <Route path="payments/currencies" element={<AdminCurrencies />} />
               <Route path="ads" element={<AdminAds />} />
               <Route path="ads/video" element={<AdminVideoAds />} />
