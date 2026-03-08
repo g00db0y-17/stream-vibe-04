@@ -550,6 +550,13 @@ const Watch = () => {
               </div>
             )}
 
+            {/* Real-time reactions */}
+            {id && (
+              <div className="mt-4">
+                <VideoReactions videoId={id} />
+              </div>
+            )}
+
             {/* Comments */}
             <div className="mt-6">
               <h2 className="font-heading text-base font-bold text-foreground">{comments.length} Comments</h2>
