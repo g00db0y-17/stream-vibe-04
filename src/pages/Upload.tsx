@@ -137,7 +137,35 @@ const Upload = () => {
   return (
     <Layout>
       <div className="mx-auto max-w-2xl px-4 py-8">
-        <h1 className="mb-8 font-heading text-2xl font-bold text-foreground">Upload Video</h1>
+        <h1 className="mb-4 font-heading text-2xl font-bold text-foreground">Upload Content</h1>
+
+        {/* Type Selector */}
+        <div className="mb-6 flex gap-3">
+          <button
+            type="button"
+            onClick={() => setUploadType("video")}
+            className={`flex flex-1 items-center justify-center gap-2 rounded-xl border-2 p-4 text-sm font-semibold transition-colors ${
+              uploadType === "video"
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-border bg-secondary text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Film className="h-5 w-5" />
+            Video
+          </button>
+          <button
+            type="button"
+            onClick={() => setUploadType("short")}
+            className={`flex flex-1 items-center justify-center gap-2 rounded-xl border-2 p-4 text-sm font-semibold transition-colors ${
+              uploadType === "short"
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-border bg-secondary text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Zap className="h-5 w-5" />
+            Shorts
+          </button>
+        </div>
 
         <form onSubmit={handleUpload} className="space-y-6">
           {/* Video File */}
