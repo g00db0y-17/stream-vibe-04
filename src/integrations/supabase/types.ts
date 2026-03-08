@@ -675,6 +675,69 @@ export type Database = {
         }
         Relationships: []
       }
+      user_badges: {
+        Row: {
+          badge_icon: string
+          badge_key: string
+          badge_name: string
+          earned_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          badge_icon?: string
+          badge_key: string
+          badge_name: string
+          earned_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          badge_icon?: string
+          badge_key?: string
+          badge_name?: string
+          earned_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_points: {
+        Row: {
+          comment_count: number
+          id: string
+          level: number
+          like_count: number
+          points: number
+          share_count: number
+          updated_at: string
+          user_id: string
+          watch_count: number
+        }
+        Insert: {
+          comment_count?: number
+          id?: string
+          level?: number
+          like_count?: number
+          points?: number
+          share_count?: number
+          updated_at?: string
+          user_id: string
+          watch_count?: number
+        }
+        Update: {
+          comment_count?: number
+          id?: string
+          level?: number
+          like_count?: number
+          points?: number
+          share_count?: number
+          updated_at?: string
+          user_id?: string
+          watch_count?: number
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -737,6 +800,41 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      video_chapters: {
+        Row: {
+          created_at: string
+          id: string
+          is_ai_generated: boolean
+          timestamp_seconds: number
+          title: string
+          video_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_ai_generated?: boolean
+          timestamp_seconds?: number
+          title: string
+          video_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_ai_generated?: boolean
+          timestamp_seconds?: number
+          title?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_chapters_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       video_comments: {
         Row: {
