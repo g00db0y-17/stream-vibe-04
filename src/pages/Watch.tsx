@@ -303,11 +303,33 @@ const Watch = () => {
                   <ThumbsDown className={`h-4 w-4 ${userReaction === "dislike" ? "fill-current" : ""}`} />
                   {dislikeCount > 0 ? dislikeCount.toLocaleString() : ""}
                 </button>
-                <button className="hidden items-center gap-1.5 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted sm:flex">
-                  <Share2 className="h-4 w-4" /> Share
+                <button
+                  onClick={async () => {
+                    if (!user) { toast.error("লগইন করুন"); navigate("/login"); return; }
+                    if (inWatchLater) {
+                      await supabase.from("watch_later").delete().eq("user_id", user.id).eq("video_id", id);
+                      setInWatchLater(false);
+                      toast.success("Watch Later থেকে সরানো হয়েছে");
+                    } else {
+                      await supabase.from("watch_later").insert({ user_id: user.id, video_id: id });
+                      setInWatchLater(true);
+                      toast.success("Watch Later এ যোগ হয়েছে");
+                    }
+                  }}
+                  className={`hidden items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors sm:flex ${
+                    inWatchLater ? "bg-primary/20 text-primary" : "bg-secondary text-secondary-foreground hover:bg-muted"
+                  }`}
+                >
+                  <Clock className={`h-4 w-4 ${inWatchLater ? "fill-current" : ""}`} /> {inWatchLater ? "Saved" : "Watch Later"}
                 </button>
-                <button className="hidden items-center gap-1.5 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted sm:flex">
-                  <BookmarkPlus className="h-4 w-4" /> Save
+                <button
+                  onClick={() => {
+                    if (!user) { toast.error("লগইন করুন"); navigate("/login"); return; }
+                    setShowPlaylistModal(true);
+                  }}
+                  className="hidden items-center gap-1.5 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted sm:flex"
+                >
+                  <ListVideo className="h-4 w-4" /> Playlist
                 </button>
                 {user && (
                   <button onClick={() => setShowReport(!showReport)} className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-destructive/20 hover:text-destructive">
