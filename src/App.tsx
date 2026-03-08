@@ -153,6 +153,7 @@ import StudioViewerLoyalty from "./pages/studio/StudioViewerLoyalty";
 import AdminGrowthFeatures from "./pages/admin/AdminGrowthFeatures";
 import StudioWallet from "./pages/studio/StudioWallet";
 import AdminWithdrawals from "./pages/admin/AdminWithdrawals";
+import AdminEngagementSystems from "./pages/admin/AdminEngagementSystems";
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
@@ -308,6 +309,7 @@ const App = () => (
               <Route path="report-moderation" element={<AdminReportModeration />} />
               <Route path="health-dashboard" element={<AdminHealthDashboard />} />
               <Route path="growth-features" element={<AdminGrowthFeatures />} />
+              <Route path="engagement-systems" element={<AdminEngagementSystems />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

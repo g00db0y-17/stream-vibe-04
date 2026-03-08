@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Flame, Sparkles, Loader2 } from "lucide-react";
 import Layout from "@/components/Layout";
@@ -8,6 +8,8 @@ import { categories, type Video } from "@/data/mockVideos";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAIRecommendations, useAISearch } from "@/hooks/useAIFeatures";
+
+const PAGE_SIZE = 16;
 
 const formatTimeAgo = (dateStr: string) => {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -49,6 +51,11 @@ const Index = () => {
   const [recommendedVideos, setRecommendedVideos] = useState<Video[]>([]);
   const [aiSearchResults, setAiSearchResults] = useState<Video[] | null>(null);
   const [aiSearching, setAiSearching] = useState(false);
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [profileMap, setProfileMap] = useState<Record<string, any>>({});
+  const observerRef = useRef<IntersectionObserver | null>(null);
   const { user } = useAuth();
   const { recommendedIds, loading: recsLoading, enabled: recsEnabled } = useAIRecommendations(user?.id);
   const { search: aiSearch, enabled: searchEnabled } = useAISearch();
@@ -57,10 +64,11 @@ const Index = () => {
     setSelectedCategory(categoryParam);
   }, [categoryParam]);
 
+  // Initial fetch
   useEffect(() => {
     const fetchVideos = async () => {
       const [allRes, trendingRes] = await Promise.all([
-        supabase.from("videos").select("*").eq("status", "published").order("created_at", { ascending: false }),
+        supabase.from("videos").select("*").eq("status", "published").order("created_at", { ascending: false }).range(0, PAGE_SIZE - 1),
         supabase.from("videos").select("*").eq("status", "published").order("views", { ascending: false }).limit(8),
       ]);
 
@@ -70,13 +78,60 @@ const Index = () => {
       const { data: profiles } = userIds.length > 0
         ? await supabase.from("profiles").select("*").in("user_id", userIds)
         : { data: [] };
-      const profileMap = Object.fromEntries((profiles || []).map((p) => [p.user_id, p]));
+      const pMap = Object.fromEntries((profiles || []).map((p) => [p.user_id, p]));
+      setProfileMap(pMap);
 
-      setDbVideos(allData.map((v) => mapVideo(v, profileMap)));
-      setTrendingVideos(trendData.map((v) => mapVideo(v, profileMap)));
+      setDbVideos(allData.map((v) => mapVideo(v, pMap)));
+      setTrendingVideos(trendData.map((v) => mapVideo(v, pMap)));
+      setHasMore(allData.length === PAGE_SIZE);
+      setPage(1);
     };
     fetchVideos();
   }, []);
+
+  // Load more for infinite scroll
+  const loadMore = useCallback(async () => {
+    if (loadingMore || !hasMore || searchQuery) return;
+    setLoadingMore(true);
+    const from = page * PAGE_SIZE;
+    const to = from + PAGE_SIZE - 1;
+    
+    let query = supabase.from("videos").select("*").eq("status", "published").order("created_at", { ascending: false }).range(from, to);
+    if (selectedCategory !== "All") {
+      query = query.eq("category", selectedCategory);
+    }
+    
+    const { data } = await query;
+    const newVideos = data || [];
+    
+    if (newVideos.length > 0) {
+      // Fetch profiles for new user_ids
+      const newUserIds = [...new Set(newVideos.map(v => v.user_id).filter(id => !profileMap[id]))];
+      let updatedMap = { ...profileMap };
+      if (newUserIds.length > 0) {
+        const { data: newProfiles } = await supabase.from("profiles").select("*").in("user_id", newUserIds);
+        (newProfiles || []).forEach(p => { updatedMap[p.user_id] = p; });
+        setProfileMap(updatedMap);
+      }
+      
+      setDbVideos(prev => [...prev, ...newVideos.map(v => mapVideo(v, updatedMap))]);
+    }
+    
+    setHasMore(newVideos.length === PAGE_SIZE);
+    setPage(prev => prev + 1);
+    setLoadingMore(false);
+  }, [page, hasMore, loadingMore, searchQuery, selectedCategory, profileMap]);
+
+  // Infinite scroll observer
+  const lastVideoRef = useCallback((node: HTMLDivElement | null) => {
+    if (observerRef.current) observerRef.current.disconnect();
+    observerRef.current = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && hasMore && !loadingMore) {
+        loadMore();
+      }
+    }, { threshold: 0.1 });
+    if (node) observerRef.current.observe(node);
+  }, [hasMore, loadingMore, loadMore]);
 
   // Build recommended videos from AI IDs
   useEffect(() => {
@@ -110,9 +165,7 @@ const Index = () => {
   }, [searchQuery, searchEnabled, dbVideos]);
 
   const filteredVideos = useMemo(() => {
-    // If AI search returned results, use those
     if (aiSearchResults && searchQuery) return aiSearchResults;
-    
     let videos = dbVideos;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
@@ -195,13 +248,29 @@ const Index = () => {
         {filteredVideos.length > 0 ? (
           <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredVideos.map((video, i) => (
-              <VideoCard key={video.id} video={video} index={i} />
+              <div key={video.id} ref={i === filteredVideos.length - 1 ? lastVideoRef : undefined}>
+                <VideoCard video={video} index={i} />
+              </div>
             ))}
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-20">
             <p className="text-lg font-medium text-muted-foreground">No videos found</p>
             <p className="mt-1 text-sm text-muted-foreground">Try a different search or category</p>
+          </div>
+        )}
+
+        {/* Loading indicator for infinite scroll */}
+        {loadingMore && (
+          <div className="flex items-center justify-center py-8">
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+            <span className="ml-2 text-sm text-muted-foreground">Loading more videos...</span>
+          </div>
+        )}
+        
+        {!hasMore && filteredVideos.length > PAGE_SIZE && (
+          <div className="flex items-center justify-center py-8">
+            <p className="text-sm text-muted-foreground">You've seen all the videos! 🎬</p>
           </div>
         )}
       </div>
