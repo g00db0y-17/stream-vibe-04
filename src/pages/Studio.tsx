@@ -4,7 +4,8 @@ import {
   LayoutDashboard, Film, BarChart3, DollarSign, Users, Subtitles, 
   ShieldCheck, Paintbrush, Music, Settings, MessageSquare, Menu, Upload, ChevronLeft, BadgeCheck, Lightbulb,
   FlaskConical, Handshake, ShieldAlert, Sparkles, Languages, BookOpen, Scissors, Heart, Trophy, Mail, Rocket,
-  Store, Video, Crown, Bell, Medal, Compass, Briefcase, Brain, Wallet
+  Store, Video, Crown, Bell, Medal, Compass, Briefcase, Brain, Wallet,
+  GraduationCap, CalendarClock, Megaphone, Clapperboard, Wand2, Scissors as ScissorsIcon, Gift
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -42,6 +43,13 @@ const studioLinks = [
   { icon: Compass, label: "VR & 360°", href: "/studio/vr-video" },
   { icon: Briefcase, label: "Job Board", href: "/studio/job-board" },
   { icon: Brain, label: "Sentiment AI", href: "/studio/sentiment-ai" },
+  { icon: GraduationCap, label: "Creator Academy", href: "/studio/creator-academy" },
+  { icon: CalendarClock, label: "Content Scheduler", href: "/studio/content-scheduler" },
+  { icon: Megaphone, label: "Community Posts", href: "/studio/community-posts" },
+  { icon: Clapperboard, label: "Premiere", href: "/studio/premiere" },
+  { icon: Wand2, label: "AI Enhancer", href: "/studio/ai-enhancer" },
+  { icon: ScissorsIcon, label: "Clip Generator", href: "/studio/clip-generator" },
+  { icon: Gift, label: "Viewer Loyalty", href: "/studio/viewer-loyalty" },
 ];
 
 const bottomLinks = [

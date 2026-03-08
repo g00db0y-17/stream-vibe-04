@@ -143,6 +143,14 @@ import AdminCategoryTags from "./pages/admin/AdminCategoryTags";
 import AdminReportModeration from "./pages/admin/AdminReportModeration";
 import AdminHealthDashboard from "./pages/admin/AdminHealthDashboard";
 import AdvancedSearch from "./pages/AdvancedSearch";
+import StudioCreatorAcademy from "./pages/studio/StudioCreatorAcademy";
+import StudioContentScheduler from "./pages/studio/StudioContentScheduler";
+import StudioCommunityPosts from "./pages/studio/StudioCommunityPosts";
+import StudioPremiere from "./pages/studio/StudioPremiere";
+import StudioAIEnhancer from "./pages/studio/StudioAIEnhancer";
+import StudioClipGenerator from "./pages/studio/StudioClipGenerator";
+import StudioViewerLoyalty from "./pages/studio/StudioViewerLoyalty";
+import AdminGrowthFeatures from "./pages/admin/AdminGrowthFeatures";
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
@@ -209,7 +217,13 @@ const App = () => (
               <Route path="talent-ranking" element={<StudioTalentRanking />} />
               <Route path="vr-video" element={<StudioVRVideo />} />
               <Route path="job-board" element={<StudioJobBoard />} />
-              <Route path="sentiment-ai" element={<StudioSentimentAI />} />
+              <Route path="creator-academy" element={<StudioCreatorAcademy />} />
+              <Route path="content-scheduler" element={<StudioContentScheduler />} />
+              <Route path="community-posts" element={<StudioCommunityPosts />} />
+              <Route path="premiere" element={<StudioPremiere />} />
+              <Route path="ai-enhancer" element={<StudioAIEnhancer />} />
+              <Route path="clip-generator" element={<StudioClipGenerator />} />
+              <Route path="viewer-loyalty" element={<StudioViewerLoyalty />} />
             </Route>
 
             {/* Admin */}
@@ -289,6 +303,7 @@ const App = () => (
               <Route path="category-tags" element={<AdminCategoryTags />} />
               <Route path="report-moderation" element={<AdminReportModeration />} />
               <Route path="health-dashboard" element={<AdminHealthDashboard />} />
+              <Route path="growth-features" element={<AdminGrowthFeatures />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
