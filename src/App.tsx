@@ -54,8 +54,8 @@ const AdminMonetizationReqs = () => <AdminPlaceholder title="Manage Monetization
 const AdminRoles = () => <AdminPlaceholder title="User Roles & Permissions" description="Create and manage user roles with granular permissions" />;
 const AdminUserActivity = () => <AdminPlaceholder title="User Activity Logs" description="Track user login history, actions, and security events" />;
 const AdminUserReports = () => <AdminPlaceholder title="User Reports" description="View reports filed against users for violations" />;
-const AdminReportedVideos = () => <AdminPlaceholder title="Reported Videos" description="Review reported video content" />;
-const AdminPendingVideos = () => <AdminPlaceholder title="Pending Review" description="Videos awaiting moderation" />;
+const AdminVideoComments = () => <AdminPlaceholder title="Manage Video Comments" description="Review, moderate and delete video comments across the platform" />;
+const AdminImportVideos = () => <AdminPlaceholder title="Import Videos" description="Bulk import videos from YouTube, Vimeo or external URLs" />;
 const AdminMovies = () => <AdminPlaceholder title="Movies" description="Manage movie content library" />;
 const AdminArticles = () => <AdminPlaceholder title="Articles" description="Manage blog posts and articles" />;
 const AdminCategories = () => <AdminPlaceholder title="Categories" description="Manage content categories" />;
@@ -116,8 +116,8 @@ const App = () => (
               <Route path="users/activity" element={<AdminUserActivity />} />
               <Route path="users/reports" element={<AdminUserReports />} />
               <Route path="videos" element={<AdminVideos />} />
-              <Route path="videos/reported" element={<AdminReportedVideos />} />
-              <Route path="videos/pending" element={<AdminPendingVideos />} />
+              <Route path="videos/comments" element={<AdminVideoComments />} />
+              <Route path="videos/import" element={<AdminImportVideos />} />
               <Route path="monetization" element={<AdminMonetization />} />
               <Route path="payments/config" element={<AdminPaymentConfig />} />
               <Route path="payments/receipts" element={<AdminBankReceipts />} />

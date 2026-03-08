@@ -54,9 +54,9 @@ const adminLinks: NavItem[] = [
   },
   {
     icon: Film, label: "Videos", children: [
-      { label: "All Videos", href: "/admin/videos" },
-      { label: "Reported Videos", href: "/admin/videos/reported" },
-      { label: "Pending Review", href: "/admin/videos/pending" },
+      { label: "Manage Videos", href: "/admin/videos" },
+      { label: "Manage Video Comments", href: "/admin/videos/comments" },
+      { label: "Import Videos", href: "/admin/videos/import" },
     ]
   },
   { icon: Clapperboard, label: "Movies", href: "/admin/movies" },
