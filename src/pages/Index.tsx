@@ -12,7 +12,7 @@ const Index = () => {
   const [selectedCategory, setSelectedCategory] = useState(categoryParam);
 
   // Sync category from URL changes (e.g., sidebar clicks)
-  React.useEffect(() => {
+  useEffect(() => {
     setSelectedCategory(categoryParam);
   }, [categoryParam]);
 
