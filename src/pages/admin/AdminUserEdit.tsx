@@ -375,6 +375,8 @@ const MonetizationTab = ({ userId }: { userId: string | undefined }) => {
     const fetch = async () => {
       if (!userId) return;
       const { data } = await supabase.from("monetization").select("*").eq("user_id", userId).single();
+      const { data: prof } = await supabase.from("profiles").select("bkash_number,nagad_number,paypal_email,binance_id,bank_name,bank_account_number").eq("user_id", userId).single();
+      if (prof) setPayoutInfo(prof);
       if (data) {
         setMonetization(data);
         setIsMonetized(data.is_monetized);
