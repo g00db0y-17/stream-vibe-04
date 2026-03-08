@@ -137,6 +137,12 @@ import StudioJobBoard from "./pages/studio/StudioJobBoard";
 import StudioSentimentAI from "./pages/studio/StudioSentimentAI";
 import AdminEcosystemFeatures from "./pages/admin/AdminEcosystemFeatures";
 import StudioBilling from "./pages/studio/StudioBilling";
+import AdminPlatformManagement from "./pages/admin/AdminPlatformManagement";
+import AdminMobileAPI from "./pages/admin/AdminMobileAPI";
+import AdminCategoryTags from "./pages/admin/AdminCategoryTags";
+import AdminReportModeration from "./pages/admin/AdminReportModeration";
+import AdminHealthDashboard from "./pages/admin/AdminHealthDashboard";
+import AdvancedSearch from "./pages/AdvancedSearch";
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
