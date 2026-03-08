@@ -346,6 +346,16 @@ const Watch = () => {
                     <Flag className="h-4 w-4" />
                   </button>
                 )}
+                {features.watch_party && (
+                  <Link to={`/create-watch-party`} className="hidden items-center gap-1.5 rounded-full bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted sm:flex">
+                    <Users className="h-4 w-4" /> Watch Party
+                  </Link>
+                )}
+                {features.creator_crowdfunding && videoOwnerId && user?.id !== videoOwnerId && (
+                  <button onClick={() => setShowDonate(true)} className="hidden items-center gap-1.5 rounded-full bg-pink-500/10 px-3 py-2 text-sm font-medium text-pink-500 transition-colors hover:bg-pink-500/20 sm:flex">
+                    <Heart className="h-4 w-4" /> Support
+                  </button>
+                )}
                 <button className="flex items-center justify-center rounded-full bg-secondary p-2 text-secondary-foreground transition-colors hover:bg-muted">
                   <MoreHorizontal className="h-4 w-4" />
                 </button>
