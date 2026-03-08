@@ -289,7 +289,7 @@ const Upload = () => {
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             <UploadIcon className="h-4 w-4" />
-            {uploading ? "Uploading..." : "Upload Video"}
+            {uploading ? "Uploading..." : uploadType === "short" ? "Upload Short" : "Upload Video"}
           </button>
         </form>
       </div>
