@@ -128,6 +128,7 @@ const App = () => (
               <Route path="copyright" element={<StudioCopyright />} />
               <Route path="support" element={<StudioSupport />} />
               <Route path="settings" element={<StudioSettings />} />
+              <Route path="verification" element={<StudioVerification />} />
             </Route>
 
             {/* Admin */}
