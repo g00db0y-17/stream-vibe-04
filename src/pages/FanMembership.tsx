@@ -268,7 +268,7 @@ const FanMembership = () => {
           <div className="rounded-xl border border-border bg-card p-4 text-center">
             <DollarSign className="mx-auto h-6 w-6 text-violet-500" />
             <p className="mt-1 text-xl font-bold text-foreground">
-              ${myPayments.filter((p: any) => p.status === "approved").reduce((s: number, p: any) => s + Number(p.amount), 0).toFixed(2)}
+              {formatCurrency(myPayments.filter((p: any) => p.status === "approved").reduce((s: number, p: any) => s + Number(p.amount), 0))}
             </p>
             <p className="text-xs text-muted-foreground">Total Spent</p>
           </div>
