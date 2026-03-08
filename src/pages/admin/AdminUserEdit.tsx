@@ -359,8 +359,8 @@ const SelectField = ({ label, value, onChange, options }: { label: string; value
 );
 
 const MonetizationTab = ({ userId }: { userId: string | undefined }) => {
+  const [payoutInfo, setPayoutInfo] = useState<any>({});
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [monetization, setMonetization] = useState<any>(null);
   const [isMonetized, setIsMonetized] = useState(false);
   const [isSuspended, setIsSuspended] = useState(false);
