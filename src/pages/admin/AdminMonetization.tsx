@@ -11,7 +11,7 @@ const AdminMonetization = () => {
   const [profiles, setProfiles] = useState<any[]>([]);
   const [payments, setPayments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"channels" | "payments" | "send">("channels");
+  const [activeTab, setActiveTab] = useState<"channels" | "payments" | "send" | "codes">("channels");
   const [search, setSearch] = useState("");
 
   // Send payment form
