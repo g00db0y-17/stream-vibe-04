@@ -150,7 +150,7 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt, videoId, onTimeUpdate }:
     const onPlay = () => setPlaying(true);
     const onPause = () => setPlaying(false);
 
-    v.addEventListener("timeupdate", onTimeUpdate);
+    v.addEventListener("timeupdate", handleTimeUpdate);
     v.addEventListener("durationchange", onDurationChange);
     v.addEventListener("progress", onProgress);
     v.addEventListener("ended", onEnded);
