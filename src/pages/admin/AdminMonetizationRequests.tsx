@@ -30,16 +30,25 @@ const AdminMonetizationRequests = () => {
 
   const getProfile = (userId: string) => profiles.find((p) => p.user_id === userId);
 
+  const generateCode = () => {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    let code = "SV-";
+    for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+  };
+
   const handleApprove = async (userId: string) => {
+    const uniqueCode = generateCode();
     const { error } = await supabase.from("monetization").update({
       application_status: "approved",
-      is_monetized: true,
+      monetization_code: uniqueCode,
+      code_sent_at: new Date().toISOString(),
     } as any).eq("user_id", userId);
     if (!error) {
       setRequests((prev) => prev.map((r) =>
-        r.user_id === userId ? { ...r, application_status: "approved", is_monetized: true } : r
+        r.user_id === userId ? { ...r, application_status: "approved", monetization_code: uniqueCode } : r
       ));
-      toast.success("✅ Monetization request approved!");
+      toast.success(`✅ Approved! Code: ${uniqueCode} — এই কোডটি user কে পাঠান।`);
     } else {
       toast.error("Failed to approve");
     }
