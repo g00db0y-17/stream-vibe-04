@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Search, Pencil, Trash2, Grid3x3, BadgeCheck, ChevronUp, ChevronDown, Home, Users } from "lucide-react";
+import { Search, Pencil, Trash2, Grid3x3, BadgeCheck, ChevronUp, ChevronDown, Home, Users, X, Shield } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Link, useNavigate } from "react-router-dom";
