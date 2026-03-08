@@ -153,6 +153,7 @@ import StudioViewerLoyalty from "./pages/studio/StudioViewerLoyalty";
 import AdminGrowthFeatures from "./pages/admin/AdminGrowthFeatures";
 import StudioWallet from "./pages/studio/StudioWallet";
 import AdminWithdrawals from "./pages/admin/AdminWithdrawals";
+import AdminEngagementSystems from "./pages/admin/AdminEngagementSystems";
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
