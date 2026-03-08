@@ -188,7 +188,18 @@ const VideoPlayer = ({ src, poster, title, subtitleVtt }: VideoPlayerProps) => {
         muted
         playsInline
         className="h-full w-full object-contain"
-      />
+        crossOrigin="anonymous"
+      >
+        {subtitleVtt && (
+          <track
+            kind="subtitles"
+            src={`data:text/vtt;charset=utf-8,${encodeURIComponent(subtitleVtt)}`}
+            srcLang="en"
+            label="AI Subtitles"
+            default
+          />
+        )}
+      </video>
 
       {/* Controls overlay */}
       <div
