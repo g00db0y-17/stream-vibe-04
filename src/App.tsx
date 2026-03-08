@@ -134,6 +134,10 @@ const App = () => (
             <Route path="/create-watch-party" element={<CreateWatchParty />} />
             <Route path="/playlists" element={<Playlists />} />
             <Route path="/playlist/:id" element={<PlaylistView />} />
+            <Route path="/mood-feed" element={<MoodFeed />} />
+            <Route path="/marketplace" element={<Marketplace />} />
+            <Route path="/learning" element={<InteractiveLearning />} />
+            <Route path="/collaboration" element={<CollaborationStudio />} />
 
             {/* Studio */}
             <Route path="/studio" element={<StudioLayout />}>
