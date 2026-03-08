@@ -134,6 +134,28 @@ const AdminMonetization = () => {
     toast.success(`Payment ${status}`);
   };
 
+  const generateCode = () => {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    let code = "MON-";
+    for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+  };
+
+  const sendCodeToUser = async (userId: string) => {
+    const code = generateCode();
+    const { error } = await supabase.from("monetization").update({
+      monetization_code: code,
+      code_sent_at: new Date().toISOString(),
+      code_verified: false,
+    } as any).eq("user_id", userId);
+    if (!error) {
+      setRecords((prev) => prev.map((r) => r.user_id === userId ? { ...r, monetization_code: code, code_sent_at: new Date().toISOString(), code_verified: false } : r));
+      toast.success(`Code generated: ${code}. এই কোডটি user কে পোস্ট অফিসে পাঠান।`);
+    } else {
+      toast.error("Code generation failed");
+    }
+  };
+
   const filteredRecords = search
     ? records.filter((r) => {
         const p = getProfile(r.user_id);
