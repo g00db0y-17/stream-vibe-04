@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Users, Video, Settings, BadgeCheck } from "lucide-react";
+import { Users, Video, Settings, BadgeCheck, Heart } from "lucide-react";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
+import DonateModal from "@/components/DonateModal";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
 
 interface ChannelProfile {
   user_id: string;
