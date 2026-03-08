@@ -62,31 +62,46 @@ const StudioMonetization = () => {
   };
 
   const handleApply = async () => {
-    if (!user || !applyForm.channel_name.trim() || !applyForm.secret_code.trim()) {
-      toast.error("সব ফিল্ড পূরণ করুন");
+    if (!user || !applyForm.channel_name.trim()) {
+      toast.error("Channel name দিন");
       return;
     }
     setSubmitting(true);
-    
-    // Check per-user monetization code
-    const { data: monData } = await supabase
-      .from("monetization").select("*").eq("user_id", user.id).maybeSingle();
-    
-    if (!monData || !monData.monetization_code || (monData as any).monetization_code !== applyForm.secret_code) {
-      toast.error("Invalid secret code! আপনার জন্য পাঠানো সঠিক কোডটি দিন।");
-      setSubmitting(false);
-      return;
-    }
 
-    const { error } = await supabase.from("monetization").update({
-      is_monetized: true, application_status: "approved", application_date: new Date().toISOString(),
-      channel_name: applyForm.channel_name, channel_description: applyForm.channel_description, content_type: applyForm.content_type,
-      code_verified: true,
-    } as any).eq("user_id", user.id);
-    if (!error) {
-      setMonetization({ ...monetization, is_monetized: true, application_status: "approved", code_verified: true });
-      setShowApplyForm(false);
-      toast.success("🎉 Monetization activated successfully!");
+    // If user has a code (approved), verify it
+    if (monetization?.application_status === "approved" && monetization?.monetization_code) {
+      if (applyForm.secret_code !== monetization.monetization_code) {
+        toast.error("Invalid code! সঠিক কোডটি দিন।");
+        setSubmitting(false);
+        return;
+      }
+      // Code matches - activate monetization
+      const { error } = await supabase.from("monetization").update({
+        is_monetized: true,
+        code_verified: true,
+        channel_name: applyForm.channel_name,
+        channel_description: applyForm.channel_description,
+        content_type: applyForm.content_type,
+      } as any).eq("user_id", user.id);
+      if (!error) {
+        setMonetization({ ...monetization, is_monetized: true, code_verified: true });
+        setShowApplyForm(false);
+        toast.success("🎉 Monetization activated!");
+      }
+    } else {
+      // Submit application as pending
+      const { error } = await supabase.from("monetization").update({
+        application_status: "pending",
+        application_date: new Date().toISOString(),
+        channel_name: applyForm.channel_name,
+        channel_description: applyForm.channel_description,
+        content_type: applyForm.content_type,
+      } as any).eq("user_id", user.id);
+      if (!error) {
+        setMonetization({ ...monetization, application_status: "pending" });
+        setShowApplyForm(false);
+        toast.success("আবেদন জমা হয়েছে! Admin review করবে।");
+      }
     }
     setSubmitting(false);
   };
