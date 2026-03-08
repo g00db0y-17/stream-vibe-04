@@ -51,7 +51,7 @@ const AdminAffiliates = () => <AdminPlaceholder title="Affiliates Settings" desc
 const AdminProfileFields = () => <AdminPlaceholder title="Manage Custom Profile Fields" description="Add custom fields to user profiles (location, social links, etc.)" />;
 const AdminVerificationReqs = () => <AdminPlaceholder title="Manage Verification Requests" description="Review and approve/reject creator verification badge requests" />;
 const AdminMonetizationReqs = () => <AdminPlaceholder title="Manage Monetization Requests" description="Review pending monetization applications from creators" />;
-const AdminRoles = () => <AdminPlaceholder title="User Roles & Permissions" description="Create and manage user roles with granular permissions" />;
+import AdminRolesPage from "./pages/admin/AdminRoles";
 const AdminUserActivity = () => <AdminPlaceholder title="User Activity Logs" description="Track user login history, actions, and security events" />;
 const AdminUserReports = () => <AdminPlaceholder title="User Reports" description="View reports filed against users for violations" />;
 const AdminVideoComments = () => <AdminPlaceholder title="Manage Video Comments" description="Review, moderate and delete video comments across the platform" />;
@@ -129,7 +129,7 @@ const App = () => (
               <Route path="users/verification" element={<AdminVerificationReqs />} />
               <Route path="users/monetization-requests" element={<AdminMonetizationReqs />} />
               <Route path="users/banned" element={<AdminBannedUsers />} />
-              <Route path="users/roles" element={<AdminRoles />} />
+              <Route path="users/roles" element={<AdminRolesPage />} />
               <Route path="users/activity" element={<AdminUserActivity />} />
               <Route path="users/reports" element={<AdminUserReports />} />
               <Route path="videos" element={<AdminVideos />} />
