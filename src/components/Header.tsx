@@ -74,6 +74,9 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
       {/* Voice Control */}
       <VoiceControl onCommand={handleVoiceCommand} enabled={features.voice_control} />
 
+      {/* Gamification Widget */}
+      <GamificationWidget enabled={features.gamification} />
+
       {/* Mobile search toggle */}
       <button onClick={() => setSearchOpen(!searchOpen)} className="rounded-full p-2 transition-colors hover:bg-secondary md:hidden">
         <Search className="h-5 w-5 text-foreground" />
