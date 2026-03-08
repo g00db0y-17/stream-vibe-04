@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Upload as UploadIcon, Film, Image, X, Zap } from "lucide-react";
+import { Upload as UploadIcon, Film, Image, X, Zap, Sparkles, Shield, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import Layout from "@/components/Layout";
 import { useToast } from "@/hooks/use-toast";
 import { categories } from "@/data/mockVideos";
+import { useAIModeration, useAIThumbnail } from "@/hooks/useAIFeatures";
 
 const formatDuration = (seconds: number): string => {
   const h = Math.floor(seconds / 3600);
