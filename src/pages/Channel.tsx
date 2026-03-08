@@ -26,6 +26,8 @@ const Channel = () => {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [activeTab, setActiveTab] = useState<"home" | "videos" | "popular" | "about">("home");
   const [loading, setLoading] = useState(true);
+  const [showDonate, setShowDonate] = useState(false);
+  const { features } = useAdvancedFeatures();
 
   const isOwner = user?.id === userId;
 
