@@ -99,6 +99,9 @@ import AdminBackup from "./pages/admin/AdminBackup";
 import AdminPlatformConfig from "./pages/admin/AdminPlatformConfig";
 import AdminAISettings from "./pages/admin/AdminAISettings";
 import AdminAdvancedFeatures from "./pages/admin/AdminAdvancedFeatures";
+import AdminSecuritySettings from "./pages/admin/AdminSecuritySettings";
+import AdminActivityDashboard from "./pages/admin/AdminActivityDashboard";
+import AdminDeviceManagement from "./pages/admin/AdminDeviceManagement";
 import WatchParty from "./pages/WatchParty";
 import CreateWatchParty from "./pages/CreateWatchParty";
 
@@ -206,6 +209,9 @@ const App = () => (
               <Route path="backup" element={<AdminBackup />} />
               <Route path="ai-settings" element={<AdminAISettings />} />
               <Route path="advanced-features" element={<AdminAdvancedFeatures />} />
+              <Route path="security" element={<AdminSecuritySettings />} />
+              <Route path="security/activity-logs" element={<AdminActivityDashboard />} />
+              <Route path="security/devices" element={<AdminDeviceManagement />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
