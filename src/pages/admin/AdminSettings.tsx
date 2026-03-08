@@ -63,11 +63,27 @@ const AdminSettings = () => {
     developerMode: false,
     developersApi: true,
     seoLinks: false,
+    historySystem: true,
+    popularChannels: true,
+    articleSystem: true,
+    showArticlesHome: true,
+    agePopup: false,
+    ageBlockTime: "1",
+    languageModal: false,
+    defaultLanguage: "English",
+    reportCopyright: true,
     // Login & Registration
     userRegistration: true,
     accountValidation: false,
     autoUsername: false,
     twoFactorAuth: true,
+    passwordComplexity: false,
+    rememberDevice: true,
+    recaptcha: false,
+    recaptchaKey: "",
+    preventBadLogin: false,
+    loginLimit: "4",
+    lockoutTime: "10",
   });
 
   useEffect(() => {
@@ -151,18 +167,51 @@ const AdminSettings = () => {
               <ToggleField label="Developer Mode" description="Turn on error reporting so developer can see errors."
                 checked={config.developerMode}
                 onChange={() => setConfig({ ...config, developerMode: !config.developerMode })} />
-              <ToggleField label="Developers (API System)" description="Show /developers page to all users for API requests."
-                checked={config.developersApi}
-                onChange={() => setConfig({ ...config, developersApi: !config.developersApi })} />
-              <ToggleField label="Maintenance Mode" description="Turn the whole site under Maintenance."
-                checked={config.maintenanceMode}
-                onChange={() => setConfig({ ...config, maintenanceMode: !config.maintenanceMode })} />
-              <ToggleField label="SEO Links" description="Enable SEO links E.g: site.com/this-is-a-video-_ID.html, this will improve your Google Ranking"
-                checked={config.seoLinks}
-                onChange={() => setConfig({ ...config, seoLinks: !config.seoLinks })} />
-              <ToggleField label="Enable Ads Integration" description="Show ads across the platform"
-                checked={config.adsEnabled}
-                onChange={() => setConfig({ ...config, adsEnabled: !config.adsEnabled })} />
+              <ToggleField label="History System" description="Users will be able to view their watched videos."
+                checked={config.historySystem}
+                onChange={() => setConfig({ ...config, historySystem: !config.historySystem })} />
+              <ToggleField label="Popular Channels" description="Show popular channels ranked by most subscribers."
+                checked={config.popularChannels}
+                onChange={() => setConfig({ ...config, popularChannels: !config.popularChannels })} />
+              <ToggleField label="Article System" description="Create articles in blog section."
+                checked={config.articleSystem}
+                onChange={() => setConfig({ ...config, articleSystem: !config.articleSystem })} />
+              <ToggleField label="Show Articles In Home Page" description="Articles will be seen in home page."
+                checked={config.showArticlesHome}
+                onChange={() => setConfig({ ...config, showArticlesHome: !config.showArticlesHome })} />
+              <ToggleField label="+18 Pop-up" description="Show +18 Pop-up when user access the site."
+                checked={config.agePopup}
+                onChange={() => setConfig({ ...config, agePopup: !config.agePopup })} />
+              {config.agePopup && (
+                <div className="py-4 border-b border-border">
+                  <label className="text-sm font-semibold text-foreground">+18 Block Time</label>
+                  <input type="number" value={config.ageBlockTime}
+                    onChange={(e) => setConfig({ ...config, ageBlockTime: e.target.value })}
+                    className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <p className="text-xs text-muted-foreground mt-1">Set the amount of hours to block a user which isn't above 18 years old.</p>
+                </div>
+              )}
+              <ToggleField label="Language Modal" description="Show language modal when user access the site."
+                checked={config.languageModal}
+                onChange={() => setConfig({ ...config, languageModal: !config.languageModal })} />
+              {config.languageModal && (
+                <div className="py-4 border-b border-border">
+                  <label className="text-sm font-semibold text-foreground">Default Language</label>
+                  <p className="text-xs text-muted-foreground">Choose the site default language.</p>
+                  <select value={config.defaultLanguage}
+                    onChange={(e) => setConfig({ ...config, defaultLanguage: e.target.value })}
+                    className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary">
+                    <option value="English">English</option>
+                    <option value="Bangla">বাংলা</option>
+                    <option value="Hindi">हिन्दी</option>
+                    <option value="Arabic">العربية</option>
+                    <option value="Spanish">Español</option>
+                  </select>
+                </div>
+              )}
+              <ToggleField label="Report Copyright" description="Allow users to create copyright takedown requests."
+                checked={config.reportCopyright}
+                onChange={() => setConfig({ ...config, reportCopyright: !config.reportCopyright })} />
             </div>
 
             {/* Right Column - Login & Registration */}
@@ -180,6 +229,55 @@ const AdminSettings = () => {
               <ToggleField label="Two-Factor Settings" description="Send confirmation code to email or SMS when user login."
                 checked={config.twoFactorAuth}
                 onChange={() => setConfig({ ...config, twoFactorAuth: !config.twoFactorAuth })} />
+              <ToggleField label="Password Complexity System" description="The system will require a powerful password on sign up, including letters, numbers and special characters."
+                checked={config.passwordComplexity}
+                onChange={() => setConfig({ ...config, passwordComplexity: !config.passwordComplexity })} />
+              <ToggleField label="Remember This Device" description="Remember this device in welcome page."
+                checked={config.rememberDevice}
+                onChange={() => setConfig({ ...config, rememberDevice: !config.rememberDevice })} />
+              <ToggleField label="Recaptcha" description="Enable reCaptcha to prevent spam."
+                checked={config.recaptcha}
+                onChange={() => setConfig({ ...config, recaptcha: !config.recaptcha })} />
+              {config.recaptcha && (
+                <div className="py-4 border-b border-border">
+                  <label className="text-sm font-semibold text-foreground">Recaptcha Key</label>
+                  <input type="text" value={config.recaptchaKey}
+                    onChange={(e) => setConfig({ ...config, recaptchaKey: e.target.value })}
+                    className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                </div>
+              )}
+              <ToggleField label="Prevent Bad Login Attempts" description="Enable this feature to track and stop brute-force attacks."
+                checked={config.preventBadLogin}
+                onChange={() => setConfig({ ...config, preventBadLogin: !config.preventBadLogin })} />
+              {config.preventBadLogin && (
+                <div className="py-4 border-b border-border space-y-3">
+                  <div>
+                    <label className="text-sm font-semibold text-foreground">Login Limit</label>
+                    <input type="number" value={config.loginLimit}
+                      onChange={(e) => setConfig({ ...config, loginLimit: e.target.value })}
+                      className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                    <p className="text-xs text-muted-foreground mt-1">How many times a user can try to login before a lockout?</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-semibold text-foreground">Lockout Time (In Minutes)</label>
+                    <input type="number" value={config.lockoutTime}
+                      onChange={(e) => setConfig({ ...config, lockoutTime: e.target.value })}
+                      className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                    <p className="text-xs text-muted-foreground mt-1">For how long should the user stay locked out?</p>
+                  </div>
+                </div>
+              )}
+
+              {/* User Configuration sub-section */}
+              <h3 className="font-heading text-lg font-bold text-foreground mt-6 mb-4 pt-4 border-t border-border">User Configuration</h3>
+              <InputField label="Platform Name" value={config.platformName}
+                onChange={(e: any) => setConfig({ ...config, platformName: e.target.value })}
+                description="The name of your streaming platform" />
+              <div className="mt-3">
+                <InputField label="Contact Email" value={config.contactEmail}
+                  onChange={(e: any) => setConfig({ ...config, contactEmail: e.target.value })}
+                  description="Primary contact email address" />
+              </div>
             </div>
 
             <div className="lg:col-span-2">
