@@ -70,6 +70,9 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
         </div>
       </form>
 
+      {/* Voice Control */}
+      <VoiceControl onCommand={handleVoiceCommand} enabled={features.voice_control} />
+
       {/* Mobile search toggle */}
       <button onClick={() => setSearchOpen(!searchOpen)} className="rounded-full p-2 transition-colors hover:bg-secondary md:hidden">
         <Search className="h-5 w-5 text-foreground" />
