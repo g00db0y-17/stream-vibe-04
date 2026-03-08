@@ -68,15 +68,14 @@ const Watch = () => {
       const profile = profileRes.data;
       setSubscriberCount(subCountRes.data || 0);
 
-      // Check if current user is subscribed
+      // Check if current user is subscribed & watch later
       if (user) {
-        const { data: subData } = await supabase
-          .from("channel_subscriptions")
-          .select("id")
-          .eq("subscriber_id", user.id)
-          .eq("channel_id", data.user_id)
-          .maybeSingle();
-        setIsSubscribed(!!subData);
+        const [subRes, wlRes] = await Promise.all([
+          supabase.from("channel_subscriptions").select("id").eq("subscriber_id", user.id).eq("channel_id", data.user_id).maybeSingle(),
+          supabase.from("watch_later").select("id").eq("user_id", user.id).eq("video_id", id).maybeSingle(),
+        ]);
+        setIsSubscribed(!!subRes.data);
+        setInWatchLater(!!wlRes.data);
       }
 
       setVideo({
