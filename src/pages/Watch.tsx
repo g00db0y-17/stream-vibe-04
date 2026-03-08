@@ -54,11 +54,12 @@ const Watch = () => {
     const fetchVideo = async () => {
       const { data } = await supabase
         .from("videos")
-        .select("*, profiles!videos_user_id_fkey(display_name, avatar_url, is_verified)")
+        .select("*")
         .eq("id", id)
         .maybeSingle();
 
       if (data) {
+        const { data: profile } = await supabase.from("profiles").select("*").eq("user_id", data.user_id).maybeSingle();
         setVideo({
           id: data.id,
           title: data.title,
@@ -66,13 +67,13 @@ const Watch = () => {
           duration: data.duration || "0:00",
           views: `${data.views} views`,
           uploadedAt: formatTimeAgo(data.created_at),
-          channel: (data as any).profiles?.display_name || "Unknown",
-          channelAvatar: (data as any).profiles?.avatar_url || "/placeholder.svg",
+          channel: profile?.display_name || "Unknown",
+          channelAvatar: profile?.avatar_url || "/placeholder.svg",
           likes: data.likes,
           description: data.description || "",
           category: data.category || "Uncategorized",
           videoUrl: data.video_url,
-          isVerified: (data as any).profiles?.is_verified || false,
+          isVerified: profile?.is_verified || false,
         });
 
         // Increment views
@@ -82,20 +83,26 @@ const Watch = () => {
       // Get related videos from DB
       const { data: related } = await supabase
         .from("videos")
-        .select("*, profiles!videos_user_id_fkey(display_name, avatar_url)")
+        .select("*")
         .neq("id", id)
         .eq("status", "published")
         .limit(4);
 
-      const dbRelated: Video[] = (related || []).map((v: any) => ({
+      const relUserIds = [...new Set((related || []).map((v) => v.user_id))];
+      const { data: relProfiles } = relUserIds.length > 0
+        ? await supabase.from("profiles").select("*").in("user_id", relUserIds)
+        : { data: [] };
+      const profMap = Object.fromEntries((relProfiles || []).map((p) => [p.user_id, p]));
+
+      const dbRelated: Video[] = (related || []).map((v) => ({
         id: v.id,
         title: v.title,
         thumbnail: v.thumbnail_url || "/placeholder.svg",
         duration: v.duration || "0:00",
         views: `${v.views} views`,
         uploadedAt: formatTimeAgo(v.created_at),
-        channel: v.profiles?.display_name || "Unknown",
-        channelAvatar: v.profiles?.avatar_url || "/placeholder.svg",
+        channel: profMap[v.user_id]?.display_name || "Unknown",
+        channelAvatar: profMap[v.user_id]?.avatar_url || "/placeholder.svg",
         likes: v.likes,
         description: v.description || "",
         category: v.category || "Uncategorized",

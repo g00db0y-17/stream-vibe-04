@@ -22,26 +22,34 @@ const Index = () => {
     const fetchVideos = async () => {
       const { data } = await supabase
         .from("videos")
-        .select("*, profiles!videos_user_id_fkey(display_name, avatar_url, is_verified)")
+        .select("*")
         .eq("status", "published")
         .order("created_at", { ascending: false });
 
       if (data) {
-        const mapped: Video[] = data.map((v: any) => ({
-          id: v.id,
-          title: v.title,
-          thumbnail: v.thumbnail_url || "/placeholder.svg",
-          duration: v.duration || "0:00",
-          views: `${v.views} views`,
-          uploadedAt: formatTimeAgo(v.created_at),
-          channel: v.profiles?.display_name || "Unknown",
-          channelAvatar: v.profiles?.avatar_url || "/placeholder.svg",
-          likes: v.likes,
-          description: v.description || "",
-          category: v.category || "Uncategorized",
-          videoUrl: v.video_url,
-          isVerified: v.profiles?.is_verified || false,
-        }));
+        // Fetch profiles for video owners
+        const userIds = [...new Set(data.map((v) => v.user_id))];
+        const { data: profiles } = await supabase.from("profiles").select("*").in("user_id", userIds);
+        const profileMap = Object.fromEntries((profiles || []).map((p) => [p.user_id, p]));
+
+        const mapped: Video[] = data.map((v) => {
+          const p = profileMap[v.user_id];
+          return {
+            id: v.id,
+            title: v.title,
+            thumbnail: v.thumbnail_url || "/placeholder.svg",
+            duration: v.duration || "0:00",
+            views: `${v.views} views`,
+            uploadedAt: formatTimeAgo(v.created_at),
+            channel: p?.display_name || "Unknown",
+            channelAvatar: p?.avatar_url || "/placeholder.svg",
+            likes: v.likes,
+            description: v.description || "",
+            category: v.category || "Uncategorized",
+            videoUrl: v.video_url,
+            isVerified: p?.is_verified || false,
+          };
+        });
         setDbVideos(mapped);
       }
     };
