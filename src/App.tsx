@@ -319,6 +319,7 @@ const App = () => (
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
+    </CurrencyProvider>
     </ThemeProvider>
   </QueryClientProvider>
 );
