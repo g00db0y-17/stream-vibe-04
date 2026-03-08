@@ -768,11 +768,11 @@ const AdminSettings = () => {
               onChange={(e: any) => setConfig({ ...config, copyrightStrikesBeforeBan: e.target.value })}
               description="Number of confirmed strikes before automatic channel ban" />
             <ToggleField label="Auto-detect Copyright" description="Automatically scan uploaded videos for copyrighted content"
-              checked={false} onChange={() => {}} />
+              checked={config.autoDetectCopyright} onChange={() => setConfig({ ...config, autoDetectCopyright: !config.autoDetectCopyright })} />
             <ToggleField label="Content Moderation AI" description="Use AI to detect inappropriate content"
-              checked={false} onChange={() => {}} />
+              checked={config.contentModerationAI} onChange={() => setConfig({ ...config, contentModerationAI: !config.contentModerationAI })} />
             <ToggleField label="Comment Moderation" description="Hold comments for review before publishing"
-              checked={false} onChange={() => {}} />
+              checked={config.commentModeration} onChange={() => setConfig({ ...config, commentModeration: !config.commentModeration })} />
             <button className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
               <Save className="h-4 w-4" /> Save Changes
             </button>
