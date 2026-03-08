@@ -182,6 +182,11 @@ const Channel = () => {
                     Subscribe
                   </Link>
                 )}
+                {features.creator_crowdfunding && !isOwner && user && (
+                  <button onClick={() => setShowDonate(true)} className="rounded-full bg-pink-500/10 px-4 py-2 text-sm font-semibold text-pink-500 hover:bg-pink-500/20 flex items-center gap-1.5">
+                    <Heart className="h-4 w-4" /> Support
+                  </button>
+                )}
               </div>
             </div>
           </div>
