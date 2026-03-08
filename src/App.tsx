@@ -116,6 +116,9 @@ const App = () => (
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/channel/:userId" element={<Channel />} />
             <Route path="/shorts" element={<Shorts />} />
+            <Route path="/watch-later" element={<WatchLater />} />
+            <Route path="/playlists" element={<Playlists />} />
+            <Route path="/playlist/:id" element={<PlaylistView />} />
 
             {/* Studio */}
             <Route path="/studio" element={<StudioLayout />}>

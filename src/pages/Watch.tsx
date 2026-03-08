@@ -447,6 +447,7 @@ const Watch = () => {
           </div>
         </div>
       </div>
+      {id && <AddToPlaylistModal videoId={id} open={showPlaylistModal} onClose={() => setShowPlaylistModal(false)} />}
     </Layout>
   );
 };
