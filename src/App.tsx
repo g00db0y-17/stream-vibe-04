@@ -63,7 +63,7 @@ const AdminVideoComments = () => <AdminPlaceholder title="Manage Video Comments"
 const AdminImportVideos = () => <AdminPlaceholder title="Import Videos" description="Bulk import videos from YouTube, Vimeo or external URLs" />;
 const AdminMovies = () => <AdminPlaceholder title="Manage Movies" description="Add, edit and manage movie content library" />;
 const AdminMovieCategories = () => <AdminPlaceholder title="Manage Movie Categories" description="Create and organize movie genres and categories" />;
-const AdminShorts = () => <AdminPlaceholder title="Manage Shorts / Reels" description="View, moderate and manage short-form video content" />;
+import AdminShortsManage from "./pages/admin/AdminShortsManage";
 const AdminShortComments = () => <AdminPlaceholder title="Manage Short Comments" description="Review and moderate comments on shorts/reels" />;
 const AdminShortSettings = () => <AdminPlaceholder title="Shorts Settings" description="Configure max duration, upload limits and shorts feed algorithm" />;
 const AdminArticles = () => <AdminPlaceholder title="Manage Articles" description="View, edit and delete published articles" />;
