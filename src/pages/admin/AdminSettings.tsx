@@ -63,11 +63,27 @@ const AdminSettings = () => {
     developerMode: false,
     developersApi: true,
     seoLinks: false,
+    historySystem: true,
+    popularChannels: true,
+    articleSystem: true,
+    showArticlesHome: true,
+    agePopup: false,
+    ageBlockTime: "1",
+    languageModal: false,
+    defaultLanguage: "English",
+    reportCopyright: true,
     // Login & Registration
     userRegistration: true,
     accountValidation: false,
     autoUsername: false,
     twoFactorAuth: true,
+    passwordComplexity: false,
+    rememberDevice: true,
+    recaptcha: false,
+    recaptchaKey: "",
+    preventBadLogin: false,
+    loginLimit: "4",
+    lockoutTime: "10",
   });
 
   useEffect(() => {
