@@ -57,6 +57,17 @@ const AdminSettings = () => {
     cacheDuration: "3600",
     rateLimitRequests: "100",
     rateLimitWindow: "60",
+    // General Configuration
+    switchAccount: true,
+    switchAccountCount: "3",
+    developerMode: false,
+    developersApi: true,
+    seoLinks: false,
+    // Login & Registration
+    userRegistration: true,
+    accountValidation: false,
+    autoUsername: false,
+    twoFactorAuth: true,
   });
 
   useEffect(() => {
@@ -103,16 +114,18 @@ const AdminSettings = () => {
   );
 
   const ToggleField = ({ label, description, checked, onChange }: any) => (
-    <div className="flex items-center justify-between rounded-lg border border-border bg-secondary/50 p-4">
+    <div className="flex items-center justify-between py-4 border-b border-border last:border-0">
       <div>
-        <p className="text-sm font-medium text-foreground">{label}</p>
-        {description && <p className="text-xs text-muted-foreground">{description}</p>}
+        <p className="text-sm font-semibold text-foreground inline-block rounded bg-secondary px-2 py-0.5">{label}</p>
+        {description && <p className="text-xs text-muted-foreground mt-1">{description}</p>}
       </div>
       <button
         onClick={onChange}
-        className={`relative h-6 w-11 rounded-full transition-colors ${checked ? "bg-primary" : "bg-muted"}`}
+        className={`relative flex h-8 w-14 shrink-0 items-center rounded-full transition-colors ${checked ? "bg-emerald-500" : "bg-destructive"}`}
       >
-        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-foreground transition-transform ${checked ? "left-[22px]" : "left-0.5"}`} />
+        <span className={`absolute flex h-6 w-6 items-center justify-center rounded-full bg-background text-xs font-bold transition-all ${checked ? "left-[30px]" : "left-1"}`}>
+          {checked ? "✓" : "✕"}
+        </span>
       </button>
     </div>
   );
@@ -121,23 +134,60 @@ const AdminSettings = () => {
     switch (activeSection) {
       case "general":
         return (
-          <div className="space-y-5">
-            <InputField label="Platform Name" value={config.platformName}
-              onChange={(e: any) => setConfig({ ...config, platformName: e.target.value })}
-              description="The name of your streaming platform" />
-            <InputField label="Contact Email" value={config.contactEmail}
-              onChange={(e: any) => setConfig({ ...config, contactEmail: e.target.value })}
-              description="Primary contact email address" />
-            <ToggleField label="Maintenance Mode" description="Temporarily disable the site for users"
-              checked={config.maintenanceMode}
-              onChange={() => setConfig({ ...config, maintenanceMode: !config.maintenanceMode })} />
-            <ToggleField label="Enable Ads Integration" description="Show ads across the platform"
-              checked={config.adsEnabled}
-              onChange={() => setConfig({ ...config, adsEnabled: !config.adsEnabled })} />
-            <button onClick={() => saveSetting("platform_name", config.platformName)}
-              className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
-              <Save className="h-4 w-4" /> Save Changes
-            </button>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Left Column - General Configuration */}
+            <div className="rounded-xl border border-border bg-card p-5">
+              <h3 className="font-heading text-lg font-bold text-foreground mb-4">General Configuration</h3>
+              <ToggleField label="Switch Account" description="Allow users to switch account."
+                checked={config.switchAccount}
+                onChange={() => setConfig({ ...config, switchAccount: !config.switchAccount })} />
+              <div className="py-4 border-b border-border">
+                <label className="text-sm font-semibold text-foreground inline-block rounded bg-secondary px-2 py-0.5">Switch Account Counts</label>
+                <input type="number" value={config.switchAccountCount}
+                  onChange={(e) => setConfig({ ...config, switchAccountCount: e.target.value })}
+                  className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                <p className="text-xs text-muted-foreground mt-1">Switch Account Counts</p>
+              </div>
+              <ToggleField label="Developer Mode" description="Turn on error reporting so developer can see errors."
+                checked={config.developerMode}
+                onChange={() => setConfig({ ...config, developerMode: !config.developerMode })} />
+              <ToggleField label="Developers (API System)" description="Show /developers page to all users for API requests."
+                checked={config.developersApi}
+                onChange={() => setConfig({ ...config, developersApi: !config.developersApi })} />
+              <ToggleField label="Maintenance Mode" description="Turn the whole site under Maintenance."
+                checked={config.maintenanceMode}
+                onChange={() => setConfig({ ...config, maintenanceMode: !config.maintenanceMode })} />
+              <ToggleField label="SEO Links" description="Enable SEO links E.g: site.com/this-is-a-video-_ID.html, this will improve your Google Ranking"
+                checked={config.seoLinks}
+                onChange={() => setConfig({ ...config, seoLinks: !config.seoLinks })} />
+              <ToggleField label="Enable Ads Integration" description="Show ads across the platform"
+                checked={config.adsEnabled}
+                onChange={() => setConfig({ ...config, adsEnabled: !config.adsEnabled })} />
+            </div>
+
+            {/* Right Column - Login & Registration */}
+            <div className="rounded-xl border border-border bg-card p-5">
+              <h3 className="font-heading text-lg font-bold text-foreground mb-4">Login & Registration</h3>
+              <ToggleField label="User Registration" description="Allow users to create accounts in your site."
+                checked={config.userRegistration}
+                onChange={() => setConfig({ ...config, userRegistration: !config.userRegistration })} />
+              <ToggleField label="Account Validation" description="Send an activation link after registration."
+                checked={config.accountValidation}
+                onChange={() => setConfig({ ...config, accountValidation: !config.accountValidation })} />
+              <ToggleField label="Auto Username On Register" description="Generate an auto username on sign up. Registration form will ask for user's first name and last name."
+                checked={config.autoUsername}
+                onChange={() => setConfig({ ...config, autoUsername: !config.autoUsername })} />
+              <ToggleField label="Two-Factor Settings" description="Send confirmation code to email or SMS when user login."
+                checked={config.twoFactorAuth}
+                onChange={() => setConfig({ ...config, twoFactorAuth: !config.twoFactorAuth })} />
+            </div>
+
+            <div className="lg:col-span-2">
+              <button onClick={() => saveSetting("platform_name", config.platformName)}
+                className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
+                <Save className="h-4 w-4" /> Save Changes
+              </button>
+            </div>
           </div>
         );
 
