@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Search, Pencil, Trash2, Grid3x3, BadgeCheck, ChevronUp, ChevronDown, Home, Users } from "lucide-react";
+import { Search, Pencil, Trash2, Grid3x3, BadgeCheck, ChevronUp, ChevronDown, Home, Users, X, Shield } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Link, useNavigate } from "react-router-dom";
@@ -27,6 +27,7 @@ const AdminUsers = () => {
   const [sortField, setSortField] = useState<SortField>("created_at");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [permUser, setPermUser] = useState<UserProfile | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -319,9 +320,7 @@ const AdminUsers = () => {
                       </button>
                       {(roles[u.user_id] === "admin" || roles[u.user_id] === "moderator" || u.is_verified) && (
                         <button
-                          onClick={() => {
-                            toast.info("Permissions panel coming soon");
-                          }}
+                          onClick={() => setPermUser(u)}
                           className="flex items-center gap-1 rounded bg-accent/20 px-2.5 py-1 text-xs font-medium text-accent-foreground hover:bg-accent/30"
                         >
                           <Grid3x3 className="h-3 w-3" />
@@ -349,6 +348,87 @@ const AdminUsers = () => {
           <span>{selected.size} selected</span>
         </div>
       </div>
+
+      {/* Permissions Modal */}
+      {permUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/60" onClick={() => setPermUser(null)}>
+          <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <Shield className="h-5 w-5 text-primary" />
+                <h2 className="font-heading text-lg font-bold text-foreground">User Permissions</h2>
+              </div>
+              <button onClick={() => setPermUser(null)} className="rounded-full p-1 hover:bg-secondary">
+                <X className="h-5 w-5 text-muted-foreground" />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-3 mb-5 rounded-lg bg-secondary p-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-sm font-bold text-primary">
+                {permUser.avatar_url ? (
+                  <img src={permUser.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
+                ) : (
+                  (permUser.display_name || "U")[0].toUpperCase()
+                )}
+              </div>
+              <div>
+                <p className="font-medium text-foreground">{permUser.display_name || "Unknown"}</p>
+                <p className="text-xs text-muted-foreground">Current role: <span className="font-semibold text-primary capitalize">{roles[permUser.user_id] || "user"}</span></p>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-foreground mb-2">Assign Role</p>
+              {(["user", "moderator", "admin"] as const).map((role) => (
+                <button
+                  key={role}
+                  onClick={async () => {
+                    await handleRoleChange(permUser.user_id, role);
+                    setPermUser(null);
+                  }}
+                  className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm font-medium transition-colors ${
+                    roles[permUser.user_id] === role
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-border bg-secondary text-foreground hover:bg-muted"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <Shield className="h-4 w-4" />
+                    <span className="capitalize">{role}</span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">
+                    {role === "admin" ? "Full access to everything" : role === "moderator" ? "Can moderate content & users" : "Standard user permissions"}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-5 space-y-2">
+              <p className="text-sm font-medium text-foreground mb-2">Verification</p>
+              <button
+                onClick={async () => {
+                  const { error } = await supabase.from("profiles").update({ is_verified: !permUser.is_verified } as any).eq("user_id", permUser.user_id);
+                  if (!error) {
+                    setUsers(users.map((u) => u.user_id === permUser.user_id ? { ...u, is_verified: !permUser.is_verified } : u));
+                    setPermUser({ ...permUser, is_verified: !permUser.is_verified });
+                    toast.success(permUser.is_verified ? "Verified badge removed" : "✅ Verified badge added");
+                  }
+                }}
+                className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm font-medium transition-colors ${
+                  permUser.is_verified
+                    ? "border-blue-500 bg-blue-500/10 text-blue-400"
+                    : "border-border bg-secondary text-foreground hover:bg-muted"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <BadgeCheck className="h-4 w-4" />
+                  <span>{permUser.is_verified ? "Remove Verified Badge" : "Give Verified Badge"}</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
