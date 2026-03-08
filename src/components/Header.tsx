@@ -3,6 +3,8 @@ import { Search, Menu, Upload, Bell, User, X, LogIn, LogOut, LayoutDashboard, Sh
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
+import VoiceControl from "@/components/VoiceControl";
+import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
 
 interface HeaderProps {
   onMenuToggle: () => void;
