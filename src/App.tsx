@@ -31,9 +31,35 @@ import AdminMonetization from "./pages/admin/AdminMonetization";
 import AdminCopyright from "./pages/admin/AdminCopyright";
 import AdminSupport from "./pages/admin/AdminSupport";
 import AdminSettings from "./pages/admin/AdminSettings";
+import AdminPlaceholder from "./pages/admin/AdminPlaceholder";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
+
+// Placeholder wrappers
+const AdminPayments = () => <AdminPlaceholder title="Payment History" description="View all payment transactions" />;
+const AdminAds = () => <AdminPlaceholder title="Ad Settings" description="Configure platform advertisements" />;
+const AdminLanguages = () => <AdminPlaceholder title="Languages" description="Manage platform languages and translations" />;
+const AdminBannedUsers = () => <AdminPlaceholder title="Banned Users" description="View and manage banned users" />;
+const AdminVerifiedUsers = () => <AdminPlaceholder title="Verified Users" description="Manage verified creator badges" />;
+const AdminRoles = () => <AdminPlaceholder title="User Roles" description="Manage user roles and permissions" />;
+const AdminReportedVideos = () => <AdminPlaceholder title="Reported Videos" description="Review reported video content" />;
+const AdminPendingVideos = () => <AdminPlaceholder title="Pending Review" description="Videos awaiting moderation" />;
+const AdminMovies = () => <AdminPlaceholder title="Movies" description="Manage movie content library" />;
+const AdminArticles = () => <AdminPlaceholder title="Articles" description="Manage blog posts and articles" />;
+const AdminCategories = () => <AdminPlaceholder title="Categories" description="Manage content categories" />;
+const AdminPro = () => <AdminPlaceholder title="Pro Plans" description="Configure premium subscription plans" />;
+const AdminProSubs = () => <AdminPlaceholder title="Pro Subscriptions" description="View active premium subscriptions" />;
+const AdminDesign = () => <AdminPlaceholder title="Design" description="Customize platform appearance and branding" />;
+const AdminAnnouncements = () => <AdminPlaceholder title="Announcements" description="Create platform-wide announcements" />;
+const AdminNotifications = () => <AdminPlaceholder title="Mass Notifications" description="Send notifications to all users" />;
+const AdminMaintenance = () => <AdminPlaceholder title="Maintenance Mode" description="Enable/disable maintenance mode" />;
+const AdminReports = () => <AdminPlaceholder title="Reports" description="View platform analytics and reports" />;
+const AdminPages = () => <AdminPlaceholder title="Pages" description="Manage static pages (About, Terms, Privacy)" />;
+const AdminSitemap = () => <AdminPlaceholder title="Sitemap" description="Manage site navigation structure" />;
+const AdminAPI = () => <AdminPlaceholder title="Mobile & API Settings" description="Configure API keys and mobile app settings" />;
+const AdminBackup = () => <AdminPlaceholder title="Backup" description="Database backup and restore options" />;
+const AdminPlatformConfig = () => <AdminPlaceholder title="Platform Configuration" description="Advanced platform settings" />;
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -70,11 +96,34 @@ const App = () => (
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminDashboard />} />
               <Route path="users" element={<AdminUsers />} />
+              <Route path="users/banned" element={<AdminBannedUsers />} />
+              <Route path="users/verified" element={<AdminVerifiedUsers />} />
+              <Route path="users/roles" element={<AdminRoles />} />
               <Route path="videos" element={<AdminVideos />} />
+              <Route path="videos/reported" element={<AdminReportedVideos />} />
+              <Route path="videos/pending" element={<AdminPendingVideos />} />
               <Route path="monetization" element={<AdminMonetization />} />
+              <Route path="payments" element={<AdminPayments />} />
+              <Route path="ads" element={<AdminAds />} />
               <Route path="copyright" element={<AdminCopyright />} />
               <Route path="support" element={<AdminSupport />} />
               <Route path="settings" element={<AdminSettings />} />
+              <Route path="settings/platform" element={<AdminPlatformConfig />} />
+              <Route path="languages" element={<AdminLanguages />} />
+              <Route path="movies" element={<AdminMovies />} />
+              <Route path="articles" element={<AdminArticles />} />
+              <Route path="categories" element={<AdminCategories />} />
+              <Route path="pro" element={<AdminPro />} />
+              <Route path="pro/subscriptions" element={<AdminProSubs />} />
+              <Route path="design" element={<AdminDesign />} />
+              <Route path="tools/announcements" element={<AdminAnnouncements />} />
+              <Route path="tools/notifications" element={<AdminNotifications />} />
+              <Route path="tools/maintenance" element={<AdminMaintenance />} />
+              <Route path="reports" element={<AdminReports />} />
+              <Route path="pages" element={<AdminPages />} />
+              <Route path="sitemap" element={<AdminSitemap />} />
+              <Route path="api" element={<AdminAPI />} />
+              <Route path="backup" element={<AdminBackup />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
