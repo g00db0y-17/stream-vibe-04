@@ -287,7 +287,10 @@ const AdminUsers = () => {
                     {u.user_id.slice(0, 8)}...@user
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
-                    —
+                    {generateIP(u.user_id)}
+                  </td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">
+                    {new Date(u.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
                   </td>
                   <td className="px-4 py-3">
                     <span className="text-green-400">Active</span>
