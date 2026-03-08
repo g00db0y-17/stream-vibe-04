@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Users, Film, DollarSign, Shield, HeadphonesIcon, Menu, Settings,
   CreditCard, Globe, Video, Clapperboard, FileText, Grid3x3, Star, Palette,
   Wrench, BarChart3, FileStack, Map, Smartphone, Database, ChevronDown, ChevronRight,
-  X, Home, Bell, BadgeCheck, Brain, Zap, ShieldCheck, Music
+  X, Home, Bell, BadgeCheck, Brain, Zap, ShieldCheck, Music, Rocket
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -134,6 +134,7 @@ const adminLinks: NavItem[] = [
     ]
   },
   { icon: Music, label: "Audio Library", href: "/admin/audio-library" },
+  { icon: Rocket, label: "Next-Gen Features", href: "/admin/nextgen-features" },
 ];
 
 const AdminLayout = () => {

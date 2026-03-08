@@ -105,6 +105,11 @@ import AdminDeviceManagement from "./pages/admin/AdminDeviceManagement";
 import AdminAudioLibrary from "./pages/admin/AdminAudioLibrary";
 import WatchParty from "./pages/WatchParty";
 import CreateWatchParty from "./pages/CreateWatchParty";
+import AdminNextGenFeatures from "./pages/admin/AdminNextGenFeatures";
+import MoodFeed from "./pages/MoodFeed";
+import Marketplace from "./pages/Marketplace";
+import InteractiveLearning from "./pages/InteractiveLearning";
+import CollaborationStudio from "./pages/CollaborationStudio";
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -129,6 +134,10 @@ const App = () => (
             <Route path="/create-watch-party" element={<CreateWatchParty />} />
             <Route path="/playlists" element={<Playlists />} />
             <Route path="/playlist/:id" element={<PlaylistView />} />
+            <Route path="/mood-feed" element={<MoodFeed />} />
+            <Route path="/marketplace" element={<Marketplace />} />
+            <Route path="/learning" element={<InteractiveLearning />} />
+            <Route path="/collaboration" element={<CollaborationStudio />} />
 
             {/* Studio */}
             <Route path="/studio" element={<StudioLayout />}>
@@ -214,6 +223,7 @@ const App = () => (
               <Route path="security/activity-logs" element={<AdminActivityDashboard />} />
               <Route path="security/devices" element={<AdminDeviceManagement />} />
               <Route path="audio-library" element={<AdminAudioLibrary />} />
+              <Route path="nextgen-features" element={<AdminNextGenFeatures />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
