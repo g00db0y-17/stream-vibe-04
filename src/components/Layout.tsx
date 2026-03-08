@@ -18,7 +18,7 @@ const Layout = ({ children, fullWidth = false }: LayoutProps) => {
       <main
         className={cn(
           "pt-14 transition-all duration-300",
-          fullWidth ? "" : "lg:pl-[72px]",
+          "lg:pl-[72px]",
           sidebarOpen && "lg:pl-60"
         )}
       >

@@ -283,7 +283,7 @@ const Watch = () => {
           <VideoPlayer src={video.videoUrl || ""} poster={video.thumbnail} title={video.title} subtitleVtt={subtitleVtt} videoId={id} onTimeUpdate={(t, d) => { setCurrentVideoTime(t); setVideoDuration(d); }} />
 
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
-            <h1 className="font-heading text-lg font-bold text-foreground md:text-xl">{video.title}</h1>
+            <h1 className="font-heading text-lg font-bold text-foreground md:text-xl break-words">{video.title}</h1>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
