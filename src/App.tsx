@@ -13,6 +13,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Upload from "./pages/Upload";
 import Channel from "./pages/Channel";
+import Shorts from "./pages/Shorts";
 import StudioLayout from "./pages/Studio";
 import StudioDashboard from "./pages/studio/StudioDashboard";
 import StudioContent from "./pages/studio/StudioContent";
@@ -62,7 +63,7 @@ const AdminVideoComments = () => <AdminPlaceholder title="Manage Video Comments"
 const AdminImportVideos = () => <AdminPlaceholder title="Import Videos" description="Bulk import videos from YouTube, Vimeo or external URLs" />;
 const AdminMovies = () => <AdminPlaceholder title="Manage Movies" description="Add, edit and manage movie content library" />;
 const AdminMovieCategories = () => <AdminPlaceholder title="Manage Movie Categories" description="Create and organize movie genres and categories" />;
-const AdminShorts = () => <AdminPlaceholder title="Manage Shorts / Reels" description="View, moderate and manage short-form video content" />;
+import AdminShortsManage from "./pages/admin/AdminShortsManage";
 const AdminShortComments = () => <AdminPlaceholder title="Manage Short Comments" description="Review and moderate comments on shorts/reels" />;
 const AdminShortSettings = () => <AdminPlaceholder title="Shorts Settings" description="Configure max duration, upload limits and shorts feed algorithm" />;
 const AdminArticles = () => <AdminPlaceholder title="Manage Articles" description="View, edit and delete published articles" />;
@@ -110,6 +111,7 @@ const App = () => (
             <Route path="/install" element={<Install />} />
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/channel/:userId" element={<Channel />} />
+            <Route path="/shorts" element={<Shorts />} />
 
             {/* Studio */}
             <Route path="/studio" element={<StudioLayout />}>
@@ -159,7 +161,7 @@ const App = () => (
               <Route path="languages" element={<AdminLanguages />} />
               <Route path="movies" element={<AdminMovies />} />
               <Route path="movies/categories" element={<AdminMovieCategories />} />
-              <Route path="shorts" element={<AdminShorts />} />
+              <Route path="shorts" element={<AdminShortsManage />} />
               <Route path="shorts/comments" element={<AdminShortComments />} />
               <Route path="shorts/settings" element={<AdminShortSettings />} />
               <Route path="articles" element={<AdminArticles />} />

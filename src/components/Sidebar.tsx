@@ -1,4 +1,4 @@
-import { Home, Flame, Clock, ThumbsUp, Film, Music, Gamepad2, BookOpen, Trophy, Settings, LayoutDashboard, Shield } from "lucide-react";
+import { Home, Flame, Clock, ThumbsUp, Film, Music, Gamepad2, BookOpen, Trophy, Settings, LayoutDashboard, Shield, Zap } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -9,6 +9,7 @@ interface SidebarProps {
 
 const mainLinks = [
   { icon: Home, label: "Home", href: "/" },
+  { icon: Zap, label: "Shorts", href: "/shorts" },
   { icon: Flame, label: "Trending", href: "/?category=Trending" },
   { icon: Clock, label: "Watch Later", href: "/?category=All" },
   { icon: ThumbsUp, label: "Liked Videos", href: "/?category=All" },
