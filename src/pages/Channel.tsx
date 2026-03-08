@@ -22,7 +22,7 @@ const Channel = () => {
   const [videos, setVideos] = useState<any[]>([]);
   const [subscriberCount, setSubscriberCount] = useState(0);
   const [isSubscribed, setIsSubscribed] = useState(false);
-  const [activeTab, setActiveTab] = useState<"home" | "videos">("home");
+  const [activeTab, setActiveTab] = useState<"home" | "videos" | "popular" | "about">("home");
   const [loading, setLoading] = useState(true);
 
   const isOwner = user?.id === userId;
@@ -67,6 +67,8 @@ const Channel = () => {
       setSubscriberCount((c) => c + 1);
     }
   };
+
+  const popularVideos = [...videos].sort((a, b) => (b.views || 0) - (a.views || 0));
 
   const formatVideoForCard = (v: any) => ({
     id: v.id,
@@ -182,7 +184,7 @@ const Channel = () => {
 
           {/* Tabs */}
           <div className="mt-6 flex gap-6 border-b border-border">
-            {(["home", "videos"] as const).map((tab) => (
+            {(["home", "videos", "popular", "about"] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -199,16 +201,107 @@ const Channel = () => {
 
           {/* Content */}
           <div className="mt-6">
-            {videos.length > 0 ? (
-              <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-                {videos.map((v, i) => (
-                  <VideoCard key={v.id} video={formatVideoForCard(v)} index={i} />
-                ))}
+            {/* HOME TAB */}
+            {activeTab === "home" && (
+              <div>
+                {/* Popular Videos Section */}
+                {popularVideos.length > 0 && (
+                  <div className="mb-8">
+                    <h2 className="font-heading text-lg font-bold text-foreground mb-4">🔥 Popular Videos</h2>
+                    <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+                      {popularVideos.slice(0, 3).map((v, i) => (
+                        <VideoCard key={v.id} video={formatVideoForCard(v)} index={i} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Recent Videos */}
+                {videos.length > 0 && (
+                  <div>
+                    <h2 className="font-heading text-lg font-bold text-foreground mb-4">📺 Recent Uploads</h2>
+                    <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+                      {videos.slice(0, 6).map((v, i) => (
+                        <VideoCard key={v.id} video={formatVideoForCard(v)} index={i} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {videos.length === 0 && (
+                  <div className="flex flex-col items-center justify-center py-20">
+                    <Video className="h-12 w-12 text-muted-foreground" />
+                    <p className="mt-3 text-muted-foreground">No videos uploaded yet</p>
+                  </div>
+                )}
               </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center py-20">
-                <Video className="h-12 w-12 text-muted-foreground" />
-                <p className="mt-3 text-muted-foreground">No videos uploaded yet</p>
+            )}
+
+            {/* VIDEOS TAB */}
+            {activeTab === "videos" && (
+              <div>
+                {videos.length > 0 ? (
+                  <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+                    {videos.map((v, i) => (
+                      <VideoCard key={v.id} video={formatVideoForCard(v)} index={i} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-20">
+                    <Video className="h-12 w-12 text-muted-foreground" />
+                    <p className="mt-3 text-muted-foreground">No videos uploaded yet</p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* POPULAR TAB */}
+            {activeTab === "popular" && (
+              <div>
+                {popularVideos.length > 0 ? (
+                  <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+                    {popularVideos.map((v, i) => (
+                      <VideoCard key={v.id} video={formatVideoForCard(v)} index={i} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-20">
+                    <Video className="h-12 w-12 text-muted-foreground" />
+                    <p className="mt-3 text-muted-foreground">No popular videos yet</p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ABOUT TAB */}
+            {activeTab === "about" && (
+              <div className="max-w-2xl space-y-6">
+                <div>
+                  <h3 className="font-heading text-base font-semibold text-foreground mb-2">Description</h3>
+                  <p className="text-sm text-muted-foreground">{profile.bio || "No description provided."}</p>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="rounded-lg bg-secondary p-4">
+                    <p className="text-xs text-muted-foreground">Subscribers</p>
+                    <p className="font-heading text-xl font-bold text-foreground">{subscriberCount.toLocaleString()}</p>
+                  </div>
+                  <div className="rounded-lg bg-secondary p-4">
+                    <p className="text-xs text-muted-foreground">Total Videos</p>
+                    <p className="font-heading text-xl font-bold text-foreground">{videos.length}</p>
+                  </div>
+                  <div className="rounded-lg bg-secondary p-4">
+                    <p className="text-xs text-muted-foreground">Total Views</p>
+                    <p className="font-heading text-xl font-bold text-foreground">
+                      {videos.reduce((sum, v) => sum + (v.views || 0), 0).toLocaleString()}
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-secondary p-4">
+                    <p className="text-xs text-muted-foreground">Joined</p>
+                    <p className="font-heading text-sm font-bold text-foreground">
+                      {new Date(profile.user_id ? videos[0]?.created_at || "" : "").toLocaleDateString() || "—"}
+                    </p>
+                  </div>
+                </div>
               </div>
             )}
           </div>
