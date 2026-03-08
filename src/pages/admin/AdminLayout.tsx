@@ -133,6 +133,7 @@ const adminLinks: NavItem[] = [
       { label: "Device Management", href: "/admin/security/devices" },
     ]
   },
+  { icon: Music, label: "Audio Library", href: "/admin/audio-library" },
 ];
 
 const AdminLayout = () => {
