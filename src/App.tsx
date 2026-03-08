@@ -171,6 +171,7 @@ const App = () => (
             <Route path="/learning" element={<InteractiveLearning />} />
             <Route path="/collaboration" element={<CollaborationStudio />} />
             <Route path="/membership" element={<FanMembership />} />
+            <Route path="/search" element={<AdvancedSearch />} />
 
             {/* Studio */}
             <Route path="/studio" element={<StudioLayout />}>
