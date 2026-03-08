@@ -6,6 +6,7 @@ import CategoryPills from "@/components/CategoryPills";
 import { categories, type Video } from "@/data/mockVideos";
 import { supabase } from "@/integrations/supabase/client";
 
+
 const Index = () => {
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get("search") || "";
