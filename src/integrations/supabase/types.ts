@@ -232,36 +232,72 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          bank_account_name: string | null
+          bank_account_number: string | null
+          bank_branch: string | null
+          bank_name: string | null
+          bank_routing_number: string | null
           banner_url: string | null
+          binance_id: string | null
           bio: string | null
+          bkash_number: string | null
           created_at: string
           display_name: string | null
           id: string
           is_verified: boolean
+          nagad_number: string | null
+          onboarding_completed: boolean | null
+          paypal_email: string | null
+          phone_number: string | null
           updated_at: string
           user_id: string
+          username: string | null
         }
         Insert: {
           avatar_url?: string | null
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_branch?: string | null
+          bank_name?: string | null
+          bank_routing_number?: string | null
           banner_url?: string | null
+          binance_id?: string | null
           bio?: string | null
+          bkash_number?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
           is_verified?: boolean
+          nagad_number?: string | null
+          onboarding_completed?: boolean | null
+          paypal_email?: string | null
+          phone_number?: string | null
           updated_at?: string
           user_id: string
+          username?: string | null
         }
         Update: {
           avatar_url?: string | null
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_branch?: string | null
+          bank_name?: string | null
+          bank_routing_number?: string | null
           banner_url?: string | null
+          binance_id?: string | null
           bio?: string | null
+          bkash_number?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
           is_verified?: boolean
+          nagad_number?: string | null
+          onboarding_completed?: boolean | null
+          paypal_email?: string | null
+          phone_number?: string | null
           updated_at?: string
           user_id?: string
+          username?: string | null
         }
         Relationships: []
       }

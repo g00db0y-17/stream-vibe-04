@@ -16,13 +16,24 @@ const Login = () => {
     e.preventDefault();
     setLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
     if (error) {
       toast({ title: "Login Failed", description: error.message, variant: "destructive" });
     } else {
       toast({ title: "Welcome back!" });
-      navigate("/");
+      // Check onboarding
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("onboarding_completed")
+        .eq("user_id", data.user.id)
+        .single();
+      
+      if (profile && !(profile as any).onboarding_completed) {
+        navigate("/onboarding");
+      } else {
+        navigate("/");
+      }
     }
     setLoading(false);
   };
