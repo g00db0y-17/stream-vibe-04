@@ -42,14 +42,14 @@ import NotFound from "./pages/NotFound";
 const queryClient = new QueryClient();
 
 // Placeholder wrappers
-const AdminPaymentConfig = () => <AdminPlaceholder title="Payment Configuration" description="Configure payment methods, gateways, and payout settings" />;
-const AdminAds = () => <AdminPlaceholder title="Advertisement Settings" description="Configure platform advertisement policies" />;
-const AdminBankReceipts = () => <AdminPlaceholder title="Manage Bank Receipts" description="View and verify bank transfer receipts from users" />;
-const AdminVideoAds = () => <AdminPlaceholder title="Manage Video Ads" description="Configure pre-roll, mid-roll, and post-roll video advertisements" />;
-const AdminWebsiteAds = () => <AdminPlaceholder title="Manage Website Ads" description="Configure banner and sidebar advertisements" />;
-const AdminUserAds = () => <AdminPlaceholder title="Manage User Ads" description="Review and manage user-submitted advertisements" />;
-const AdminPaymentRequests = () => <AdminPlaceholder title="Payment Requests" description="Process pending creator payment/withdrawal requests" />;
-const AdminCurrencies = () => <AdminPlaceholder title="Manage Currencies" description="Configure supported currencies and exchange rates" />;
+import AdminPaymentConfig from "./pages/admin/AdminPaymentConfig";
+import AdminAds from "./pages/admin/AdminAdvertisements";
+import AdminBankReceipts from "./pages/admin/AdminBankReceipts";
+import AdminVideoAds from "./pages/admin/AdminVideoAds";
+import AdminWebsiteAds from "./pages/admin/AdminWebsiteAds";
+import AdminUserAds from "./pages/admin/AdminUserAds";
+import AdminPaymentRequests from "./pages/admin/AdminPaymentRequests";
+import AdminCurrencies from "./pages/admin/AdminCurrencies";
 const AdminLanguages = () => <AdminPlaceholder title="Languages" description="Manage platform languages and translations" />;
 const AdminBannedUsers = () => <AdminPlaceholder title="Banned Users" description="View and manage banned users, lift bans" />;
 const AdminAffiliates = () => <AdminPlaceholder title="Affiliates Settings" description="Configure affiliate program, referral commissions and tracking" />;
