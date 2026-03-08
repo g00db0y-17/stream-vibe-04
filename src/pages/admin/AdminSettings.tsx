@@ -137,6 +137,10 @@ const AdminSettings = () => {
         if (map.platform_name) setConfig((prev) => ({ ...prev, platformName: map.platform_name }));
         if (map.platform_description) setConfig((prev) => ({ ...prev, platformDescription: map.platform_description }));
         if (map.max_upload_size) setConfig((prev) => ({ ...prev, maxUploadSize: map.max_upload_size }));
+        if (map.copyright_strikes_before_ban) setConfig((prev) => ({ ...prev, copyrightStrikesBeforeBan: map.copyright_strikes_before_ban }));
+        if (map.auto_detect_copyright) setConfig((prev) => ({ ...prev, autoDetectCopyright: map.auto_detect_copyright === "true" }));
+        if (map.content_moderation_ai) setConfig((prev) => ({ ...prev, contentModerationAI: map.content_moderation_ai === "true" }));
+        if (map.comment_moderation) setConfig((prev) => ({ ...prev, commentModeration: map.comment_moderation === "true" }));
       }
       setLoading(false);
     };
@@ -153,6 +157,30 @@ const AdminSettings = () => {
 
   const saveSecretCode = async () => {
     await saveSetting("monetization_secret_code", secretCode);
+  };
+
+  const saveModerationSettings = async () => {
+    const strikes = Number(config.copyrightStrikesBeforeBan);
+    if (!Number.isFinite(strikes) || strikes < 1 || strikes > 10) {
+      toast.error("Strikes count 1 থেকে 10 এর মধ্যে দিন");
+      return;
+    }
+
+    setSaving(true);
+    const { error } = await supabase.from("platform_settings").upsert([
+      { key: "copyright_strikes_before_ban", value: String(strikes), updated_at: new Date().toISOString() },
+      { key: "auto_detect_copyright", value: String(config.autoDetectCopyright), updated_at: new Date().toISOString() },
+      { key: "content_moderation_ai", value: String(config.contentModerationAI), updated_at: new Date().toISOString() },
+      { key: "comment_moderation", value: String(config.commentModeration), updated_at: new Date().toISOString() },
+    ] as any, { onConflict: "key" });
+    setSaving(false);
+
+    if (error) {
+      toast.error("Save failed");
+      return;
+    }
+
+    toast.success("Moderation settings saved!");
   };
 
   const InputField = ({ label, value, onChange, type = "text", placeholder = "", description = "" }: any) => (
@@ -773,8 +801,12 @@ const AdminSettings = () => {
               checked={config.contentModerationAI} onChange={() => setConfig({ ...config, contentModerationAI: !config.contentModerationAI })} />
             <ToggleField label="Comment Moderation" description="Hold comments for review before publishing"
               checked={config.commentModeration} onChange={() => setConfig({ ...config, commentModeration: !config.commentModeration })} />
-            <button className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
-              <Save className="h-4 w-4" /> Save Changes
+            <button
+              onClick={saveModerationSettings}
+              disabled={saving}
+              className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+            >
+              <Save className="h-4 w-4" /> {saving ? "Saving..." : "Save Changes"}
             </button>
           </div>
         );
