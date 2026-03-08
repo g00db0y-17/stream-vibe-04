@@ -1,16 +1,23 @@
 import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
-import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, MoreHorizontal, Send } from "lucide-react";
+import { useParams, Link, useNavigate } from "react-router-dom";
+import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, MoreHorizontal, Send, Flag, Shield } from "lucide-react";
 import { motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
 import { mockVideos } from "@/data/mockVideos";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const Watch = () => {
   const { id } = useParams();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const video = mockVideos.find((v) => v.id === id);
   const [liked, setLiked] = useState(false);
   const [comment, setComment] = useState("");
+  const [showReport, setShowReport] = useState(false);
+  const [reportReason, setReportReason] = useState("");
   const [comments, setComments] = useState([
     { id: "c1", user: "Alex K.", text: "This is absolutely incredible! 🔥", time: "2 hours ago" },
     { id: "c2", user: "Maria S.", text: "Best content on this platform, keep it up!", time: "5 hours ago" },
@@ -39,6 +46,14 @@ const Watch = () => {
     setComment("");
   };
 
+  const handleCopyrightReport = async () => {
+    if (!user || !reportReason.trim()) return;
+    // For mock videos we can't actually report, show toast
+    toast.success("Copyright report submitted! Our team will review it.");
+    setShowReport(false);
+    setReportReason("");
+  };
+
   return (
     <Layout fullWidth>
       <div className="mx-auto max-w-[1800px] px-4 py-4 lg:flex lg:gap-6 lg:px-6">
@@ -56,23 +71,13 @@ const Watch = () => {
           </div>
 
           {/* Title & actions */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-4"
-          >
-            <h1 className="font-heading text-lg font-bold text-foreground md:text-xl">
-              {video.title}
-            </h1>
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
+            <h1 className="font-heading text-lg font-bold text-foreground md:text-xl">{video.title}</h1>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               {/* Channel info */}
               <div className="flex items-center gap-3">
-                <img
-                  src={video.channelAvatar}
-                  alt={video.channel}
-                  className="h-10 w-10 rounded-full bg-secondary"
-                />
+                <img src={video.channelAvatar} alt={video.channel} className="h-10 w-10 rounded-full bg-secondary" />
                 <div>
                   <p className="text-sm font-semibold text-foreground">{video.channel}</p>
                   <p className="text-xs text-muted-foreground">128K subscribers</p>
@@ -87,9 +92,7 @@ const Watch = () => {
                 <button
                   onClick={() => setLiked(!liked)}
                   className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                    liked
-                      ? "bg-primary/20 text-primary"
-                      : "bg-secondary text-secondary-foreground hover:bg-muted"
+                    liked ? "bg-primary/20 text-primary" : "bg-secondary text-secondary-foreground hover:bg-muted"
                   }`}
                 >
                   <ThumbsUp className="h-4 w-4" />
@@ -99,18 +102,62 @@ const Watch = () => {
                   <ThumbsDown className="h-4 w-4" />
                 </button>
                 <button className="hidden items-center gap-1.5 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted sm:flex">
-                  <Share2 className="h-4 w-4" />
-                  Share
+                  <Share2 className="h-4 w-4" /> Share
                 </button>
                 <button className="hidden items-center gap-1.5 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-muted sm:flex">
-                  <BookmarkPlus className="h-4 w-4" />
-                  Save
+                  <BookmarkPlus className="h-4 w-4" /> Save
                 </button>
+                {user && (
+                  <button
+                    onClick={() => setShowReport(!showReport)}
+                    className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-destructive/20 hover:text-destructive"
+                  >
+                    <Flag className="h-4 w-4" />
+                  </button>
+                )}
                 <button className="flex items-center justify-center rounded-full bg-secondary p-2 text-secondary-foreground transition-colors hover:bg-muted">
                   <MoreHorizontal className="h-4 w-4" />
                 </button>
               </div>
             </div>
+
+            {/* Copyright report form */}
+            {showReport && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                className="mt-3 rounded-xl border border-destructive/50 bg-destructive/10 p-4"
+              >
+                <div className="flex items-center gap-2">
+                  <Shield className="h-5 w-5 text-destructive" />
+                  <h3 className="text-sm font-bold text-foreground">Report Copyright Violation</h3>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  3 confirmed copyright strikes will result in a channel ban.
+                </p>
+                <textarea
+                  value={reportReason}
+                  onChange={(e) => setReportReason(e.target.value)}
+                  placeholder="Describe the copyright violation..."
+                  className="mt-3 w-full rounded-lg border border-border bg-secondary p-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  rows={3}
+                />
+                <div className="mt-2 flex gap-2">
+                  <button
+                    onClick={handleCopyrightReport}
+                    className="rounded-full bg-destructive px-4 py-1.5 text-sm font-medium text-destructive-foreground hover:opacity-90"
+                  >
+                    Submit Report
+                  </button>
+                  <button
+                    onClick={() => { setShowReport(false); setReportReason(""); }}
+                    className="rounded-full bg-secondary px-4 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </motion.div>
+            )}
 
             {/* Description */}
             <div className="mt-4 rounded-xl bg-secondary p-4">
@@ -124,13 +171,11 @@ const Watch = () => {
 
             {/* Comments */}
             <div className="mt-6">
-              <h2 className="font-heading text-base font-bold text-foreground">
-                {comments.length} Comments
-              </h2>
+              <h2 className="font-heading text-base font-bold text-foreground">{comments.length} Comments</h2>
 
               <form onSubmit={handleComment} className="mt-4 flex gap-3">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                  Y
+                  {user ? (user.email || "U")[0].toUpperCase() : "?"}
                 </div>
                 <div className="flex flex-1 items-center gap-2 border-b border-border pb-1">
                   <input
@@ -141,10 +186,7 @@ const Watch = () => {
                     className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
                   />
                   {comment && (
-                    <button
-                      type="submit"
-                      className="rounded-full bg-primary p-1.5 text-primary-foreground transition-opacity hover:opacity-90"
-                    >
+                    <button type="submit" className="rounded-full bg-primary p-1.5 text-primary-foreground transition-opacity hover:opacity-90">
                       <Send className="h-3.5 w-3.5" />
                     </button>
                   )}
@@ -178,19 +220,11 @@ const Watch = () => {
             {relatedVideos.map((v) => (
               <Link key={v.id} to={`/watch/${v.id}`} className="group flex gap-3">
                 <div className="relative h-24 w-40 shrink-0 overflow-hidden rounded-lg bg-secondary">
-                  <img
-                    src={v.thumbnail}
-                    alt={v.title}
-                    className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
-                  />
-                  <span className="absolute bottom-1 right-1 rounded bg-background/90 px-1 py-0.5 text-[10px] font-medium text-foreground">
-                    {v.duration}
-                  </span>
+                  <img src={v.thumbnail} alt={v.title} className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105" />
+                  <span className="absolute bottom-1 right-1 rounded bg-background/90 px-1 py-0.5 text-[10px] font-medium text-foreground">{v.duration}</span>
                 </div>
                 <div className="min-w-0">
-                  <h3 className="line-clamp-2 text-sm font-medium text-foreground group-hover:text-primary transition-colors">
-                    {v.title}
-                  </h3>
+                  <h3 className="line-clamp-2 text-sm font-medium text-foreground group-hover:text-primary transition-colors">{v.title}</h3>
                   <p className="mt-1 text-xs text-muted-foreground">{v.channel}</p>
                   <p className="text-xs text-muted-foreground">{v.views}</p>
                 </div>

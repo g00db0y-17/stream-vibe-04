@@ -9,6 +9,23 @@ import Watch from "./pages/Watch";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Upload from "./pages/Upload";
+import Channel from "./pages/Channel";
+import StudioLayout from "./pages/Studio";
+import StudioDashboard from "./pages/studio/StudioDashboard";
+import StudioContent from "./pages/studio/StudioContent";
+import StudioAnalytics from "./pages/studio/StudioAnalytics";
+import StudioMonetization from "./pages/studio/StudioMonetization";
+import StudioCopyright from "./pages/studio/StudioCopyright";
+import StudioSupport from "./pages/studio/StudioSupport";
+import StudioSettings from "./pages/studio/StudioSettings";
+import AdminLayout from "./pages/admin/AdminLayout";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminVideos from "./pages/admin/AdminVideos";
+import AdminMonetization from "./pages/admin/AdminMonetization";
+import AdminCopyright from "./pages/admin/AdminCopyright";
+import AdminSupport from "./pages/admin/AdminSupport";
+import AdminSettings from "./pages/admin/AdminSettings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +43,30 @@ const App = () => (
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/upload" element={<Upload />} />
+            <Route path="/channel/:userId" element={<Channel />} />
+
+            {/* Studio */}
+            <Route path="/studio" element={<StudioLayout />}>
+              <Route index element={<StudioDashboard />} />
+              <Route path="content" element={<StudioContent />} />
+              <Route path="analytics" element={<StudioAnalytics />} />
+              <Route path="monetization" element={<StudioMonetization />} />
+              <Route path="copyright" element={<StudioCopyright />} />
+              <Route path="support" element={<StudioSupport />} />
+              <Route path="settings" element={<StudioSettings />} />
+            </Route>
+
+            {/* Admin */}
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="videos" element={<AdminVideos />} />
+              <Route path="monetization" element={<AdminMonetization />} />
+              <Route path="copyright" element={<AdminCopyright />} />
+              <Route path="support" element={<AdminSupport />} />
+              <Route path="settings" element={<AdminSettings />} />
+            </Route>
+
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

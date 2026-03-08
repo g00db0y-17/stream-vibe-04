@@ -1,6 +1,7 @@
-import { Home, Flame, Clock, ThumbsUp, Film, Music, Gamepad2, BookOpen, Trophy, Settings } from "lucide-react";
+import { Home, Flame, Clock, ThumbsUp, Film, Music, Gamepad2, BookOpen, Trophy, Settings, LayoutDashboard, Shield } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface SidebarProps {
   open: boolean;
@@ -26,6 +27,7 @@ const categoryLinks = [
 
 const Sidebar = ({ open }: SidebarProps) => {
   const location = useLocation();
+  const { user } = useAuth();
 
   const isActive = (href: string) => {
     if (href === "/") return location.pathname === "/" && !location.search;
@@ -34,7 +36,6 @@ const Sidebar = ({ open }: SidebarProps) => {
 
   return (
     <>
-      {/* Overlay on mobile */}
       {open && (
         <div className="fixed inset-0 z-30 bg-background/60 backdrop-blur-sm lg:hidden" />
       )}
@@ -45,7 +46,6 @@ const Sidebar = ({ open }: SidebarProps) => {
           open ? "translate-x-0" : "-translate-x-full lg:w-[72px] lg:translate-x-0"
         )}
       >
-        {/* Main nav */}
         <nav className="flex flex-col gap-0.5">
           {mainLinks.map((link) => (
             <Link
@@ -64,13 +64,36 @@ const Sidebar = ({ open }: SidebarProps) => {
           ))}
         </nav>
 
+        {/* User links */}
+        {user && (
+          <>
+            <div className={cn("my-2 border-t border-border", !open && "lg:mx-2")} />
+            <div className={cn("px-3 pb-1", !open && "lg:hidden")}>
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">You</span>
+            </div>
+            <nav className="flex flex-col gap-0.5">
+              <Link
+                to={`/channel/${user.id}`}
+                className="flex items-center gap-4 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+              >
+                <Film className="h-5 w-5 shrink-0" />
+                <span className={cn("truncate", !open && "lg:hidden")}>Your Channel</span>
+              </Link>
+              <Link
+                to="/studio"
+                className="flex items-center gap-4 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+              >
+                <LayoutDashboard className="h-5 w-5 shrink-0" />
+                <span className={cn("truncate", !open && "lg:hidden")}>Studio</span>
+              </Link>
+            </nav>
+          </>
+        )}
+
         <div className={cn("my-2 border-t border-border", !open && "lg:mx-2")} />
 
-        {/* Categories */}
         <div className={cn("px-3 pb-1", !open && "lg:hidden")}>
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Categories
-          </span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Categories</span>
         </div>
         <nav className="flex flex-col gap-0.5">
           {categoryLinks.map((link) => (
@@ -92,7 +115,7 @@ const Sidebar = ({ open }: SidebarProps) => {
 
         <div className="mt-auto px-3 py-3">
           <Link
-            to="#"
+            to="/studio/settings"
             className="flex items-center gap-4 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
             <Settings className="h-5 w-5 shrink-0" />
