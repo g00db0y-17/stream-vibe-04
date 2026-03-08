@@ -59,7 +59,12 @@ const adminLinks: NavItem[] = [
       { label: "Import Videos", href: "/admin/videos/import" },
     ]
   },
-  { icon: Clapperboard, label: "Movies", href: "/admin/movies" },
+  {
+    icon: Clapperboard, label: "Movies", children: [
+      { label: "Manage Movies", href: "/admin/movies" },
+      { label: "Manage Categories", href: "/admin/movies/categories" },
+    ]
+  },
   { icon: FileText, label: "Articles", href: "/admin/articles" },
   { icon: Grid3x3, label: "Categories", href: "/admin/categories" },
   {
