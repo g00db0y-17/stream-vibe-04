@@ -57,6 +57,17 @@ const AdminSettings = () => {
     cacheDuration: "3600",
     rateLimitRequests: "100",
     rateLimitWindow: "60",
+    // General Configuration
+    switchAccount: true,
+    switchAccountCount: "3",
+    developerMode: false,
+    developersApi: true,
+    seoLinks: false,
+    // Login & Registration
+    userRegistration: true,
+    accountValidation: false,
+    autoUsername: false,
+    twoFactorAuth: true,
   });
 
   useEffect(() => {
