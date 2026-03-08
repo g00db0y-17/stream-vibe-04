@@ -15,7 +15,7 @@ interface VideoPlayerProps {
 
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
-const VideoPlayer = ({ src, poster, title }: VideoPlayerProps) => {
+const VideoPlayer = ({ src, poster, title, subtitleVtt }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
