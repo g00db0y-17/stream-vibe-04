@@ -492,6 +492,62 @@ const AdminSettings = () => {
                 <ToggleField label="Point System" description="Gives the ability for users to earn points from liking, sharing, commenting and posting."
                   checked={config.pointSystem}
                   onChange={() => setConfig({ ...config, pointSystem: !config.pointSystem })} />
+                {config.pointSystem && (
+                  <div className="space-y-4 mt-4">
+                    <ToggleField label="Allow user to withdrawal earned points as currency?" description="Allow users to transfer earned points into money and withdrawal."
+                      checked={config.pointWithdrawal}
+                      onChange={() => setConfig({ ...config, pointWithdrawal: !config.pointWithdrawal })} />
+                    <div>
+                      <label className="text-sm font-bold text-foreground">$1.00 = ? Point</label>
+                      <input type="number" value={config.dollarToPoint}
+                        onChange={(e) => setConfig({ ...config, dollarToPoint: e.target.value })}
+                        className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                      <p className="text-xs text-muted-foreground mt-1">How much does 1 dollar equal in points?</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-bold text-foreground">Commenting on Videos</label>
+                      <input type="number" value={config.pointsCommenting}
+                        onChange={(e) => setConfig({ ...config, pointsCommenting: e.target.value })}
+                        className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                      <p className="text-xs text-muted-foreground mt-1">How many points does a user earn by creating comments?</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-bold text-foreground">Liking Videos</label>
+                      <input type="number" value={config.pointsLiking}
+                        onChange={(e) => setConfig({ ...config, pointsLiking: e.target.value })}
+                        className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                      <p className="text-xs text-muted-foreground mt-1">How many points does a user earn by liking videos?</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-bold text-foreground">Disliking Videos</label>
+                      <input type="number" value={config.pointsDisliking}
+                        onChange={(e) => setConfig({ ...config, pointsDisliking: e.target.value })}
+                        className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                      <p className="text-xs text-muted-foreground mt-1">How many points does a user earn by disliking videos?</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-bold text-foreground">Watching Videos</label>
+                      <input type="number" value={config.pointsWatching}
+                        onChange={(e) => setConfig({ ...config, pointsWatching: e.target.value })}
+                        className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                      <p className="text-xs text-muted-foreground mt-1">How many points does a user earn by watching videos?</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-bold text-foreground">Uploading Videos</label>
+                      <input type="number" value={config.pointsUploading}
+                        onChange={(e) => setConfig({ ...config, pointsUploading: e.target.value })}
+                        className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                      <p className="text-xs text-muted-foreground mt-1">How many points does a user earn by uploading videos?</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-bold text-foreground">Free Users Daily Limit</label>
+                      <input type="number" value={config.freeUsersDailyLimit}
+                        onChange={(e) => setConfig({ ...config, freeUsersDailyLimit: e.target.value })}
+                        className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                      <p className="text-xs text-muted-foreground mt-1">Maximum points a free user can earn per day.</p>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
