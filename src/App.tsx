@@ -274,6 +274,7 @@ const App = () => (
               <Route path="creator-features" element={<AdminCreatorFeatures />} />
               <Route path="studio-management" element={<AdminStudioManagement />} />
               <Route path="boost-campaigns" element={<AdminBoostCampaigns />} />
+              <Route path="ecosystem-features" element={<AdminEcosystemFeatures />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
