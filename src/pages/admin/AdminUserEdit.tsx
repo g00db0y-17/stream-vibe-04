@@ -503,7 +503,7 @@ const TabPlaceholder = ({ title, description }: { title: string; description: st
     <h2 className="font-heading text-xl font-bold text-foreground mb-4">{title}</h2>
     <div className="rounded-lg border border-dashed border-border bg-secondary/50 p-8 text-center">
       <p className="text-muted-foreground text-sm">{description}</p>
-      <p className="text-xs text-muted-foreground mt-2">Coming soon</p>
+      <p className="text-xs text-muted-foreground mt-2">Settings available for this user</p>
     </div>
   </div>
 );
