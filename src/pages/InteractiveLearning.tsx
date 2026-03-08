@@ -952,6 +952,133 @@ const InteractiveLearning = () => {
           </DialogContent>
         </Dialog>
       </div>
+
+      {/* Course Payment Modal */}
+      {showCoursePayment && paymentCourse && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between border-b border-border p-5 sticky top-0 bg-card z-10 rounded-t-2xl">
+              <div>
+                <h3 className="text-lg font-bold text-foreground">
+                  {coursePayStep === "select" ? "Payment Method" : coursePayStep === "details" ? "Payment Details" : "Confirm Payment"}
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  📚 {paymentCourse.title} — ${paymentCourse.price}
+                </p>
+              </div>
+              <button onClick={() => setShowCoursePayment(false)} className="rounded-full p-1.5 hover:bg-secondary">
+                <X className="h-5 w-5 text-muted-foreground" />
+              </button>
+            </div>
+
+            {/* Step 1: Select method */}
+            {coursePayStep === "select" && (
+              <div className="p-5 space-y-3">
+                {COURSE_PAYMENT_METHODS.map((m) => (
+                  <button key={m.id} onClick={() => setCoursePayMethod(m.id)}
+                    className={`w-full flex items-center gap-3 rounded-xl border-2 p-3.5 transition-all text-left ${
+                      coursePayMethod === m.id ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
+                    }`}>
+                    <CreditCard className="h-5 w-5 text-muted-foreground" />
+                    <span className="text-sm font-semibold text-foreground flex-1">{m.name}</span>
+                    {coursePayMethod === m.id && (
+                      <div className="h-5 w-5 rounded-full bg-primary flex items-center justify-center">
+                        <Check className="h-3 w-3 text-primary-foreground" />
+                      </div>
+                    )}
+                  </button>
+                ))}
+                <button onClick={() => coursePayMethod && setCoursePayStep("details")} disabled={!coursePayMethod}
+                  className="w-full rounded-full bg-primary py-3 text-sm font-bold text-primary-foreground hover:opacity-90 disabled:opacity-40">
+                  Continue
+                </button>
+              </div>
+            )}
+
+            {/* Step 2: Payment details */}
+            {coursePayStep === "details" && (() => {
+              const method = COURSE_PAYMENT_METHODS.find(m => m.id === coursePayMethod);
+              const detail = platformInfo[coursePayMethod || ""] || "Not configured";
+              if (!method) return null;
+              return (
+                <div className="p-5 space-y-4">
+                  <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
+                    <p className="text-xs text-muted-foreground mb-1">
+                      Send <span className="font-bold text-foreground">${paymentCourse.price}</span> to this {method.name} {method.label}:
+                    </p>
+                    <div className="flex items-center gap-2 mt-2">
+                      <div className="flex-1 rounded-lg bg-background border border-border px-4 py-3">
+                        <p className="text-lg font-bold text-foreground font-mono tracking-wider">{detail}</p>
+                      </div>
+                      <button onClick={() => { navigator.clipboard.writeText(detail); toast.success("Copied!"); }}
+                        className="rounded-lg bg-secondary p-3 hover:bg-muted">
+                        <Copy className="h-4 w-4 text-foreground" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-secondary/50 p-4">
+                    <p className="text-sm font-semibold text-foreground">Instructions:</p>
+                    <ol className="text-xs text-muted-foreground space-y-1.5 list-decimal list-inside mt-2">
+                      <li>Open <span className="font-semibold text-foreground">{method.name}</span> app</li>
+                      <li>Send <span className="font-semibold text-foreground">${paymentCourse.price}</span></li>
+                      <li>Take a screenshot</li>
+                      <li>Upload screenshot + Transaction ID</li>
+                    </ol>
+                  </div>
+                  <div className="flex gap-2">
+                    <button onClick={() => setCoursePayStep("select")}
+                      className="flex-1 rounded-full bg-secondary py-3 text-sm font-semibold text-foreground hover:bg-muted">Back</button>
+                    <button onClick={() => setCoursePayStep("confirm")}
+                      className="flex-1 rounded-full bg-primary py-3 text-sm font-bold text-primary-foreground hover:opacity-90">I've Sent Payment</button>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Step 3: Upload proof */}
+            {coursePayStep === "confirm" && (
+              <div className="p-5 space-y-4">
+                <div>
+                  <label className="text-sm font-semibold text-foreground">Transaction ID</label>
+                  <input value={courseTxId} onChange={(e) => setCourseTxId(e.target.value)}
+                    placeholder="Enter transaction ID..." maxLength={100}
+                    className="mt-1.5 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary" />
+                </div>
+                <div>
+                  <label className="text-sm font-semibold text-foreground">Screenshot</label>
+                  {courseScreenshotPreview ? (
+                    <div className="mt-1.5 relative rounded-xl border border-border overflow-hidden">
+                      <img src={courseScreenshotPreview} alt="Screenshot" className="w-full max-h-48 object-contain bg-secondary" />
+                      <button onClick={() => { setCourseScreenshot(null); setCourseScreenshotPreview(null); }}
+                        className="absolute top-2 right-2 rounded-full bg-black/60 p-1 hover:bg-black/80">
+                        <X className="h-4 w-4 text-white" />
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="mt-1.5 flex flex-col items-center gap-2 rounded-xl border-2 border-dashed border-border bg-secondary/30 p-8 cursor-pointer hover:border-primary/30">
+                      <Upload className="h-8 w-8 text-muted-foreground" />
+                      <p className="text-xs text-muted-foreground">Click to upload</p>
+                      <input type="file" accept="image/*" onChange={handleCourseFileChange} className="hidden" />
+                    </label>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => setCoursePayStep("details")}
+                    className="flex-1 rounded-full bg-secondary py-3 text-sm font-semibold text-foreground hover:bg-muted">Back</button>
+                  <button onClick={handleCoursePaymentSubmit}
+                    disabled={!courseTxId.trim() || (!courseScreenshot && coursePayMethod !== "stripe") || coursePayProcessing}
+                    className="flex-1 rounded-full bg-primary py-3 text-sm font-bold text-primary-foreground hover:opacity-90 disabled:opacity-40">
+                    {coursePayProcessing ? "Submitting..." : "Submit Payment"}
+                  </button>
+                </div>
+                <p className="text-center text-[10px] text-muted-foreground">
+                  Admin will verify payment, enroll you, and credit the creator (20% commission deducted)
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </Layout>
   );
 };
