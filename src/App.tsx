@@ -46,9 +46,14 @@ const AdminUserAds = () => <AdminPlaceholder title="Manage User Ads" description
 const AdminPaymentRequests = () => <AdminPlaceholder title="Payment Requests" description="Process pending creator payment/withdrawal requests" />;
 const AdminCurrencies = () => <AdminPlaceholder title="Manage Currencies" description="Configure supported currencies and exchange rates" />;
 const AdminLanguages = () => <AdminPlaceholder title="Languages" description="Manage platform languages and translations" />;
-const AdminBannedUsers = () => <AdminPlaceholder title="Banned Users" description="View and manage banned users" />;
-const AdminVerifiedUsers = () => <AdminPlaceholder title="Verified Users" description="Manage verified creator badges" />;
-const AdminRoles = () => <AdminPlaceholder title="User Roles" description="Manage user roles and permissions" />;
+const AdminBannedUsers = () => <AdminPlaceholder title="Banned Users" description="View and manage banned users, lift bans" />;
+const AdminAffiliates = () => <AdminPlaceholder title="Affiliates Settings" description="Configure affiliate program, referral commissions and tracking" />;
+const AdminProfileFields = () => <AdminPlaceholder title="Manage Custom Profile Fields" description="Add custom fields to user profiles (location, social links, etc.)" />;
+const AdminVerificationReqs = () => <AdminPlaceholder title="Manage Verification Requests" description="Review and approve/reject creator verification badge requests" />;
+const AdminMonetizationReqs = () => <AdminPlaceholder title="Manage Monetization Requests" description="Review pending monetization applications from creators" />;
+const AdminRoles = () => <AdminPlaceholder title="User Roles & Permissions" description="Create and manage user roles with granular permissions" />;
+const AdminUserActivity = () => <AdminPlaceholder title="User Activity Logs" description="Track user login history, actions, and security events" />;
+const AdminUserReports = () => <AdminPlaceholder title="User Reports" description="View reports filed against users for violations" />;
 const AdminReportedVideos = () => <AdminPlaceholder title="Reported Videos" description="Review reported video content" />;
 const AdminPendingVideos = () => <AdminPlaceholder title="Pending Review" description="Videos awaiting moderation" />;
 const AdminMovies = () => <AdminPlaceholder title="Movies" description="Manage movie content library" />;
