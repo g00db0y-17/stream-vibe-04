@@ -136,30 +136,30 @@ const CollaborationStudio = () => {
           )}
         </div>
 
-        {/* Stats */}
+        {/* Stats - Clickable Cards */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-border bg-card p-4 text-center">
+          <button onClick={() => setActiveTab("projects")} className="rounded-xl border border-border bg-card p-4 text-center hover:bg-secondary/50 transition-colors cursor-pointer">
             <FolderOpen className="mx-auto h-6 w-6 text-primary" />
             <p className="mt-1 text-xl font-bold text-foreground">{projects.length}</p>
-            <p className="text-xs text-muted-foreground">Projects</p>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-4 text-center">
+            <p className="text-xs text-muted-foreground">My Projects</p>
+          </button>
+          <button onClick={() => setActiveTab("invitations")} className="rounded-xl border border-border bg-card p-4 text-center hover:bg-secondary/50 transition-colors cursor-pointer">
             <UserPlus className="mx-auto h-6 w-6 text-violet-500" />
             <p className="mt-1 text-xl font-bold text-foreground">
               {projects.reduce((a, p) => a + p.members.length, 0)}
             </p>
-            <p className="text-xs text-muted-foreground">Collaborators</p>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-4 text-center">
+            <p className="text-xs text-muted-foreground">Invitations</p>
+          </button>
+          <button onClick={() => setActiveTab("analytics")} className="rounded-xl border border-border bg-card p-4 text-center hover:bg-secondary/50 transition-colors cursor-pointer">
             <BarChart3 className="mx-auto h-6 w-6 text-amber-500" />
             <p className="mt-1 text-xl font-bold text-foreground">0</p>
-            <p className="text-xs text-muted-foreground">Shared Videos</p>
-          </div>
-          <div className="rounded-xl border border-border bg-card p-4 text-center">
+            <p className="text-xs text-muted-foreground">Shared Analytics</p>
+          </button>
+          <button onClick={() => setActiveTab("settings")} className="rounded-xl border border-border bg-card p-4 text-center hover:bg-secondary/50 transition-colors cursor-pointer">
             <Settings className="mx-auto h-6 w-6 text-muted-foreground" />
             <p className="mt-1 text-xl font-bold text-foreground">{projects.filter((p) => p.members.length > 0).length}</p>
-            <p className="text-xs text-muted-foreground">Active Collabs</p>
-          </div>
+            <p className="text-xs text-muted-foreground">Settings</p>
+          </button>
         </div>
 
         {/* Tabs */}
