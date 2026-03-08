@@ -360,6 +360,7 @@ const SelectField = ({ label, value, onChange, options }: { label: string; value
 
 const MonetizationTab = ({ userId }: { userId: string | undefined }) => {
   const [payoutInfo, setPayoutInfo] = useState<any>({});
+  const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [monetization, setMonetization] = useState<any>(null);
   const [isMonetized, setIsMonetized] = useState(false);
