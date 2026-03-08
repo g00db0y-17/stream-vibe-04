@@ -548,6 +548,20 @@ const AdminSettings = () => {
                         className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
                       <p className="text-xs text-muted-foreground mt-1">Maximum points a free user can earn per day.</p>
                     </div>
+                    <div>
+                      <label className="text-sm font-bold text-foreground">Pro Members Daily Limit</label>
+                      <input type="number" value={config.proMembersDailyLimit}
+                        onChange={(e) => setConfig({ ...config, proMembersDailyLimit: e.target.value })}
+                        className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                      <p className="text-xs text-muted-foreground mt-1">How many points can a pro user earn in a day?</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-bold text-foreground">AdMob</label>
+                      <input type="number" value={config.pointsAdMob}
+                        onChange={(e) => setConfig({ ...config, pointsAdMob: e.target.value })}
+                        className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                      <p className="text-xs text-muted-foreground mt-1">How many points does a user earn by AdMob?</p>
+                    </div>
                   </div>
                 )}
               </div>
