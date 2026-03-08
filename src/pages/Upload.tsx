@@ -1,0 +1,231 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Upload as UploadIcon, Film, Image, X } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import Layout from "@/components/Layout";
+import { useToast } from "@/hooks/use-toast";
+import { categories } from "@/data/mockVideos";
+
+const Upload = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState("Uncategorized");
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+  const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  if (!user) {
+    navigate("/login");
+    return null;
+  }
+
+  const handleThumbnailChange = (file: File | null) => {
+    setThumbnailFile(file);
+    if (file) {
+      const url = URL.createObjectURL(file);
+      setThumbnailPreview(url);
+    } else {
+      setThumbnailPreview(null);
+    }
+  };
+
+  const handleUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!videoFile || !title.trim()) {
+      toast({ title: "Missing fields", description: "Title and video file are required", variant: "destructive" });
+      return;
+    }
+
+    setUploading(true);
+    setProgress(10);
+
+    try {
+      const timestamp = Date.now();
+      const videoPath = `${user.id}/${timestamp}-${videoFile.name}`;
+
+      setProgress(30);
+      const { error: videoError } = await supabase.storage
+        .from("videos")
+        .upload(videoPath, videoFile, { cacheControl: "3600", upsert: false });
+
+      if (videoError) throw videoError;
+
+      const { data: videoUrlData } = supabase.storage.from("videos").getPublicUrl(videoPath);
+      setProgress(60);
+
+      let thumbnailUrl: string | null = null;
+      if (thumbnailFile) {
+        const thumbPath = `${user.id}/${timestamp}-${thumbnailFile.name}`;
+        const { error: thumbError } = await supabase.storage
+          .from("thumbnails")
+          .upload(thumbPath, thumbnailFile, { cacheControl: "3600", upsert: false });
+        if (thumbError) throw thumbError;
+        const { data: thumbUrlData } = supabase.storage.from("thumbnails").getPublicUrl(thumbPath);
+        thumbnailUrl = thumbUrlData.publicUrl;
+      }
+
+      setProgress(80);
+
+      const { error: dbError } = await supabase.from("videos").insert({
+        user_id: user.id,
+        title: title.trim(),
+        description: description.trim() || null,
+        category,
+        video_url: videoUrlData.publicUrl,
+        thumbnail_url: thumbnailUrl,
+      });
+
+      if (dbError) throw dbError;
+
+      setProgress(100);
+      toast({ title: "Video uploaded successfully!" });
+      navigate("/");
+    } catch (err: any) {
+      toast({ title: "Upload failed", description: err.message, variant: "destructive" });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const uploadCategories = categories.filter((c) => c !== "All" && c !== "Trending");
+
+  return (
+    <Layout>
+      <div className="mx-auto max-w-2xl px-4 py-8">
+        <h1 className="mb-8 font-heading text-2xl font-bold text-foreground">Upload Video</h1>
+
+        <form onSubmit={handleUpload} className="space-y-6">
+          {/* Video File */}
+          <div>
+            <label className="mb-2 block text-sm font-medium text-foreground">Video File *</label>
+            {videoFile ? (
+              <div className="flex items-center gap-3 rounded-lg border border-border bg-secondary p-4">
+                <Film className="h-8 w-8 shrink-0 text-primary" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-foreground">{videoFile.name}</p>
+                  <p className="text-xs text-muted-foreground">{(videoFile.size / 1024 / 1024).toFixed(1)} MB</p>
+                </div>
+                <button type="button" onClick={() => setVideoFile(null)} className="text-muted-foreground hover:text-foreground">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border bg-secondary/50 p-8 transition-colors hover:border-primary/50 hover:bg-secondary">
+                <UploadIcon className="mb-2 h-10 w-10 text-muted-foreground" />
+                <span className="text-sm font-medium text-foreground">Click to upload video</span>
+                <span className="mt-1 text-xs text-muted-foreground">MP4, WebM, MOV supported</span>
+                <input
+                  type="file"
+                  accept="video/*"
+                  className="hidden"
+                  onChange={(e) => setVideoFile(e.target.files?.[0] || null)}
+                />
+              </label>
+            )}
+          </div>
+
+          {/* Thumbnail */}
+          <div>
+            <label className="mb-2 block text-sm font-medium text-foreground">Thumbnail (optional)</label>
+            {thumbnailPreview ? (
+              <div className="relative overflow-hidden rounded-lg border border-border">
+                <img src={thumbnailPreview} alt="Thumbnail preview" className="aspect-video w-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => handleThumbnailChange(null)}
+                  className="absolute right-2 top-2 rounded-full bg-background/80 p-1 hover:bg-background"
+                >
+                  <X className="h-4 w-4 text-foreground" />
+                </button>
+              </div>
+            ) : (
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border bg-secondary/50 p-6 transition-colors hover:border-primary/50 hover:bg-secondary">
+                <Image className="mb-2 h-8 w-8 text-muted-foreground" />
+                <span className="text-sm text-muted-foreground">Upload thumbnail image</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => handleThumbnailChange(e.target.files?.[0] || null)}
+                />
+              </label>
+            )}
+          </div>
+
+          {/* Title */}
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-foreground">Title *</label>
+            <input
+              type="text"
+              required
+              maxLength={150}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Enter video title"
+              className="w-full rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+          </div>
+
+          {/* Description */}
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-foreground">Description</label>
+            <textarea
+              rows={4}
+              maxLength={2000}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Describe your video..."
+              className="w-full resize-none rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+          </div>
+
+          {/* Category */}
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-foreground">Category</label>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            >
+              <option value="Uncategorized">Select a category</option>
+              {uploadCategories.map((cat) => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Progress */}
+          {uploading && (
+            <div className="space-y-2">
+              <div className="h-2 overflow-hidden rounded-full bg-secondary">
+                <div
+                  className="h-full rounded-full bg-primary transition-all duration-500"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <p className="text-center text-xs text-muted-foreground">Uploading... {progress}%</p>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={uploading || !videoFile || !title.trim()}
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+          >
+            <UploadIcon className="h-4 w-4" />
+            {uploading ? "Uploading..." : "Upload Video"}
+          </button>
+        </form>
+      </div>
+    </Layout>
+  );
+};
+
+export default Upload;
