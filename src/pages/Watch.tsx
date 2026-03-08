@@ -95,8 +95,11 @@ const Watch = () => {
         isVerified: profile?.is_verified || false,
       });
 
-      // Increment views
+      // Increment views & track watch history
       await supabase.from("videos").update({ views: data.views + 1 }).eq("id", id);
+      if (user) {
+        await supabase.from("watch_history").insert({ user_id: user.id, video_id: id } as any);
+      }
 
       // Reactions count
       const { data: reactions } = await supabase.from("video_reactions").select("reaction").eq("video_id", id);
