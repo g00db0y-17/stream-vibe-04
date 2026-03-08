@@ -84,7 +84,6 @@ const AdminPaymentRequests = () => {
 
     toast.success(status === "approved" ? "Payment approved!" : "Payment rejected");
   };
-  };
 
   const filtered = payments
     .filter((p) => filter === "all" || p.status === filter)
