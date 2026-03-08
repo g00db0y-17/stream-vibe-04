@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { useAISubtitles } from "@/hooks/useAIFeatures";
 import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
 import VideoReactions from "@/components/VideoReactions";
+import TimelineComments from "@/components/TimelineComments";
 
 const formatTimeAgo = (dateStr: string) => {
   const diff = Date.now() - new Date(dateStr).getTime();
