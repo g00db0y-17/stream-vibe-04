@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import VoiceControl from "@/components/VoiceControl";
 import VoiceSearchModal from "@/components/VoiceSearchModal";
 import GamificationWidget from "@/components/GamificationWidget";
+import DailyRewardWidget from "@/components/DailyRewardWidget";
 import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
 
 interface HeaderProps {
