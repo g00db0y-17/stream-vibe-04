@@ -139,6 +139,15 @@ const adminLinks: NavItem[] = [
   { icon: Clapperboard, label: "Studio Management", href: "/admin/studio-management" },
   { icon: Rocket, label: "Boost Campaigns", href: "/admin/boost-campaigns" },
   { icon: Zap, label: "Ecosystem Features", href: "/admin/ecosystem-features" },
+  {
+    icon: Monitor, label: "Platform Management", children: [
+      { label: "Management Toggles", href: "/admin/platform-management" },
+      { label: "Mobile App API", href: "/admin/mobile-api" },
+      { label: "Categories & Tags", href: "/admin/category-tags" },
+      { label: "Report & Moderation", href: "/admin/report-moderation" },
+      { label: "Platform Health", href: "/admin/health-dashboard" },
+    ]
+  },
 ];
 
 const AdminLayout = () => {
