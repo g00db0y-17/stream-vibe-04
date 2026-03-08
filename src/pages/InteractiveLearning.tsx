@@ -92,9 +92,33 @@ const InteractiveLearning = () => {
   ]);
   const [saving, setSaving] = useState(false);
 
+  // Course payment modal state
+  const [showCoursePayment, setShowCoursePayment] = useState(false);
+  const [paymentCourse, setPaymentCourse] = useState<Course | null>(null);
+  const [coursePayMethod, setCoursePayMethod] = useState<string | null>(null);
+  const [coursePayStep, setCoursePayStep] = useState<"select" | "details" | "confirm">("select");
+  const [courseTxId, setCourseTxId] = useState("");
+  const [courseScreenshot, setCourseScreenshot] = useState<File | null>(null);
+  const [courseScreenshotPreview, setCourseScreenshotPreview] = useState<string | null>(null);
+  const [coursePayProcessing, setCoursePayProcessing] = useState(false);
+  const [platformInfo, setPlatformInfo] = useState<Record<string, string>>(DEFAULT_PLATFORM_INFO);
+
   useEffect(() => {
     fetchCourses();
     if (user) fetchEnrollments();
+    // Load platform payment info
+    const loadSettings = async () => {
+      const { data: settings } = await supabase
+        .from("platform_settings")
+        .select("key, value")
+        .in("key", ["payment_bkash", "payment_nagad", "payment_paypal", "payment_binance"]);
+      if (settings && settings.length > 0) {
+        const info: Record<string, string> = { ...DEFAULT_PLATFORM_INFO };
+        settings.forEach((s: any) => { info[s.key.replace("payment_", "")] = s.value; });
+        setPlatformInfo(info);
+      }
+    };
+    loadSettings();
   }, [user]);
 
   const fetchCourses = async () => {
