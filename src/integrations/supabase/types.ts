@@ -1028,6 +1028,120 @@ export type Database = {
         }
         Relationships: []
       }
+      premiere_messages: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          premiere_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          premiere_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          premiere_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "premiere_messages_premiere_id_fkey"
+            columns: ["premiere_id"]
+            isOneToOne: false
+            referencedRelation: "premieres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      premiere_reminders: {
+        Row: {
+          created_at: string
+          id: string
+          premiere_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          premiere_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          premiere_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "premiere_reminders_premiere_id_fkey"
+            columns: ["premiere_id"]
+            isOneToOne: false
+            referencedRelation: "premieres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      premieres: {
+        Row: {
+          chat_enabled: boolean
+          created_at: string
+          description: string | null
+          id: string
+          live_viewer_count: number
+          reminder_count: number
+          scheduled_at: string
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+          video_id: string | null
+        }
+        Insert: {
+          chat_enabled?: boolean
+          created_at?: string
+          description?: string | null
+          id?: string
+          live_viewer_count?: number
+          reminder_count?: number
+          scheduled_at: string
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+          video_id?: string | null
+        }
+        Update: {
+          chat_enabled?: boolean
+          created_at?: string
+          description?: string | null
+          id?: string
+          live_viewer_count?: number
+          reminder_count?: number
+          scheduled_at?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+          video_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "premieres_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
