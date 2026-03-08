@@ -346,6 +346,14 @@ const AdminMonetization = () => {
                     >
                       <Send className="h-3.5 w-3.5" /> Send Payment
                     </button>
+
+                    {/* Send Code */}
+                    <button
+                      onClick={() => sendCodeToUser(r.user_id)}
+                      className="flex items-center gap-1 rounded-full bg-yellow-500/20 px-3 py-1.5 text-xs font-medium text-yellow-400 hover:bg-yellow-500/30"
+                    >
+                      <Key className="h-3.5 w-3.5" /> {r.monetization_code ? "Re-generate Code" : "Generate Code"}
+                    </button>
                   </div>
                 </div>
               );
