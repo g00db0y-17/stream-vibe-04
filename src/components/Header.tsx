@@ -71,7 +71,18 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
             <Search className="h-4 w-4 text-muted-foreground" />
           </button>
         </div>
+        <button
+          type="button"
+          onClick={() => setVoiceSearchOpen(true)}
+          className="ml-2 flex h-10 w-10 items-center justify-center rounded-full bg-secondary hover:bg-muted transition-colors"
+          title="Voice Search"
+        >
+          <Mic className="h-4 w-4 text-muted-foreground" />
+        </button>
       </form>
+
+      {/* Voice Search Modal */}
+      <VoiceSearchModal open={voiceSearchOpen} onClose={() => setVoiceSearchOpen(false)} />
 
       {/* Voice Control */}
       <VoiceControl onCommand={handleVoiceCommand} enabled={features.voice_control} />
