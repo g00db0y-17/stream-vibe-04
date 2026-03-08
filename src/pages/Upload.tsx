@@ -33,6 +33,7 @@ const Upload = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  const [uploadType, setUploadType] = useState<"video" | "short">("video");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("Uncategorized");
