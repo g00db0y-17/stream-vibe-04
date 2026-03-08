@@ -150,6 +150,7 @@ const adminLinks: NavItem[] = [
     ]
   },
   { icon: TrendingUp, label: "Growth Features", href: "/admin/growth-features" },
+  { icon: Heart, label: "Engagement Systems", href: "/admin/engagement-systems" },
 ];
 
 const AdminLayout = () => {

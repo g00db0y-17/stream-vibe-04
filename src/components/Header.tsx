@@ -88,6 +88,9 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
       {/* Voice Control */}
       <VoiceControl onCommand={handleVoiceCommand} enabled={features.voice_control} />
 
+      {/* Daily Reward Widget */}
+      <DailyRewardWidget />
+
       {/* Gamification Widget */}
       <GamificationWidget enabled={features.gamification} />
 
