@@ -75,7 +75,7 @@ import AdminThemes from "./pages/admin/AdminThemes";
 const AdminDesignUpdate = () => <AdminPlaceholder title="Update Website Design" description="Update colors, fonts, logos and overall website appearance" />;
 const AdminDesignCustom = () => <AdminPlaceholder title="Custom Design" description="Write custom CSS and advanced design customizations" />;
 const AdminAnnouncements = () => <AdminPlaceholder title="Manage Announcements" description="Create and manage platform-wide announcements" />;
-const AdminBanUsers = () => <AdminPlaceholder title="Ban Users" description="Quick ban tool for blocking users from the platform" />;
+import AdminBanUsers from "./pages/admin/AdminBanUsers";
 const AdminActivities = () => <AdminPlaceholder title="Manage Activities" description="Monitor and manage user activities across the platform" />;
 const AdminNotifications = () => <AdminPlaceholder title="Mass Notifications" description="Send notifications to all users" />;
 const AdminInvitationKeys = () => <AdminPlaceholder title="Manage Invitation Keys" description="Generate and manage invitation keys for new users" />;
