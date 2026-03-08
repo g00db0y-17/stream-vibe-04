@@ -113,7 +113,18 @@ import InteractiveLearning from "./pages/InteractiveLearning";
 import CollaborationStudio from "./pages/CollaborationStudio";
 import FanMembership from "./pages/FanMembership";
 import StudioIdeas from "./pages/studio/StudioIdeas";
-
+import StudioABTesting from "./pages/studio/StudioABTesting";
+import StudioBrandCollab from "./pages/studio/StudioBrandCollab";
+import StudioCopyrightProtection from "./pages/studio/StudioCopyrightProtection";
+import StudioCreatorCollab from "./pages/studio/StudioCreatorCollab";
+import StudioAIOptimization from "./pages/studio/StudioAIOptimization";
+import StudioMultiLangSubs from "./pages/studio/StudioMultiLangSubs";
+import StudioChapterEditor from "./pages/studio/StudioChapterEditor";
+import StudioAutoShorts from "./pages/studio/StudioAutoShorts";
+import StudioLiveDonations from "./pages/studio/StudioLiveDonations";
+import StudioLeaderboard from "./pages/studio/StudioLeaderboard";
+import StudioFanInbox from "./pages/studio/StudioFanInbox";
+import AdminStudioManagement from "./pages/admin/AdminStudioManagement";
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
@@ -159,6 +170,17 @@ const App = () => (
               <Route path="settings" element={<StudioSettings />} />
               <Route path="verification" element={<StudioVerification />} />
               <Route path="ideas" element={<StudioIdeas />} />
+              <Route path="ab-testing" element={<StudioABTesting />} />
+              <Route path="brand-collab" element={<StudioBrandCollab />} />
+              <Route path="copyright-protection" element={<StudioCopyrightProtection />} />
+              <Route path="creator-collab" element={<StudioCreatorCollab />} />
+              <Route path="ai-optimization" element={<StudioAIOptimization />} />
+              <Route path="multi-lang-subs" element={<StudioMultiLangSubs />} />
+              <Route path="chapter-editor" element={<StudioChapterEditor />} />
+              <Route path="auto-shorts" element={<StudioAutoShorts />} />
+              <Route path="live-donations" element={<StudioLiveDonations />} />
+              <Route path="leaderboard" element={<StudioLeaderboard />} />
+              <Route path="fan-inbox" element={<StudioFanInbox />} />
             </Route>
 
             {/* Admin */}
@@ -230,6 +252,7 @@ const App = () => (
               <Route path="audio-library" element={<AdminAudioLibrary />} />
               <Route path="nextgen-features" element={<AdminNextGenFeatures />} />
               <Route path="creator-features" element={<AdminCreatorFeatures />} />
+              <Route path="studio-management" element={<AdminStudioManagement />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

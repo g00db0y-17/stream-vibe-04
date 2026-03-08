@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate, Outlet, useLocation } from "react-router-dom";
 import { 
   LayoutDashboard, Film, BarChart3, DollarSign, Users, Subtitles, 
-  ShieldCheck, Paintbrush, Music, Settings, MessageSquare, Menu, Upload, ChevronLeft, BadgeCheck, Lightbulb 
+  ShieldCheck, Paintbrush, Music, Settings, MessageSquare, Menu, Upload, ChevronLeft, BadgeCheck, Lightbulb,
+  FlaskConical, Handshake, ShieldAlert, Sparkles, Languages, BookOpen, Scissors, Heart, Trophy, Mail
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -19,6 +20,17 @@ const studioLinks = [
   { icon: Paintbrush, label: "Customization", href: "/studio/customization" },
   { icon: Music, label: "Audio library", href: "/studio/audio" },
   { icon: Lightbulb, label: "Content Ideas", href: "/studio/ideas" },
+  { icon: FlaskConical, label: "A/B Testing", href: "/studio/ab-testing" },
+  { icon: Handshake, label: "Brand Collabs", href: "/studio/brand-collab" },
+  { icon: ShieldAlert, label: "Copyright", href: "/studio/copyright-protection" },
+  { icon: Users, label: "Creator Collab", href: "/studio/creator-collab" },
+  { icon: Sparkles, label: "AI Optimization", href: "/studio/ai-optimization" },
+  { icon: Languages, label: "Multi-Lang Subs", href: "/studio/multi-lang-subs" },
+  { icon: BookOpen, label: "Chapter Editor", href: "/studio/chapter-editor" },
+  { icon: Scissors, label: "Auto Shorts", href: "/studio/auto-shorts" },
+  { icon: Heart, label: "Live Donations", href: "/studio/live-donations" },
+  { icon: Trophy, label: "Leaderboard", href: "/studio/leaderboard" },
+  { icon: Mail, label: "Fan Inbox", href: "/studio/fan-inbox" },
 ];
 
 const bottomLinks = [
