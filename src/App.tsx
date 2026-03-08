@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import Watch from "./pages/Watch";
+import Install from "./pages/Install";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Upload from "./pages/Upload";
@@ -102,6 +103,7 @@ const App = () => (
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/upload" element={<Upload />} />
+            <Route path="/install" element={<Install />} />
             <Route path="/channel/:userId" element={<Channel />} />
 
             {/* Studio */}

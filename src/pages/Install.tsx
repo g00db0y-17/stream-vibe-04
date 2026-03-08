@@ -1,0 +1,157 @@
+import { useState, useEffect } from "react";
+import { Download, Smartphone, RefreshCw, CheckCircle, Monitor, Share2 } from "lucide-react";
+import { Link } from "react-router-dom";
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+const Install = () => {
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstalled, setIsInstalled] = useState(false);
+  const [isIOS, setIsIOS] = useState(false);
+
+  useEffect(() => {
+    // Check if iOS
+    const ua = navigator.userAgent;
+    const isIOSDevice = /iPad|iPhone|iPod/.test(ua) && !(window as any).MSStream;
+    setIsIOS(isIOSDevice);
+
+    // Check if already installed
+    if (window.matchMedia("(display-mode: standalone)").matches) {
+      setIsInstalled(true);
+    }
+
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+
+    window.addEventListener("beforeinstallprompt", handler);
+
+    window.addEventListener("appinstalled", () => {
+      setIsInstalled(true);
+      setDeferredPrompt(null);
+    });
+
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
+
+  const handleInstall = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === "accepted") {
+      setIsInstalled(true);
+    }
+    setDeferredPrompt(null);
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="w-full max-w-lg">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center h-20 w-20 rounded-2xl bg-primary/20 mb-4">
+            <Smartphone className="h-10 w-10 text-primary" />
+          </div>
+          <h1 className="font-heading text-3xl font-bold text-foreground">
+            StreamVault App ডাউনলোড করুন
+          </h1>
+          <p className="mt-2 text-muted-foreground">
+            এক ক্লিকে ইনস্টল করুন — সাইট আপডেট হলে অ্যাপও অটো আপডেট হবে
+          </p>
+        </div>
+
+        {/* Install Card */}
+        <div className="rounded-2xl border border-border bg-card p-6 space-y-6">
+          {isInstalled ? (
+            <div className="text-center py-6">
+              <CheckCircle className="h-16 w-16 text-green-400 mx-auto mb-4" />
+              <h2 className="font-heading text-xl font-bold text-foreground">অ্যাপ ইনস্টল হয়ে গেছে! ✅</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                আপনার হোম স্ক্রিনে StreamVault অ্যাপ খুঁজে দেখুন
+              </p>
+              <Link
+                to="/"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground hover:bg-primary/90"
+              >
+                হোমে যান
+              </Link>
+            </div>
+          ) : deferredPrompt ? (
+            <div className="text-center py-4">
+              <button
+                onClick={handleInstall}
+                className="w-full flex items-center justify-center gap-3 rounded-xl bg-primary px-6 py-4 text-lg font-bold text-primary-foreground hover:bg-primary/90 transition-all shadow-lg shadow-primary/30"
+              >
+                <Download className="h-6 w-6" />
+                অ্যাপ ডাউনলোড করুন
+              </button>
+              <p className="mt-3 text-xs text-muted-foreground">
+                ফ্রি • কোনো স্টোরের দরকার নেই • অটো আপডেট
+              </p>
+            </div>
+          ) : isIOS ? (
+            <div className="space-y-4">
+              <h2 className="font-heading text-lg font-semibold text-foreground">
+                iPhone / iPad এ ইনস্টল করুন
+              </h2>
+              <div className="space-y-3">
+                <Step num={1} text='Safari ব্রাউজারে এই পেজ ওপেন করুন' />
+                <Step num={2} text='নিচে Share বাটনে (↑) ট্যাপ করুন' />
+                <Step num={3} text='"Add to Home Screen" সিলেক্ট করুন' />
+                <Step num={4} text='"Add" ট্যাপ করুন — ব্যস হয়ে গেছে!' />
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <h2 className="font-heading text-lg font-semibold text-foreground">
+                ইনস্টল করুন
+              </h2>
+              <div className="space-y-3">
+                <Step num={1} text='Chrome / Edge ব্রাউজারে এই পেজ ওপেন করুন' />
+                <Step num={2} text='ব্রাউজার মেনু (⋮) থেকে "Install App" বা "Add to Home Screen" সিলেক্ট করুন' />
+                <Step num={3} text='"Install" ট্যাপ করুন' />
+              </div>
+            </div>
+          )}
+
+          {/* Features */}
+          <div className="border-t border-border pt-6">
+            <h3 className="text-sm font-semibold text-foreground mb-4">কেন ইনস্টল করবেন?</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Feature icon={RefreshCw} text="অটো আপডেট — সবসময় লেটেস্ট" />
+              <Feature icon={Smartphone} text="মোবাইলে অ্যাপের মতো চলবে" />
+              <Feature icon={Monitor} text="PC তেও ইনস্টল করা যায়" />
+              <Feature icon={Download} text="এক ক্লিকে ফ্রি ডাউনলোড" />
+            </div>
+          </div>
+        </div>
+
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          <Link to="/" className="text-primary hover:underline">← হোমে ফিরে যান</Link>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+const Step = ({ num, text }: { num: number; text: string }) => (
+  <div className="flex items-start gap-3">
+    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+      {num}
+    </span>
+    <p className="text-sm text-muted-foreground pt-1">{text}</p>
+  </div>
+);
+
+const Feature = ({ icon: Icon, text }: { icon: any; text: string }) => (
+  <div className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-2">
+    <Icon className="h-4 w-4 text-primary" />
+    <span className="text-xs text-foreground">{text}</span>
+  </div>
+);
+
+export default Install;
