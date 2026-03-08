@@ -27,6 +27,7 @@ const AdminUsers = () => {
   const [sortField, setSortField] = useState<SortField>("created_at");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [permUser, setPermUser] = useState<UserProfile | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
