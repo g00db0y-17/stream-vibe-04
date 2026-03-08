@@ -195,7 +195,19 @@ const AdminSettings = () => {
     toast.success("Moderation settings saved!");
   };
 
-  const InputField = ({ label, value, onChange, type = "text", placeholder = "", description = "" }: any) => (
+  const savePlayerSettings = async () => {
+    setSaving(true);
+    await supabase.from("platform_settings").upsert([
+      { key: "logo_overlay_enabled", value: String(config.logoOverlayEnabled), updated_at: new Date().toISOString() },
+      { key: "logo_overlay_url", value: config.logoOverlayUrl, updated_at: new Date().toISOString() },
+      { key: "logo_overlay_position", value: config.logoOverlayPosition, updated_at: new Date().toISOString() },
+      { key: "logo_overlay_size", value: config.logoOverlaySize, updated_at: new Date().toISOString() },
+      { key: "logo_overlay_opacity", value: config.logoOverlayOpacity, updated_at: new Date().toISOString() },
+    ] as any, { onConflict: "key" });
+    setSaving(false);
+    toast.success("Player & Logo overlay settings saved!");
+  };
+
     <div>
       <label className="text-sm font-medium text-foreground">{label}</label>
       {description && <p className="text-xs text-muted-foreground">{description}</p>}
