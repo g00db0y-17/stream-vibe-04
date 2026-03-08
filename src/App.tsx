@@ -125,6 +125,8 @@ import StudioLiveDonations from "./pages/studio/StudioLiveDonations";
 import StudioLeaderboard from "./pages/studio/StudioLeaderboard";
 import StudioFanInbox from "./pages/studio/StudioFanInbox";
 import AdminStudioManagement from "./pages/admin/AdminStudioManagement";
+import AdminBoostCampaigns from "./pages/admin/AdminBoostCampaigns";
+import StudioBoostDashboard from "./pages/studio/StudioBoostDashboard";
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
@@ -181,6 +183,7 @@ const App = () => (
               <Route path="live-donations" element={<StudioLiveDonations />} />
               <Route path="leaderboard" element={<StudioLeaderboard />} />
               <Route path="fan-inbox" element={<StudioFanInbox />} />
+              <Route path="boost" element={<StudioBoostDashboard />} />
             </Route>
 
             {/* Admin */}
@@ -253,6 +256,7 @@ const App = () => (
               <Route path="nextgen-features" element={<AdminNextGenFeatures />} />
               <Route path="creator-features" element={<AdminCreatorFeatures />} />
               <Route path="studio-management" element={<AdminStudioManagement />} />
+              <Route path="boost-campaigns" element={<AdminBoostCampaigns />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

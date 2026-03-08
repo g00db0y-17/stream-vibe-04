@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, Clock, ListVideo, MoreHorizontal, Send, Flag, Shield, BadgeCheck, Trash2, Subtitles, Sparkles, Download, Loader2, Users, Heart, Copy, ExternalLink } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, Clock, ListVideo, MoreHorizontal, Send, Flag, Shield, BadgeCheck, Trash2, Subtitles, Sparkles, Download, Loader2, Users, Heart, Copy, ExternalLink, Rocket } from "lucide-react";
 import { motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
@@ -15,6 +15,7 @@ import { useAISubtitles } from "@/hooks/useAIFeatures";
 import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
 import VideoReactions from "@/components/VideoReactions";
 import TimelineComments from "@/components/TimelineComments";
+import BoostModal from "@/components/BoostModal";
 
 const formatTimeAgo = (dateStr: string) => {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -60,6 +61,7 @@ const Watch = () => {
   const [subtitleLang, setSubtitleLang] = useState("en");
   const [showDonate, setShowDonate] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const [showBoost, setShowBoost] = useState(false);
   const [currentVideoTime, setCurrentVideoTime] = useState(0);
   const [videoDuration, setVideoDuration] = useState(0);
   const { generateSubtitles, generating: subGenerating, enabled: subEnabled } = useAISubtitles();
@@ -387,6 +389,11 @@ const Watch = () => {
                     <Heart className="h-4 w-4" /> Support
                   </button>
                 )}
+                {user && videoOwnerId && user.id === videoOwnerId && (
+                  <button onClick={() => setShowBoost(true)} className="hidden items-center gap-1.5 rounded-full bg-primary/10 px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/20 sm:flex">
+                    <Rocket className="h-4 w-4" /> Boost
+                  </button>
+                )}
                 <div className="relative">
                   <button
                     onClick={() => setShowMoreMenu(!showMoreMenu)}
@@ -655,6 +662,7 @@ const Watch = () => {
       </div>
       {id && <AddToPlaylistModal videoId={id} open={showPlaylistModal} onClose={() => setShowPlaylistModal(false)} />}
       {videoOwnerId && <DonateModal creatorId={videoOwnerId} creatorName={video.channel} isOpen={showDonate} onClose={() => setShowDonate(false)} />}
+      {video && id && <BoostModal open={showBoost} onClose={() => setShowBoost(false)} contentType="video" contentId={id} contentTitle={video.title} />}
     </Layout>
   );
 };

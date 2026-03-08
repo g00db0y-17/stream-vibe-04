@@ -137,6 +137,7 @@ const adminLinks: NavItem[] = [
   { icon: Rocket, label: "Next-Gen Features", href: "/admin/nextgen-features" },
   { icon: Sparkles, label: "Creator & Engagement", href: "/admin/creator-features" },
   { icon: Clapperboard, label: "Studio Management", href: "/admin/studio-management" },
+  { icon: Rocket, label: "Boost Campaigns", href: "/admin/boost-campaigns" },
 ];
 
 const AdminLayout = () => {

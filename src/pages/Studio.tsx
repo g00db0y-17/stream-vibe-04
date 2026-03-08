@@ -3,7 +3,7 @@ import { Link, useNavigate, Outlet, useLocation } from "react-router-dom";
 import { 
   LayoutDashboard, Film, BarChart3, DollarSign, Users, Subtitles, 
   ShieldCheck, Paintbrush, Music, Settings, MessageSquare, Menu, Upload, ChevronLeft, BadgeCheck, Lightbulb,
-  FlaskConical, Handshake, ShieldAlert, Sparkles, Languages, BookOpen, Scissors, Heart, Trophy, Mail
+  FlaskConical, Handshake, ShieldAlert, Sparkles, Languages, BookOpen, Scissors, Heart, Trophy, Mail, Rocket
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -31,6 +31,7 @@ const studioLinks = [
   { icon: Heart, label: "Live Donations", href: "/studio/live-donations" },
   { icon: Trophy, label: "Leaderboard", href: "/studio/leaderboard" },
   { icon: Mail, label: "Fan Inbox", href: "/studio/fan-inbox" },
+  { icon: Rocket, label: "Boost Campaigns", href: "/studio/boost" },
 ];
 
 const bottomLinks = [
