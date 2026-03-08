@@ -162,19 +162,16 @@ const CollaborationStudio = () => {
         </div>
 
         {/* Tabs */}
-        <div className="mt-6 flex gap-2 border-b border-border">
-          <button
-            onClick={() => setActiveTab("projects")}
-            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === "projects" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-          >
-            My Projects
-          </button>
-          <button
-            onClick={() => setActiveTab("invitations")}
-            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === "invitations" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-          >
-            Invitations
-          </button>
+        <div className="mt-6 flex gap-2 border-b border-border overflow-x-auto">
+          {(["projects", "invitations", "analytics", "settings"] as const).map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === tab ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            >
+              {tab === "projects" ? "My Projects" : tab === "invitations" ? "Invitations" : tab === "analytics" ? "Shared Analytics" : "Settings"}
+            </button>
+          ))}
         </div>
 
         {/* Projects */}
