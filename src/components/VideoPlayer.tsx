@@ -11,6 +11,8 @@ interface VideoPlayerProps {
   poster?: string;
   title?: string;
   subtitleVtt?: string | null;
+  onVoiceCommand?: (command: string, value?: string) => void;
+  voiceEnabled?: boolean;
 }
 
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
