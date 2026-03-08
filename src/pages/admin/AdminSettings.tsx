@@ -408,25 +408,91 @@ const AdminSettings = () => {
 
       case "website":
         return (
-          <div className="space-y-5">
-            <InputField label="Website URL" value={config.platformUrl}
-              onChange={(e: any) => setConfig({ ...config, platformUrl: e.target.value })} />
-            <InputField label="Platform Description" value={config.platformDescription}
-              onChange={(e: any) => setConfig({ ...config, platformDescription: e.target.value })}
-              description="Short description for SEO and meta tags" />
-            <div>
-              <label className="text-sm font-medium text-foreground">Meta Keywords</label>
-              <textarea rows={3} placeholder="video, streaming, entertainment..."
-                className="mt-1.5 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Left: Website Information */}
+            <div className="rounded-xl border border-border bg-card p-5">
+              <h3 className="font-heading text-lg font-bold text-foreground mb-4">Website Information</h3>
+              <div className="space-y-5">
+                <div>
+                  <label className="text-sm font-semibold text-foreground">Site Title</label>
+                  <input type="text" value={config.siteTitle}
+                    onChange={(e) => setConfig({ ...config, siteTitle: e.target.value })}
+                    className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <p className="text-xs text-muted-foreground mt-1">Your website general title, it will appear on Google and on your browser tab.</p>
+                </div>
+                <div className="border-t border-border pt-4">
+                  <label className="text-sm font-semibold text-foreground">Site Name</label>
+                  <input type="text" value={config.siteName}
+                    onChange={(e) => setConfig({ ...config, siteName: e.target.value })}
+                    className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <p className="text-xs text-muted-foreground mt-1">Your website name, it will appear on website's footer and E-mails.</p>
+                </div>
+                <div className="border-t border-border pt-4">
+                  <label className="text-sm font-semibold text-foreground">Site Keywords</label>
+                  <input type="text" value={config.siteKeywords}
+                    onChange={(e) => setConfig({ ...config, siteKeywords: e.target.value })}
+                    className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <p className="text-xs text-muted-foreground mt-1">Your website's keyword, used mostly for SEO and search engines.</p>
+                </div>
+                <div className="border-t border-border pt-4">
+                  <label className="text-sm font-semibold text-foreground">Site Description</label>
+                  <textarea rows={4} value={config.siteDescription}
+                    onChange={(e) => setConfig({ ...config, siteDescription: e.target.value })}
+                    className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-y" />
+                  <p className="text-xs text-muted-foreground mt-1">Your website's description, used mostly for SEO and search engines, Max of 100 characters is recommended.</p>
+                </div>
+                <div className="border-t border-border pt-4">
+                  <label className="text-sm font-semibold text-foreground">Website URL</label>
+                  <input type="text" value={config.platformUrl}
+                    onChange={(e) => setConfig({ ...config, platformUrl: e.target.value })}
+                    className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                </div>
+              </div>
             </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Footer Text</label>
-              <textarea rows={2} placeholder="© 2026 StreamVault. All rights reserved."
-                className="mt-1.5 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+
+            {/* Right: Features API Keys & Point System */}
+            <div className="space-y-6">
+              <div className="rounded-xl border border-border bg-card p-5">
+                <h3 className="font-heading text-lg font-bold text-foreground mb-4">Features API Keys & Information</h3>
+                <div className="space-y-5">
+                  <div>
+                    <label className="text-sm font-semibold text-foreground">Google Analytics Code / Custom HTML Code</label>
+                    <textarea rows={4} value={config.googleAnalyticsCode}
+                      onChange={(e) => setConfig({ ...config, googleAnalyticsCode: e.target.value })}
+                      placeholder="Paste your Google Analytics or custom HTML code here..."
+                      className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-y" />
+                  </div>
+                  <div>
+                    <label className="text-sm font-semibold text-foreground">Google vignette code</label>
+                    <textarea rows={3} value={config.googleVignetteCode}
+                      onChange={(e) => setConfig({ ...config, googleVignetteCode: e.target.value })}
+                      placeholder="Paste your Google vignette ad code here..."
+                      className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-y" />
+                  </div>
+                  <div>
+                    <label className="text-sm font-semibold text-foreground">Extreme IP Lookup Key</label>
+                    <input type="text" value={config.extremeIpLookupKey}
+                      onChange={(e) => setConfig({ ...config, extremeIpLookupKey: e.target.value })}
+                      className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+                    <p className="text-xs text-primary mt-1">Extreme IP Lookup Key to get user continent for geo blocking.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-border bg-card p-5">
+                <h3 className="font-heading text-lg font-bold text-foreground mb-4">Point System Settings</h3>
+                <ToggleField label="Point System" description="Gives the ability for users to earn points from liking, sharing, commenting and posting."
+                  checked={config.pointSystem}
+                  onChange={() => setConfig({ ...config, pointSystem: !config.pointSystem })} />
+              </div>
             </div>
-            <button className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
-              <Save className="h-4 w-4" /> Save Changes
-            </button>
+
+            <div className="lg:col-span-2">
+              <button onClick={() => saveSetting("site_title", config.siteTitle)}
+                className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">
+                <Save className="h-4 w-4" /> Save Changes
+              </button>
+            </div>
           </div>
         );
 
