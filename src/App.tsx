@@ -178,6 +178,7 @@ const App = () => (
               <Route path="pages" element={<AdminPages />} />
               <Route path="sitemap" element={<AdminSitemap />} />
               <Route path="api" element={<AdminAPI />} />
+              <Route path="api/push-notifications" element={<AdminPushNotifications />} />
               <Route path="backup" element={<AdminBackup />} />
             </Route>
 

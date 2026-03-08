@@ -117,7 +117,12 @@ const adminLinks: NavItem[] = [
   { icon: HeadphonesIcon, label: "Support", href: "/admin/support" },
   { icon: FileStack, label: "Pages", href: "/admin/pages" },
   { icon: Map, label: "Sitemap", href: "/admin/sitemap" },
-  { icon: Smartphone, label: "Mobile & API", href: "/admin/api" },
+  {
+    icon: Smartphone, label: "Mobile & API Settings", children: [
+      { label: "Manage API Access Keys", href: "/admin/api" },
+      { label: "Push Notifications System", href: "/admin/api/push-notifications" },
+    ]
+  },
   { icon: Database, label: "Backup", href: "/admin/backup" },
 ];
 
