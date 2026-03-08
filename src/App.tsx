@@ -37,8 +37,14 @@ import NotFound from "./pages/NotFound";
 const queryClient = new QueryClient();
 
 // Placeholder wrappers
-const AdminPayments = () => <AdminPlaceholder title="Payment History" description="View all payment transactions" />;
-const AdminAds = () => <AdminPlaceholder title="Ad Settings" description="Configure platform advertisements" />;
+const AdminPaymentConfig = () => <AdminPlaceholder title="Payment Configuration" description="Configure payment methods, gateways, and payout settings" />;
+const AdminAds = () => <AdminPlaceholder title="Advertisement Settings" description="Configure platform advertisement policies" />;
+const AdminBankReceipts = () => <AdminPlaceholder title="Manage Bank Receipts" description="View and verify bank transfer receipts from users" />;
+const AdminVideoAds = () => <AdminPlaceholder title="Manage Video Ads" description="Configure pre-roll, mid-roll, and post-roll video advertisements" />;
+const AdminWebsiteAds = () => <AdminPlaceholder title="Manage Website Ads" description="Configure banner and sidebar advertisements" />;
+const AdminUserAds = () => <AdminPlaceholder title="Manage User Ads" description="Review and manage user-submitted advertisements" />;
+const AdminPaymentRequests = () => <AdminPlaceholder title="Payment Requests" description="Process pending creator payment/withdrawal requests" />;
+const AdminCurrencies = () => <AdminPlaceholder title="Manage Currencies" description="Configure supported currencies and exchange rates" />;
 const AdminLanguages = () => <AdminPlaceholder title="Languages" description="Manage platform languages and translations" />;
 const AdminBannedUsers = () => <AdminPlaceholder title="Banned Users" description="View and manage banned users" />;
 const AdminVerifiedUsers = () => <AdminPlaceholder title="Verified Users" description="Manage verified creator badges" />;
