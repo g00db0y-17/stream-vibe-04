@@ -171,16 +171,17 @@ const AdminMonetization = () => {
       <p className="mt-1 text-sm text-muted-foreground">Manage monetization, send payments, verified badges</p>
 
       {/* Tabs */}
-      <div className="mt-4 flex gap-4 border-b border-border">
+      <div className="mt-4 flex gap-4 border-b border-border overflow-x-auto">
         {([
           { key: "channels", label: "Channels" },
+          { key: "codes", label: "🔑 Secret Codes" },
           { key: "send", label: "📨 Send Payment" },
           { key: "payments", label: "Payment History" },
         ] as const).map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`pb-3 text-sm font-medium transition-colors ${
+            className={`whitespace-nowrap pb-3 text-sm font-medium transition-colors ${
               activeTab === tab.key ? "border-b-2 border-foreground text-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
           >
