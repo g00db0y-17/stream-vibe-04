@@ -74,6 +74,51 @@ export type Database = {
         }
         Relationships: []
       }
+      audio_library: {
+        Row: {
+          artist: string
+          audio_url: string
+          created_at: string
+          download_count: number
+          duration: string | null
+          genre: string
+          id: string
+          is_active: boolean
+          mood: string
+          title: string
+          type: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          artist?: string
+          audio_url: string
+          created_at?: string
+          download_count?: number
+          duration?: string | null
+          genre?: string
+          id?: string
+          is_active?: boolean
+          mood?: string
+          title: string
+          type?: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          artist?: string
+          audio_url?: string
+          created_at?: string
+          download_count?: number
+          duration?: string | null
+          genre?: string
+          id?: string
+          is_active?: boolean
+          mood?: string
+          title?: string
+          type?: string
+          uploaded_by?: string | null
+        }
+        Relationships: []
+      }
       banned_entries: {
         Row: {
           banned_by: string | null

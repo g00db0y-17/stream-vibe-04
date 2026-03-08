@@ -102,6 +102,7 @@ import AdminAdvancedFeatures from "./pages/admin/AdminAdvancedFeatures";
 import AdminSecuritySettings from "./pages/admin/AdminSecuritySettings";
 import AdminActivityDashboard from "./pages/admin/AdminActivityDashboard";
 import AdminDeviceManagement from "./pages/admin/AdminDeviceManagement";
+import AdminAudioLibrary from "./pages/admin/AdminAudioLibrary";
 import WatchParty from "./pages/WatchParty";
 import CreateWatchParty from "./pages/CreateWatchParty";
 
@@ -212,6 +213,7 @@ const App = () => (
               <Route path="security" element={<AdminSecuritySettings />} />
               <Route path="security/activity-logs" element={<AdminActivityDashboard />} />
               <Route path="security/devices" element={<AdminDeviceManagement />} />
+              <Route path="audio-library" element={<AdminAudioLibrary />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
