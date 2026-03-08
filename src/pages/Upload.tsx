@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Upload as UploadIcon, Film, Image, X } from "lucide-react";
+import { Upload as UploadIcon, Film, Image, X, Zap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import Layout from "@/components/Layout";
@@ -33,6 +33,7 @@ const Upload = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  const [uploadType, setUploadType] = useState<"video" | "short">("video");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("Uncategorized");
@@ -108,7 +109,8 @@ const Upload = () => {
       // Get duration if not already calculated
       const duration = videoDuration || await getVideoDuration(videoFile);
 
-      const { error: dbError } = await supabase.from("videos").insert({
+      const tableName = uploadType === "short" ? "shorts" : "videos";
+      const { error: dbError } = await supabase.from(tableName).insert({
         user_id: user.id,
         title: title.trim(),
         description: description.trim() || null,
@@ -121,8 +123,8 @@ const Upload = () => {
       if (dbError) throw dbError;
 
       setProgress(100);
-      toast({ title: "Video uploaded successfully!" });
-      navigate("/");
+      toast({ title: uploadType === "short" ? "Short uploaded successfully!" : "Video uploaded successfully!" });
+      navigate(uploadType === "short" ? "/shorts" : "/");
     } catch (err: any) {
       toast({ title: "Upload failed", description: err.message, variant: "destructive" });
     } finally {
@@ -135,7 +137,35 @@ const Upload = () => {
   return (
     <Layout>
       <div className="mx-auto max-w-2xl px-4 py-8">
-        <h1 className="mb-8 font-heading text-2xl font-bold text-foreground">Upload Video</h1>
+        <h1 className="mb-4 font-heading text-2xl font-bold text-foreground">Upload Content</h1>
+
+        {/* Type Selector */}
+        <div className="mb-6 flex gap-3">
+          <button
+            type="button"
+            onClick={() => setUploadType("video")}
+            className={`flex flex-1 items-center justify-center gap-2 rounded-xl border-2 p-4 text-sm font-semibold transition-colors ${
+              uploadType === "video"
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-border bg-secondary text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Film className="h-5 w-5" />
+            Video
+          </button>
+          <button
+            type="button"
+            onClick={() => setUploadType("short")}
+            className={`flex flex-1 items-center justify-center gap-2 rounded-xl border-2 p-4 text-sm font-semibold transition-colors ${
+              uploadType === "short"
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-border bg-secondary text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Zap className="h-5 w-5" />
+            Shorts
+          </button>
+        </div>
 
         <form onSubmit={handleUpload} className="space-y-6">
           {/* Video File */}
@@ -259,7 +289,7 @@ const Upload = () => {
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             <UploadIcon className="h-4 w-4" />
-            {uploading ? "Uploading..." : "Upload Video"}
+            {uploading ? "Uploading..." : uploadType === "short" ? "Upload Short" : "Upload Video"}
           </button>
         </form>
       </div>
