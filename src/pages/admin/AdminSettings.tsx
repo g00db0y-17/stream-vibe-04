@@ -124,6 +124,12 @@ const AdminSettings = () => {
     freeUsersDailyLimit: "1000",
     proMembersDailyLimit: "2000",
     pointsAdMob: "10",
+    // Logo Overlay
+    logoOverlayEnabled: false,
+    logoOverlayUrl: "",
+    logoOverlayPosition: "bottom-right",
+    logoOverlaySize: "48",
+    logoOverlayOpacity: "60",
   });
 
   useEffect(() => {
