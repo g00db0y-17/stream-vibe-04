@@ -478,10 +478,11 @@ const MonetizationTab = ({ userId }: { userId: string | undefined }) => {
         <div className="mt-4 border-t border-border pt-4">
           <p className="text-sm font-semibold text-foreground mb-3">Payout Information</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-            <InfoRow label="bKash" value={monetization.bkash_number || "—"} />
-            <InfoRow label="Nagad" value={monetization.nagad_number || "—"} />
-            <InfoRow label="PayPal" value={monetization.paypal_email || "—"} />
-            <InfoRow label="Binance" value={monetization.binance_id || "—"} />
+            <InfoRow label="bKash" value={payoutInfo.bkash_number || "—"} />
+            <InfoRow label="Nagad" value={payoutInfo.nagad_number || "—"} />
+            <InfoRow label="PayPal" value={payoutInfo.paypal_email || "—"} />
+            <InfoRow label="Binance" value={payoutInfo.binance_id || "—"} />
+            <InfoRow label="Bank" value={payoutInfo.bank_name ? `${payoutInfo.bank_name} - ${payoutInfo.bank_account_number || ""}` : "—"} />
           </div>
         </div>
       </div>
