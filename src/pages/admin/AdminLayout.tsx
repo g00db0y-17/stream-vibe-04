@@ -78,7 +78,12 @@ const adminLinks: NavItem[] = [
       { label: "Manage Articles", href: "/admin/articles" },
     ]
   },
-  { icon: Grid3x3, label: "Categories", href: "/admin/categories" },
+  {
+    icon: Grid3x3, label: "Categories", children: [
+      { label: "Manage Categories", href: "/admin/categories" },
+      { label: "Manage Sub Categories", href: "/admin/categories/sub" },
+    ]
+  },
   {
     icon: Star, label: "Pro System", children: [
       { label: "Pro Plans", href: "/admin/pro" },
