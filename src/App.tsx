@@ -98,6 +98,9 @@ const AdminPushNotifications = () => <AdminPlaceholder title="Push Notifications
 const AdminBackup = () => <AdminPlaceholder title="Backup" description="Database backup and restore options" />;
 const AdminPlatformConfig = () => <AdminPlaceholder title="Platform Configuration" description="Advanced platform settings" />;
 import AdminAISettings from "./pages/admin/AdminAISettings";
+import AdminAdvancedFeatures from "./pages/admin/AdminAdvancedFeatures";
+import WatchParty from "./pages/WatchParty";
+import CreateWatchParty from "./pages/CreateWatchParty";
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
