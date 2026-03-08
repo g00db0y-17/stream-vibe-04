@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Brain, Tv2, Users, Sparkles, Mic, Heart, Save, Languages, Smartphone, BookOpen, Trophy, ShieldCheck } from "lucide-react";
+import { Brain, Tv2, Users, Sparkles, Mic, Heart, Save, Languages, Smartphone, BookOpen, Trophy, ShieldCheck, Download, Globe, Baby, Search, Hash, MessageSquareWarning, ListMusic } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -14,6 +14,13 @@ const FEATURES = [
   { key: "ai_chapters", label: "AI Video Chapters", desc: "Automatically divide long videos into chapters using AI scene detection", icon: BookOpen },
   { key: "gamification", label: "Gamification System", desc: "Points, badges, leaderboard and rewards for user engagement", icon: Trophy },
   { key: "anti_piracy", label: "Anti-Piracy Protection", desc: "DRM protection, dynamic watermark, screen recording detection", icon: ShieldCheck },
+  { key: "offline_download", label: "Offline Download System", desc: "Allow users to download videos for offline viewing with expiry control", icon: Download },
+  { key: "geo_restriction", label: "Geo Restriction System", desc: "Country-based content restriction and VPN detection", icon: Globe },
+  { key: "age_restriction", label: "Age Restriction / Parental Control", desc: "Content ratings, kids mode, and PIN-locked restricted content", icon: Baby },
+  { key: "ai_video_seo", label: "AI Video SEO System", desc: "Auto title suggestions, tag generation, and metadata optimization", icon: Search },
+  { key: "hashtag_trending", label: "Hashtag & Trending System", desc: "Hashtag tagging, trending detection, and discover page", icon: Hash },
+  { key: "ai_comment_moderation", label: "AI Comment Moderation", desc: "Auto spam detection, offensive language filtering, flagged review", icon: MessageSquareWarning },
+  { key: "smart_playlist", label: "Smart Playlist Generator", desc: "AI-generated playlists based on interests and viewing history", icon: ListMusic },
 ];
 
 const AdminAdvancedFeatures = () => {
