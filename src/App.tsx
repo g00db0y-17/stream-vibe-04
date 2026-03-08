@@ -129,7 +129,7 @@ const App = () => (
               <Route path="users/verification" element={<AdminVerificationReqs />} />
               <Route path="users/monetization-requests" element={<AdminMonetizationReqs />} />
               <Route path="users/banned" element={<AdminBannedUsers />} />
-              <Route path="users/roles" element={<AdminRoles />} />
+              <Route path="users/roles" element={<AdminRolesPage />} />
               <Route path="users/activity" element={<AdminUserActivity />} />
               <Route path="users/reports" element={<AdminUserReports />} />
               <Route path="videos" element={<AdminVideos />} />
