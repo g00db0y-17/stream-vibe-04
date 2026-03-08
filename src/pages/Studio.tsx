@@ -18,6 +18,7 @@ const studioLinks = [
   { icon: BadgeCheck, label: "Verification", href: "/studio/verification" },
   { icon: Paintbrush, label: "Customization", href: "/studio/customization" },
   { icon: Music, label: "Audio library", href: "/studio/audio" },
+  { icon: Lightbulb, label: "Content Ideas", href: "/studio/ideas" },
 ];
 
 const bottomLinks = [
