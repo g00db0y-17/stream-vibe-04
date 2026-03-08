@@ -114,10 +114,14 @@ const MoodFeed = () => {
                       title: video.title,
                       thumbnail: video.thumbnail_url || "/placeholder.svg",
                       channel: video.user_id,
+                      channelAvatar: "",
                       views: `${video.views} views`,
-                      timestamp: video.created_at,
+                      uploadedAt: video.created_at,
                       duration: video.duration || "0:00",
                       videoUrl: video.video_url,
+                      category: video.category,
+                      description: video.description || "",
+                      likes: video.likes,
                     }}
                     index={idx}
                   />
