@@ -61,11 +61,11 @@ const DonateModal = ({ creatorId, creatorName, isOpen, onClose }: DonateModalPro
         <div className="space-y-4">
           {/* Preset amounts */}
           <div>
-            <label className="text-sm font-semibold text-foreground mb-2 block">Amount ($)</label>
+            <label className="text-sm font-semibold text-foreground mb-2 block">Amount</label>
             <div className="grid grid-cols-3 gap-2">
               {AMOUNTS.map(a => (
                 <button key={a} onClick={() => { setAmount(a); setCustomAmount(""); }} className={`rounded-lg border py-2 text-sm font-semibold transition-colors ${amount === a && !customAmount ? "border-primary bg-primary/10 text-primary" : "border-border text-foreground hover:bg-secondary"}`}>
-                  ${a}
+                  {formatCurrency(a)}
                 </button>
               ))}
             </div>
