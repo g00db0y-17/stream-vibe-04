@@ -19,6 +19,7 @@ const studioLinks = [
   { icon: ShieldCheck, label: "Content detection", href: "/studio/detection" },
   { icon: DollarSign, label: "Earn", href: "/studio/monetization" },
   { icon: Wallet, label: "Billing & Wallet", href: "/studio/billing" },
+  { icon: DollarSign, label: "Creator Wallet", href: "/studio/wallet" },
   { icon: BadgeCheck, label: "Verification", href: "/studio/verification" },
   { icon: Paintbrush, label: "Customization", href: "/studio/customization" },
   { icon: Music, label: "Audio library", href: "/studio/audio" },
