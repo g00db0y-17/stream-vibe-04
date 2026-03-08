@@ -4,6 +4,7 @@ import { ThumbsUp, ThumbsDown, Share2, BookmarkPlus, Clock, ListVideo, MoreHoriz
 import { motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
+import VideoPlayer from "@/components/VideoPlayer";
 import AddToPlaylistModal from "@/components/AddToPlaylistModal";
 import { type Video } from "@/data/mockVideos";
 import { useAuth } from "@/contexts/AuthContext";
