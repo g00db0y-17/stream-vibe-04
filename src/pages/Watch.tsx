@@ -389,6 +389,11 @@ const Watch = () => {
                     <Heart className="h-4 w-4" /> Support
                   </button>
                 )}
+                {user && videoOwnerId && user.id === videoOwnerId && (
+                  <button onClick={() => setShowBoost(true)} className="hidden items-center gap-1.5 rounded-full bg-primary/10 px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/20 sm:flex">
+                    <Rocket className="h-4 w-4" /> Boost
+                  </button>
+                )}
                 <div className="relative">
                   <button
                     onClick={() => setShowMoreMenu(!showMoreMenu)}
