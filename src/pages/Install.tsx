@@ -11,7 +11,7 @@ const Install = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
-  const [activeTab, setActiveTab] = useState<"pwa" | "ios">("pwa");
+  
 
   useEffect(() => {
     const ua = navigator.userAgent;
