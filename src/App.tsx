@@ -127,6 +127,15 @@ import StudioFanInbox from "./pages/studio/StudioFanInbox";
 import AdminStudioManagement from "./pages/admin/AdminStudioManagement";
 import AdminBoostCampaigns from "./pages/admin/AdminBoostCampaigns";
 import StudioBoostDashboard from "./pages/studio/StudioBoostDashboard";
+import StudioSponsorMarketplace from "./pages/studio/StudioSponsorMarketplace";
+import StudioVideoEditor from "./pages/studio/StudioVideoEditor";
+import StudioFanClub from "./pages/studio/StudioFanClub";
+import StudioNotifications from "./pages/studio/StudioNotifications";
+import StudioTalentRanking from "./pages/studio/StudioTalentRanking";
+import StudioVRVideo from "./pages/studio/StudioVRVideo";
+import StudioJobBoard from "./pages/studio/StudioJobBoard";
+import StudioSentimentAI from "./pages/studio/StudioSentimentAI";
+import AdminEcosystemFeatures from "./pages/admin/AdminEcosystemFeatures";
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
@@ -184,6 +193,14 @@ const App = () => (
               <Route path="leaderboard" element={<StudioLeaderboard />} />
               <Route path="fan-inbox" element={<StudioFanInbox />} />
               <Route path="boost" element={<StudioBoostDashboard />} />
+              <Route path="sponsor-marketplace" element={<StudioSponsorMarketplace />} />
+              <Route path="video-editor" element={<StudioVideoEditor />} />
+              <Route path="fan-club" element={<StudioFanClub />} />
+              <Route path="notifications" element={<StudioNotifications />} />
+              <Route path="talent-ranking" element={<StudioTalentRanking />} />
+              <Route path="vr-video" element={<StudioVRVideo />} />
+              <Route path="job-board" element={<StudioJobBoard />} />
+              <Route path="sentiment-ai" element={<StudioSentimentAI />} />
             </Route>
 
             {/* Admin */}
@@ -257,6 +274,7 @@ const App = () => (
               <Route path="creator-features" element={<AdminCreatorFeatures />} />
               <Route path="studio-management" element={<AdminStudioManagement />} />
               <Route path="boost-campaigns" element={<AdminBoostCampaigns />} />
+              <Route path="ecosystem-features" element={<AdminEcosystemFeatures />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
