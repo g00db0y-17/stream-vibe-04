@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Users, Video, Settings, BadgeCheck } from "lucide-react";
+import { Users, Video, Settings, BadgeCheck, Heart } from "lucide-react";
 import Layout from "@/components/Layout";
 import VideoCard from "@/components/VideoCard";
+import DonateModal from "@/components/DonateModal";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
 
 interface ChannelProfile {
   user_id: string;
@@ -24,6 +26,8 @@ const Channel = () => {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [activeTab, setActiveTab] = useState<"home" | "videos" | "popular" | "about">("home");
   const [loading, setLoading] = useState(true);
+  const [showDonate, setShowDonate] = useState(false);
+  const { features } = useAdvancedFeatures();
 
   const isOwner = user?.id === userId;
 
@@ -178,6 +182,11 @@ const Channel = () => {
                     Subscribe
                   </Link>
                 )}
+                {features.creator_crowdfunding && !isOwner && user && (
+                  <button onClick={() => setShowDonate(true)} className="rounded-full bg-pink-500/10 px-4 py-2 text-sm font-semibold text-pink-500 hover:bg-pink-500/20 flex items-center gap-1.5">
+                    <Heart className="h-4 w-4" /> Support
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -307,6 +316,7 @@ const Channel = () => {
           </div>
         </motion.div>
       </div>
+      {userId && <DonateModal creatorId={userId} creatorName={profile?.display_name || "Creator"} isOpen={showDonate} onClose={() => setShowDonate(false)} />}
     </Layout>
   );
 };

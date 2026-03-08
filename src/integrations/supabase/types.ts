@@ -196,6 +196,42 @@ export type Database = {
           },
         ]
       }
+      creator_donations: {
+        Row: {
+          amount: number
+          created_at: string
+          creator_id: string
+          donor_id: string | null
+          donor_name: string | null
+          id: string
+          message: string | null
+          method: string
+          status: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          creator_id: string
+          donor_id?: string | null
+          donor_name?: string | null
+          id?: string
+          message?: string | null
+          method?: string
+          status?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          creator_id?: string
+          donor_id?: string | null
+          donor_name?: string | null
+          id?: string
+          message?: string | null
+          method?: string
+          status?: string
+        }
+        Relationships: []
+      }
       invitation_keys: {
         Row: {
           code: string
@@ -868,6 +904,88 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "watch_later_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      watch_room_messages: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          room_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          room_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          room_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "watch_room_messages_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "watch_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      watch_rooms: {
+        Row: {
+          created_at: string
+          current_time_seconds: number
+          host_id: string
+          id: string
+          invite_code: string
+          is_active: boolean
+          is_playing: boolean
+          is_public: boolean
+          max_participants: number
+          name: string
+          video_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          current_time_seconds?: number
+          host_id: string
+          id?: string
+          invite_code: string
+          is_active?: boolean
+          is_playing?: boolean
+          is_public?: boolean
+          max_participants?: number
+          name: string
+          video_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          current_time_seconds?: number
+          host_id?: string
+          id?: string
+          invite_code?: string
+          is_active?: boolean
+          is_playing?: boolean
+          is_public?: boolean
+          max_participants?: number
+          name?: string
+          video_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "watch_rooms_video_id_fkey"
             columns: ["video_id"]
             isOneToOne: false
             referencedRelation: "videos"

@@ -3,6 +3,8 @@ import { Search, Menu, Upload, Bell, User, X, LogIn, LogOut, LayoutDashboard, Sh
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
+import VoiceControl from "@/components/VoiceControl";
+import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
 
 interface HeaderProps {
   onMenuToggle: () => void;
@@ -14,6 +16,14 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+  const { features } = useAdvancedFeatures();
+
+  const handleVoiceCommand = (command: string, value?: string) => {
+    if (command === "search" && value) {
+      setSearchQuery(value);
+      navigate(`/?search=${encodeURIComponent(value)}`);
+    }
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,6 +69,9 @@ const Header = ({ onMenuToggle }: HeaderProps) => {
           </button>
         </div>
       </form>
+
+      {/* Voice Control */}
+      <VoiceControl onCommand={handleVoiceCommand} enabled={features.voice_control} />
 
       {/* Mobile search toggle */}
       <button onClick={() => setSearchOpen(!searchOpen)} className="rounded-full p-2 transition-colors hover:bg-secondary md:hidden">

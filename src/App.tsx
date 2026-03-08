@@ -98,6 +98,9 @@ const AdminPushNotifications = () => <AdminPlaceholder title="Push Notifications
 const AdminBackup = () => <AdminPlaceholder title="Backup" description="Database backup and restore options" />;
 const AdminPlatformConfig = () => <AdminPlaceholder title="Platform Configuration" description="Advanced platform settings" />;
 import AdminAISettings from "./pages/admin/AdminAISettings";
+import AdminAdvancedFeatures from "./pages/admin/AdminAdvancedFeatures";
+import WatchParty from "./pages/WatchParty";
+import CreateWatchParty from "./pages/CreateWatchParty";
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -118,6 +121,8 @@ const App = () => (
             <Route path="/channel/:userId" element={<Channel />} />
             <Route path="/shorts" element={<Shorts />} />
             <Route path="/watch-later" element={<WatchLater />} />
+            <Route path="/watch-party/:roomId" element={<WatchParty />} />
+            <Route path="/create-watch-party" element={<CreateWatchParty />} />
             <Route path="/playlists" element={<Playlists />} />
             <Route path="/playlist/:id" element={<PlaylistView />} />
 
@@ -200,6 +205,7 @@ const App = () => (
               <Route path="api/push-notifications" element={<AdminPushNotifications />} />
               <Route path="backup" element={<AdminBackup />} />
               <Route path="ai-settings" element={<AdminAISettings />} />
+              <Route path="advanced-features" element={<AdminAdvancedFeatures />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
