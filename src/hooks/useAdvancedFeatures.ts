@@ -8,6 +8,11 @@ export const useAdvancedFeatures = () => {
     ai_highlights: false,
     voice_control: false,
     creator_crowdfunding: false,
+    ai_dubbing: false,
+    shorts_reels: false,
+    ai_chapters: false,
+    gamification: false,
+    anti_piracy: false,
   });
   const [loading, setLoading] = useState(true);
 

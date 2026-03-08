@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Brain, Tv2, Users, Sparkles, Mic, Heart, Save } from "lucide-react";
+import { Brain, Tv2, Users, Sparkles, Mic, Heart, Save, Languages, Smartphone, BookOpen, Trophy, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -9,6 +9,11 @@ const FEATURES = [
   { key: "ai_highlights", label: "AI Highlight Generator", desc: "Automatically detect best moments and generate highlight clips", icon: Sparkles },
   { key: "voice_control", label: "Voice Control System", desc: "Control video playback and search using voice commands", icon: Mic },
   { key: "creator_crowdfunding", label: "Creator Crowdfunding", desc: "Allow viewers to financially support their favorite creators", icon: Heart },
+  { key: "ai_dubbing", label: "AI Auto Dubbing", desc: "Automatically translate and dub videos into multiple languages with AI voices", icon: Languages },
+  { key: "shorts_reels", label: "Shorts / Reels System", desc: "TikTok-style vertical short video feed with swipe navigation", icon: Smartphone },
+  { key: "ai_chapters", label: "AI Video Chapters", desc: "Automatically divide long videos into chapters using AI scene detection", icon: BookOpen },
+  { key: "gamification", label: "Gamification System", desc: "Points, badges, leaderboard and rewards for user engagement", icon: Trophy },
+  { key: "anti_piracy", label: "Anti-Piracy Protection", desc: "DRM protection, dynamic watermark, screen recording detection", icon: ShieldCheck },
 ];
 
 const AdminAdvancedFeatures = () => {
@@ -50,7 +55,6 @@ const AdminAdvancedFeatures = () => {
         await supabase.from("platform_settings").insert({ key: dbKey, value: String(val) });
       }
     }
-    // Save commission
     const { data: commData } = await supabase.from("platform_settings").select("id").eq("key", "advanced_crowdfunding_commission").single();
     if (commData) {
       await supabase.from("platform_settings").update({ value: commission }).eq("key", "advanced_crowdfunding_commission");
@@ -77,30 +81,28 @@ const AdminAdvancedFeatures = () => {
         </button>
       </div>
 
-      <div className="mt-6 space-y-4">
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
         {FEATURES.map(f => (
           <div key={f.key} className="rounded-xl border border-border bg-card p-5">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${settings[f.key] ? "bg-primary/20" : "bg-secondary"}`}>
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${settings[f.key] ? "bg-primary/20" : "bg-secondary"}`}>
                   <f.icon className={`h-5 w-5 ${settings[f.key] ? "text-primary" : "text-muted-foreground"}`} />
                 </div>
-                <div>
-                  <p className="font-semibold text-foreground">{f.label}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{f.desc}</p>
+                <div className="min-w-0">
+                  <p className="font-semibold text-foreground text-sm">{f.label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{f.desc}</p>
                 </div>
               </div>
-              <button onClick={() => toggle(f.key)} className={`relative h-7 w-12 rounded-full transition-colors ${settings[f.key] ? "bg-primary" : "bg-muted"}`}>
+              <button onClick={() => toggle(f.key)} className={`relative h-7 w-12 shrink-0 ml-3 rounded-full transition-colors ${settings[f.key] ? "bg-primary" : "bg-muted"}`}>
                 <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-foreground transition-transform ${settings[f.key] ? "left-[22px]" : "left-0.5"}`} />
               </button>
             </div>
 
-            {/* Extra settings for crowdfunding */}
             {f.key === "creator_crowdfunding" && settings[f.key] && (
-              <div className="mt-4 pl-14">
+              <div className="mt-4 pl-13">
                 <label className="text-sm font-semibold text-foreground mb-1 block">Platform Commission (%)</label>
                 <input type="number" min={0} max={50} value={commission} onChange={e => setCommission(e.target.value)} className="w-24 rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground" />
-                <p className="text-xs text-muted-foreground mt-1">Percentage of each donation kept by the platform</p>
               </div>
             )}
           </div>
