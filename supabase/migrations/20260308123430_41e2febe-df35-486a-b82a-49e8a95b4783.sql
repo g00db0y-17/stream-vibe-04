@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX IF NOT EXISTS video_reactions_unique_like ON public.video_reactions (video_id, user_id, reaction);
