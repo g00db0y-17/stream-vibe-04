@@ -371,7 +371,7 @@ const ShortCard = ({ short, isActive }: { short: Short; isActive: boolean }) => 
         </Link>
 
         {/* Like */}
-        <button onClick={handleLike} className="flex flex-col items-center">
+        <button onClick={handleLike} disabled={isLiking || authLoading} className="flex flex-col items-center disabled:opacity-60">
           <Heart className={`h-7 w-7 transition-all ${liked ? "text-red-500 fill-red-500 scale-110" : "text-white"}`} />
           <span className="text-white text-xs mt-1">{likeCount}</span>
         </button>
