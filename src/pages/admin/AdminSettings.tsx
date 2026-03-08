@@ -147,6 +147,12 @@ const AdminSettings = () => {
         if (map.auto_detect_copyright) setConfig((prev) => ({ ...prev, autoDetectCopyright: map.auto_detect_copyright === "true" }));
         if (map.content_moderation_ai) setConfig((prev) => ({ ...prev, contentModerationAI: map.content_moderation_ai === "true" }));
         if (map.comment_moderation) setConfig((prev) => ({ ...prev, commentModeration: map.comment_moderation === "true" }));
+        // Logo overlay
+        if (map.logo_overlay_enabled) setConfig((prev) => ({ ...prev, logoOverlayEnabled: map.logo_overlay_enabled === "true" }));
+        if (map.logo_overlay_url) setConfig((prev) => ({ ...prev, logoOverlayUrl: map.logo_overlay_url }));
+        if (map.logo_overlay_position) setConfig((prev) => ({ ...prev, logoOverlayPosition: map.logo_overlay_position }));
+        if (map.logo_overlay_size) setConfig((prev) => ({ ...prev, logoOverlaySize: map.logo_overlay_size }));
+        if (map.logo_overlay_opacity) setConfig((prev) => ({ ...prev, logoOverlayOpacity: map.logo_overlay_opacity }));
       }
       setLoading(false);
     };
