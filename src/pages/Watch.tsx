@@ -257,11 +257,28 @@ const Watch = () => {
                     <Link to={`/channel/${videoOwnerId}`} className="text-sm font-semibold text-foreground hover:text-primary">{video.channel}</Link>
                     {video.isVerified && <BadgeCheck className="h-4 w-4 text-blue-400" />}
                   </div>
-                  <p className="text-xs text-muted-foreground">128K subscribers</p>
+                  <p className="text-xs text-muted-foreground">{subscriberCount.toLocaleString()} subscribers</p>
                 </div>
-                <button className="ml-2 rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
-                  Subscribe
-                </button>
+                {user && videoOwnerId && user.id !== videoOwnerId && (
+                  <button
+                    onClick={async () => {
+                      if (isSubscribed) {
+                        await supabase.from("channel_subscriptions").delete().eq("subscriber_id", user.id).eq("channel_id", videoOwnerId);
+                        setIsSubscribed(false);
+                        setSubscriberCount((c) => c - 1);
+                      } else {
+                        await supabase.from("channel_subscriptions").insert({ subscriber_id: user.id, channel_id: videoOwnerId });
+                        setIsSubscribed(true);
+                        setSubscriberCount((c) => c + 1);
+                      }
+                    }}
+                    className={`ml-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-opacity hover:opacity-90 ${
+                      isSubscribed ? "bg-secondary text-foreground" : "bg-primary text-primary-foreground"
+                    }`}
+                  >
+                    {isSubscribed ? "Subscribed" : "Subscribe"}
+                  </button>
+                )}
               </div>
 
               {/* Action buttons */}
