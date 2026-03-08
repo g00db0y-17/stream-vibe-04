@@ -84,7 +84,8 @@ const AdminMaintenance = () => <AdminPlaceholder title="Maintenance Mode" descri
 const AdminReports = () => <AdminPlaceholder title="Reports" description="View platform analytics and reports" />;
 const AdminPages = () => <AdminPlaceholder title="Pages" description="Manage static pages (About, Terms, Privacy)" />;
 const AdminSitemap = () => <AdminPlaceholder title="Sitemap" description="Manage site navigation structure" />;
-const AdminAPI = () => <AdminPlaceholder title="Mobile & API Settings" description="Configure API keys and mobile app settings" />;
+const AdminAPI = () => <AdminPlaceholder title="Manage API Access Keys" description="Generate, manage and revoke API access keys for third-party integrations" />;
+const AdminPushNotifications = () => <AdminPlaceholder title="Push Notifications System" description="Configure push notification settings for mobile and web apps" />;
 const AdminBackup = () => <AdminPlaceholder title="Backup" description="Database backup and restore options" />;
 const AdminPlatformConfig = () => <AdminPlaceholder title="Platform Configuration" description="Advanced platform settings" />;
 
