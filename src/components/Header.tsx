@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import VoiceControl from "@/components/VoiceControl";
+import GamificationWidget from "@/components/GamificationWidget";
 import { useAdvancedFeatures } from "@/hooks/useAdvancedFeatures";
 
 interface HeaderProps {
