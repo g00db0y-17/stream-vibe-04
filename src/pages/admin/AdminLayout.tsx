@@ -134,6 +134,7 @@ const adminLinks: NavItem[] = [
     ]
   },
   { icon: Music, label: "Audio Library", href: "/admin/audio-library" },
+  { icon: Rocket, label: "Next-Gen Features", href: "/admin/nextgen-features" },
 ];
 
 const AdminLayout = () => {

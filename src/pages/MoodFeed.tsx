@@ -106,16 +106,20 @@ const MoodFeed = () => {
               </p>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {videos.map((video) => (
+                {videos.map((video, idx) => (
                   <VideoCard
                     key={video.id}
-                    id={video.id}
-                    title={video.title}
-                    thumbnail={video.thumbnail_url || "/placeholder.svg"}
-                    channel={video.user_id}
-                    views={`${video.views} views`}
-                    timestamp={video.created_at}
-                    duration={video.duration || "0:00"}
+                    video={{
+                      id: video.id,
+                      title: video.title,
+                      thumbnail: video.thumbnail_url || "/placeholder.svg",
+                      channel: video.user_id,
+                      views: `${video.views} views`,
+                      timestamp: video.created_at,
+                      duration: video.duration || "0:00",
+                      videoUrl: video.video_url,
+                    }}
+                    index={idx}
                   />
                 ))}
               </div>

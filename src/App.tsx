@@ -223,6 +223,7 @@ const App = () => (
               <Route path="security/activity-logs" element={<AdminActivityDashboard />} />
               <Route path="security/devices" element={<AdminDeviceManagement />} />
               <Route path="audio-library" element={<AdminAudioLibrary />} />
+              <Route path="nextgen-features" element={<AdminNextGenFeatures />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
