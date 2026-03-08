@@ -202,10 +202,21 @@ const InteractiveLearning = () => {
   };
 
   const handleEnroll = async (course: Course) => {
-    if (!user) {
-      toast.error("Please login first!");
+    if (!user) { toast.error("Please login first!"); return; }
+
+    // If paid course, show payment modal
+    if (!course.is_free && course.price > 0) {
+      setPaymentCourse(course);
+      setCoursePayMethod(null);
+      setCoursePayStep("select");
+      setCourseTxId("");
+      setCourseScreenshot(null);
+      setCourseScreenshotPreview(null);
+      setShowCoursePayment(true);
       return;
     }
+
+    // Free course: enroll directly
     const { error } = await supabase
       .from("course_enrollments")
       .insert({ course_id: course.id, user_id: user.id });
@@ -216,6 +227,52 @@ const InteractiveLearning = () => {
     }
     toast.success("Enrolled successfully! 🎉");
     await fetchEnrollments();
+  };
+
+  const handleCourseFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { toast.error("Max 5MB"); return; }
+    setCourseScreenshot(file);
+    const reader = new FileReader();
+    reader.onload = () => setCourseScreenshotPreview(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+
+  const handleCoursePaymentSubmit = async () => {
+    if (!user || !paymentCourse || !coursePayMethod || !courseTxId.trim()) return;
+    if (coursePayMethod !== "stripe" && !courseScreenshot) {
+      toast.error("Please upload payment screenshot"); return;
+    }
+    setCoursePayProcessing(true);
+    try {
+      let screenshotUrl = "";
+      if (courseScreenshot) {
+        const ext = courseScreenshot.name.split(".").pop();
+        const fileName = `${user.id}/course_${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("verification-docs").upload(fileName, courseScreenshot);
+        if (upErr) { toast.error("Upload failed"); setCoursePayProcessing(false); return; }
+        const { data: urlData } = supabase.storage.from("verification-docs").getPublicUrl(fileName);
+        screenshotUrl = urlData.publicUrl;
+      }
+
+      // Record payment (pending admin approval)
+      await supabase.from("payments").insert({
+        user_id: user.id,
+        amount: paymentCourse.price,
+        method: coursePayMethod,
+        status: "pending",
+        reference_number: courseTxId.trim(),
+        note: `Course Purchase - ${paymentCourse.title} | CourseID: ${paymentCourse.id} | CreatorID: ${paymentCourse.user_id} | Screenshot: ${screenshotUrl}`,
+      });
+
+      toast.success("Payment submitted! You'll be enrolled after admin verifies your payment.");
+      setShowCoursePayment(false);
+    } catch {
+      toast.error("Failed to submit payment");
+    } finally {
+      setCoursePayProcessing(false);
+    }
   };
 
   const toggleModuleComplete = async (moduleId: string) => {
