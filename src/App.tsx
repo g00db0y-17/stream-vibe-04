@@ -95,6 +95,7 @@ const AdminPlatformConfig = () => <AdminPlaceholder title="Platform Configuratio
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    <ThemeProvider>
     <TooltipProvider>
       <Toaster />
       <Sonner />
