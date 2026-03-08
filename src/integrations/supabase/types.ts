@@ -142,12 +142,15 @@ export type Database = {
           application_status: string
           channel_description: string | null
           channel_name: string | null
+          code_sent_at: string | null
+          code_verified: boolean | null
           content_type: string | null
           created_at: string
           google_ads_enabled: boolean
           id: string
           is_monetized: boolean
           is_suspended: boolean
+          monetization_code: string | null
           play_button_level: string
           subscriber_milestone: number
           suspended_reason: string | null
@@ -160,12 +163,15 @@ export type Database = {
           application_status?: string
           channel_description?: string | null
           channel_name?: string | null
+          code_sent_at?: string | null
+          code_verified?: boolean | null
           content_type?: string | null
           created_at?: string
           google_ads_enabled?: boolean
           id?: string
           is_monetized?: boolean
           is_suspended?: boolean
+          monetization_code?: string | null
           play_button_level?: string
           subscriber_milestone?: number
           suspended_reason?: string | null
@@ -178,12 +184,15 @@ export type Database = {
           application_status?: string
           channel_description?: string | null
           channel_name?: string | null
+          code_sent_at?: string | null
+          code_verified?: boolean | null
           content_type?: string | null
           created_at?: string
           google_ads_enabled?: boolean
           id?: string
           is_monetized?: boolean
           is_suspended?: boolean
+          monetization_code?: string | null
           play_button_level?: string
           subscriber_milestone?: number
           suspended_reason?: string | null
